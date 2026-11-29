@@ -122,4 +122,4 @@ Maßgeblich ist die [vollständige Lizenz auf Deutsch mit englischer Übersetzun
 
 Produktidee und Architektur: **Daniel Filipek (landjunge)**. KI unterstützt Implementierung und Dokumentation. Die dokumentierten Prüfungen ersetzen kein unabhängiges Sicherheitsaudit; nachvollziehbare Reviews sind willkommen.
 
-[Hilfe auf Deutsch](docs/HILFE.md) · [Dokumentation](docs/README.md) · [Entwicklerdetails](docs/DEVELOPERS.md) · [Produktseite](https://tollgate.netzwerkpunkt.de/)
+[Hilfe auf Deutsch](docs/HILFE.md) · [Dokumentation](docs/README.md) · [Entwicklerdetails](docs/DEVELOPERS.md) · [UI-Schema](docs/UI-SCHEMA.md) · [Produktseite](https://tollgate.netzwerkpunkt.de/)

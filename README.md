@@ -122,4 +122,4 @@ See the [full German license and English translation](LICENSE); the German text 
 
 Product concept and architecture: **Daniel Filipek (landjunge)**. AI assists with implementation and documentation. The documented checks do not replace an independent security audit; verifiable reviews are welcome.
 
-[User guide](docs/USER_GUIDE.md) · [Documentation](docs/README.md) · [Developer details](docs/DEVELOPERS.md) · [Product website](https://tollgate.netzwerkpunkt.de/)
+[User guide](docs/USER_GUIDE.md) · [Documentation](docs/README.md) · [Developer details](docs/DEVELOPERS.md) · [UI schema](docs/UI-SCHEMA.md) · [Product website](https://tollgate.netzwerkpunkt.de/)
