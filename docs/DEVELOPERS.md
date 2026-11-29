@@ -2,6 +2,8 @@
 
 Setup, commands and language options moved from the README on 31 October 2026. This describes source version 1.0.12, not a new packaged release. [Workflow control](WORKFLOW-CONTROL.md) and [process stops](WORKFLOW-PROCESS-STOP.md) define adapter and cost limits. Use requires permission under [LICENSE](../LICENSE). Return to [English](../README.md) or [Deutsch](../README.de.md).
 
+Update the [UI schema](UI-SCHEMA.md) in the same pull request as any change to dashboard layout, navigation, controls or focus behavior.
+
 ## 10 minutes (cold start)
 
 **Primary path: native Python — no Docker.** Protect demo needs no provider keys.
