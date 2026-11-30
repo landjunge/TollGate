@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from tollgate import dashboard_html
+from tollgate import consumers, dashboard_html
 from tollgate.server_v1 import app
 
 client = TestClient(app)
@@ -65,3 +65,57 @@ def test_secondary_header_tools_live_behind_the_plus_disclosure():
     assert "data-product-header" in header
     # The appbar host is the centre zone, not nested inside the tools area.
     assert '<div class="np-appbar-host" data-product-header></div>' in header
+
+
+def test_embedded_dashboard_keeps_workspace_and_blocks_frames():
+    response = client.get("/dashboard?embed=1")
+    assert response.status_code == 200
+    assert response.headers["content-security-policy"] == "frame-ancestors 'none'"
+    assert response.headers["x-frame-options"] == "DENY"
+    html = response.text
+    assert '<div class="embedded-toolbar">' in html
+    assert not any(marker in html for marker in (
+        "<header>", 'class="brand-mark"', "data-product-header",
+        "__tgFamilySwitch", "networkpunkt-product-header.js", "networkpunkt-appbar.css",
+    ))
+    for name in ("overview", "agents", "providers", "prove", "audit"):
+        assert html.count(f'data-view="{name}"') == 1
+        assert html.count(f'id="view-{name}"') == 1
+    for control in ("statusBadge", "headerMore", "btnSetup", "apiKey"):
+        assert html.count(f'id="{control}"') == 1
+
+
+def test_embed_is_an_exact_opt_in_and_survives_dashboard_settings():
+    with TestClient(app) as browser:
+        embedded = browser.get("/dashboard?embed=1&lang=de&mode=expert")
+        assert '<html lang="de">' in embedded.text
+        assert 'href="?lang=en&amp;mode=expert&amp;embed=1"' in embedded.text
+        assert 'href="?mode=plain&amp;lang=de&amp;embed=1"' in embedded.text
+        assert len(embedded.headers.get_list("set-cookie")) == 2
+
+        for query in ("", "?embed=0", "?embed=true", "?embed=1&embed=1", "?embed=0&embed=1"):
+            response = browser.get("/dashboard" + query)
+            assert '<html lang="de">' in response.text
+            assert 'href="?lang=en&amp;mode=expert"' in response.text
+            assert "data-product-header" in response.text
+            assert '<div class="embedded-toolbar">' not in response.text
+
+
+def test_dashboard_layouts_share_consumer_authorization(monkeypatch, tmp_path):
+    monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path))
+    monkeypatch.setenv("TOLLGATE_REQUIRE_AUTH", "1")
+    account = consumers.add_consumer("dashboard-probe", admin=False)
+    assert account["ok"]
+    key = f"dashboard-probe:{account['secret']}"
+    with TestClient(app) as browser:
+        for path in ("/dashboard", "/dashboard?embed=1"):
+            page = browser.get(path)
+            assert page.status_code == 200
+            headers = {"Referer": str(page.url)}
+            assert browser.get("/v1/control", headers=headers).status_code == 401
+            headers["X-Consumer-Key"] = key
+            control = browser.get("/v1/control", headers=headers)
+            assert control.status_code == 200
+            assert control.json()["consumer"] == "dashboard-probe"
+            assert browser.post("/v1/config", headers=headers, json={}).status_code == 401
+    consumers.clear_cache()

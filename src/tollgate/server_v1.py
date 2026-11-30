@@ -691,7 +691,12 @@ def dashboard_page(request: Request) -> HTMLResponse:
         chosen_mode if chosen_mode else request.cookies.get(REGISTER_COOKIE)
     )
 
-    response = HTMLResponse(dashboard_html(language, register))
+    embedded = request.query_params.getlist("embed") == ["1"]
+    response = HTMLResponse(dashboard_html(language, register, embedded=embedded))
+    if embedded:
+        # The family host loads its own top-level WebView on TollGate's origin.
+        response.headers.append("Content-Security-Policy", "frame-ancestors 'none'")
+        response.headers["X-Frame-Options"] = "DENY"
     if chosen:
         response.set_cookie(
             LANGUAGE_COOKIE,
