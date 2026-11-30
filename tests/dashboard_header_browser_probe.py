@@ -8,10 +8,92 @@ srv = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=48931, log_level
 threading.Thread(target=srv.run, daemon=True).start(); time.sleep(2)
 CH = sys.argv[2]
 
+async def fixture_context(browser, **options):
+    context = await browser.new_context(**options)
+    # An arriving overview request must not show automatic onboarding while
+    # this probe is exercising the header. Setup is opened explicitly below.
+    await context.add_init_script("localStorage.setItem('tollgate_onboarded', '1')")
+    context.set_default_timeout(7000)
+    return context
+
 async def dismiss_onboarding(pg):
     if await pg.locator("#obSkip").is_visible():
         await pg.locator("#obSkip").click()
         await pg.locator("#onboard").wait_for(state="hidden")
+
+async def embedded_checks(browser):
+    checks = []
+    for lang in ("de", "en"):
+        for width in (1360, 820, 390):
+            context = await fixture_context(
+                browser, color_scheme="dark", viewport={"width": width, "height": 900}
+            )
+            page = await context.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            response = await page.goto(f"http://127.0.0.1:48931/dashboard?embed=1&lang={lang}#agents")
+            assert response.headers["content-security-policy"] == "frame-ancestors 'none'"
+            await dismiss_onboarding(page)
+            assert await page.locator("header, [data-product-header]").count() == 0
+            links = page.locator(".embedded-toolbar nav a")
+            assert await links.count() == 5
+            assert await links.evaluate_all("""items => items.every(link => {
+              const rect = link.getBoundingClientRect();
+              return rect.left >= 0 && rect.right <= innerWidth;
+            })""")
+            assert await page.locator("#view-agents.active").is_visible()
+            await page.locator('nav [data-view="providers"]').click()
+            assert await page.locator("#view-providers.active").is_visible()
+            controls = page.locator("#headerMore")
+            summary = controls.locator("summary")
+            await summary.focus()
+            await page.keyboard.press("Enter")
+            panel = controls.locator(".more-panel")
+            bounds = await panel.bounding_box()
+            assert bounds is not None and 0 <= bounds["x"] < bounds["x"] + bounds["width"] <= width
+            for locator in ("a[lang=de]", "a[lang=en]", "#btnSetup", "#apiKey"):
+                assert await panel.locator(locator).is_visible()
+            assert await summary.get_attribute("aria-label") == (
+                "Weitere Werkzeuge" if lang == "de" else "More tools"
+            )
+            await page.locator("#btnSetup").click()
+            assert await page.locator("#onboard").is_visible()
+            await dismiss_onboarding(page)
+            if not await controls.evaluate("e => e.open"):
+                await summary.focus()
+                await page.keyboard.press("Enter")
+            await page.keyboard.press("Escape")
+            assert await summary.evaluate("e => !e.parentElement.open && document.activeElement === e")
+            await page.locator('nav [data-view="overview"]').click()
+            assert await page.locator("#view-overview.active h1").is_visible()
+            assert not await page.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+            await page.screenshot(
+                path=str(out / f"dashboard-embedded-{lang}-{width}.png"), animations="disabled"
+            )
+            await summary.press("Enter")
+            other = "en" if lang == "de" else "de"
+            await panel.locator(f"a[lang={other}]").click()
+            assert "embed=1" in page.url
+            assert await page.locator("html").get_attribute("lang") == other
+            assert not errors, errors
+            checks.append({"lang": lang, "width": width, "no_family_header": True,
+                           "views_and_tools": True, "language_preserves_embed": True})
+            await context.close()
+
+    context = await browser.new_context()
+    page = await context.new_page()
+    await page.goto("http://127.0.0.1:48931/v1/health")
+    framed = await page.evaluate("""async () => {
+      const frame = document.createElement('iframe');
+      frame.src = '/dashboard?embed=1';
+      const loaded = new Promise(resolve => frame.onload = resolve);
+      document.body.append(frame);
+      await loaded;
+      return Boolean(frame.contentDocument?.querySelector('.embedded-toolbar'));
+    }""")
+    assert not framed
+    await context.close()
+    return checks
 
 async def main():
     res = []
@@ -19,7 +101,7 @@ async def main():
         b = await p.chromium.launch(executable_path=CH)
         for lang in ["de", "en"]:
             for w in [1360, 940]:
-                ctx = await b.new_context(color_scheme="dark")
+                ctx = await fixture_context(b, color_scheme="dark")
                 pg = await ctx.new_page(); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
                 await pg.set_viewport_size({"width": w, "height": 900})
@@ -122,7 +204,7 @@ async def main():
                 await ctx.close()
 
             # Appbar buttons keep the shared 2-px keyboard focus ring.
-            ctx = await b.new_context(color_scheme="dark")
+            ctx = await fixture_context(b, color_scheme="dark")
             pg = await ctx.new_page()
             await pg.set_viewport_size({"width": 1360, "height": 900})
             await pg.goto(f"http://127.0.0.1:48931/dashboard?lang={lang}")
@@ -133,10 +215,12 @@ async def main():
                 "e => e === document.activeElement && getComputedStyle(e).outlineWidth === '2px'")
             assert focus_ok, lang
             await ctx.close()
+        embedded = await embedded_checks(b)
         await b.close()
     (out / "browser-checks.json").write_text(
-        json.dumps({"status": "passed", "checks": res}, indent=1))
-    print("passed", len(res))
+        json.dumps({"status": "passed", "checks": res, "embedded": embedded,
+                    "embedded_browser_frame_blocked": True}, indent=1))
+    print("passed", len(res), "standalone and", len(embedded), "embedded layouts")
 
 asyncio.run(main())
 srv.should_exit = True

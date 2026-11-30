@@ -46,6 +46,13 @@ Check: `tollgate paths` · `tollgate doctor`
 ### Port / bind?
 Default `http://127.0.0.1:8787` (`HOST` / `PORT` env). Prefer loopback unless you use auth.
 
+### Can I use the dashboard in the shared desktop shell?
+A local host with its own origin-bound WebView can load `/dashboard?embed=1` as
+the main document. The host supplies the family header. TollGate keeps its views,
+status, setup, language and wording controls, and consumer-key entry. The page
+blocks framing, and TollGate continues to enforce the same permissions and use its
+own WebView storage. Open `/dashboard` for the standalone view. See the [UI schema](UI-SCHEMA.md).
+
 ---
 
 ## Auth & consumers

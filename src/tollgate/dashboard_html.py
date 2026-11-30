@@ -16,7 +16,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Tollgate · Control Room</title>
-<link rel="stylesheet" href="/static/np/networkpunkt-appbar.css"/>
+{{ family_css }}
 <style>
   /* Local versioned NetzwerkPunkt basis; no CDN or new UI framework. */
   __NP_CSS__
@@ -181,6 +181,26 @@ _TEMPLATE = r"""<!DOCTYPE html>
   nav a.active {
     color: var(--fg); background: var(--panel);
     border: 1px solid var(--line2);
+  }
+
+  .embedded-toolbar {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .35rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: rgba(26,27,31,.6);
+  }
+  .embedded-toolbar nav {
+    flex: 1; min-width: 0; padding: 0; border: 0; background: transparent;
+  }
+  @media (max-width: 760px) {
+    .embedded-toolbar { padding-inline: .75rem; }
+    .embedded-toolbar .more-panel { right: 0; }
+  }
+  @media (max-width: 720px) {
+    .embedded-toolbar { flex-wrap: wrap; }
+    .embedded-toolbar nav { flex-basis: 100%; flex-wrap: wrap; overflow: visible; }
+    .embedded-toolbar nav a { padding-inline: .6rem; }
+    .embedded-toolbar .header-right { margin-inline-start: auto; }
   }
 
   main { max-width: 1040px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
@@ -483,45 +503,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<header>
-  <div class="brand">
-    <img class="brand-mark" alt="{{ui.brand}}" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNTAiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCAzNTAgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVG9sbEdhdGUiPjx0aXRsZT5Ub2xsR2F0ZTwvdGl0bGU+PHRleHQgeD0iMTc1IiB5PSI0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPjx0c3BhbiBmaWxsPSIjZmZmZmZmIj5Ub2xsPC90c3Bhbj48dHNwYW4gZmlsbD0iI2U3Nzc0NSI+R2F0ZTwvdHNwYW4+PC90ZXh0Pjwvc3ZnPgo="/>
-    <em id="dayLabel"></em>
-  </div>
-  <div class="np-appbar-host" data-product-header></div>
-  <div class="header-right">
-    <div class="badge ok" id="statusBadge"><span class="dot"></span><span id="statusText">…</span></div>
-    <details class="header-more" id="headerMore">
-      <summary aria-label="{{ui.more_tools}}" title="{{ui.more_tools}}">+</summary>
-      <div class="more-panel">
-        <div class="lang-switch" role="group" aria-label="{{ui.lang_label}}">
-          <a href="{{ui.lang_de_href}}" hreflang="de" lang="de" class="{{ui.lang_de_class}}">DE</a>
-          <a href="{{ui.lang_en_href}}" hreflang="en" lang="en" class="{{ui.lang_en_class}}">EN</a>
-        </div>
-        <!-- Klartext ist der Normalfall, Fachsprache ist zuschaltbar. -->
-        <div class="lang-switch" role="group" aria-label="{{ui.register_label}}">
-          <a href="{{ui.register_plain_href}}" title="{{ui.register.plain_hint}}"
-             class="{{ui.register_plain_class}}">{{ui.register.plain}}</a>
-          <a href="{{ui.register_expert_href}}" title="{{ui.register.expert_hint}}"
-             class="{{ui.register_expert_class}}">{{ui.register.expert}}</a>
-        </div>
-        <button type="button" class="ghost sm" id="btnSetup">{{ui.setup}}</button>
-        <div class="auth-bar" title="{{ui.key_hint}}">
-          <span>{{ui.key}}</span>
-          <input id="apiKey" placeholder="desk" value="desk" autocomplete="off"/>
-        </div>
-      </div>
-    </details>
-  </div>
-</header>
-
-<nav>
-  <a href="#overview" data-view="overview" class="active">{{ui.tab.overview}}</a>
-  <a href="#agents" data-view="agents">{{ui.tab.agents}}</a>
-  <a href="#providers" data-view="providers">{{ui.tab.providers}}</a>
-  <a href="#prove" data-view="prove">{{ui.tab.prove}}</a>
-  <a href="#audit" data-view="audit">{{ui.tab.audit}}</a>
-</nav>
+{{ shell }}
 
 <main>
   <section class="view active" id="view-overview">
@@ -747,7 +729,8 @@ function renderOverview(ctrl, cert) {
   $('ring').style.setProperty('--p', score == null ? 0 : Math.max(0, Math.min(100, score)));
   $('ringVal').textContent = score == null ? '—' : Math.round(score);
   $('grade').innerHTML = `<span class="${g.c}">${g.t}</span>`;
-  $('dayLabel').textContent = ctrl.day ? '· ' + ctrl.day : '';
+  const dayLabel = $('dayLabel');
+  if (dayLabel) dayLabel.textContent = ctrl.day ? '· ' + ctrl.day : '';
   $('headline').textContent = ctrl.headline || '';
   $('stats').innerHTML = [
     ['{{ui.stat.spent_today}}', money(s.usd)],
@@ -1373,7 +1356,73 @@ loadAll();
 onHash();
 setInterval(loadAll, 15000);
 </script>
+{{ family_bridge }}
 <script>
+(() => {
+  const more = document.getElementById("headerMore");
+  if (!more) return;
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && more.open) {
+      more.open = false;
+      const summary = more.querySelector("summary");
+      if (summary) summary.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (more.open && !more.contains(event.target)) more.open = false;
+  });
+})();
+</script>
+{{ family_module }}
+</body>
+</html>
+"""
+
+
+_FAMILY_CSS = '<link rel="stylesheet" href="/static/np/networkpunkt-appbar.css"/>'
+_FAMILY_HEADER = r"""<header>
+  <div class="brand">
+    <img class="brand-mark" alt="{{ui.brand}}" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNTAiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCAzNTAgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVG9sbEdhdGUiPjx0aXRsZT5Ub2xsR2F0ZTwvdGl0bGU+PHRleHQgeD0iMTc1IiB5PSI0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPjx0c3BhbiBmaWxsPSIjZmZmZmZmIj5Ub2xsPC90c3Bhbj48dHNwYW4gZmlsbD0iI2U3Nzc0NSI+R2F0ZTwvdHNwYW4+PC90ZXh0Pjwvc3ZnPgo="/>
+    <em id="dayLabel"></em>
+  </div>
+  <div class="np-appbar-host" data-product-header></div>
+"""
+
+_HEADER_TOOLS = r"""  <div class="header-right">
+    <div class="badge ok" id="statusBadge"><span class="dot"></span><span id="statusText">…</span></div>
+    <details class="header-more" id="headerMore">
+      <summary aria-label="{{ui.more_tools}}" title="{{ui.more_tools}}">+</summary>
+      <div class="more-panel">
+        <div class="lang-switch" role="group" aria-label="{{ui.lang_label}}">
+          <a href="{{ui.lang_de_href}}" hreflang="de" lang="de" class="{{ui.lang_de_class}}">DE</a>
+          <a href="{{ui.lang_en_href}}" hreflang="en" lang="en" class="{{ui.lang_en_class}}">EN</a>
+        </div>
+        <!-- Klartext ist der Normalfall, Fachsprache ist zuschaltbar. -->
+        <div class="lang-switch" role="group" aria-label="{{ui.register_label}}">
+          <a href="{{ui.register_plain_href}}" title="{{ui.register.plain_hint}}"
+             class="{{ui.register_plain_class}}">{{ui.register.plain}}</a>
+          <a href="{{ui.register_expert_href}}" title="{{ui.register.expert_hint}}"
+             class="{{ui.register_expert_class}}">{{ui.register.expert}}</a>
+        </div>
+        <button type="button" class="ghost sm" id="btnSetup">{{ui.setup}}</button>
+        <div class="auth-bar" title="{{ui.key_hint}}">
+          <span>{{ui.key}}</span>
+          <input id="apiKey" placeholder="desk" value="desk" autocomplete="off"/>
+        </div>
+      </div>
+    </details>
+  </div>
+"""
+
+_DASHBOARD_NAV = r"""<nav>
+  <a href="#overview" data-view="overview" class="active">{{ui.tab.overview}}</a>
+  <a href="#agents" data-view="agents">{{ui.tab.agents}}</a>
+  <a href="#providers" data-view="providers">{{ui.tab.providers}}</a>
+  <a href="#prove" data-view="prove">{{ui.tab.prove}}</a>
+  <a href="#audit" data-view="audit">{{ui.tab.audit}}</a>
+</nav>"""
+
+_FAMILY_BRIDGE = r"""<script>
 // Native family-switch bridge: only the catalog id crosses to the host. The
 // host supplies its own PID and the fixed argv; the web never sends a URL,
 // PID or argv.
@@ -1392,24 +1441,9 @@ window.__tgFamilySwitch = function(appId) {
     handler.postMessage({requestId: requestId, appId: appId});
   });
 };
-</script>
-<script>
-(() => {
-  const more = document.getElementById("headerMore");
-  if (!more) return;
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && more.open) {
-      more.open = false;
-      const summary = more.querySelector("summary");
-      if (summary) summary.focus();
-    }
-  });
-  document.addEventListener("click", (event) => {
-    if (more.open && !more.contains(event.target)) more.open = false;
-  });
-})();
-</script>
-<script type="module">
+</script>"""
+
+_FAMILY_MODULE = r"""<script type="module">
 import {mountProductHeader} from "/static/np/networkpunkt-product-header.js";
 mountProductHeader(document.querySelector("[data-product-header]"), {selfId:"tollgate", locale:document.documentElement.lang,
   openTarget: (appId) => window.__tgFamilySwitch(appId),
@@ -1419,10 +1453,7 @@ mountProductHeader(document.querySelector("[data-product-header]"), {selfId:"tol
     const h = await r.json();
     return {state:h.ok ? "confirmed" : "error", version:h.version};
   }});
-</script>
-</body>
-</html>
-"""
+</script>"""
 
 
 _MARKER = re.compile(r"\{\{([\w.]+)\}\}")
@@ -1448,7 +1479,10 @@ COMPOSED_MARKERS = frozenset(
 
 
 def dashboard_html(
-    language: str = i18n.DEFAULT_LANGUAGE, register: str = i18n.DEFAULT_REGISTER
+    language: str = i18n.DEFAULT_LANGUAGE,
+    register: str = i18n.DEFAULT_REGISTER,
+    *,
+    embedded: bool = False,
 ) -> str:
     """Das Control Room in einer Sprache und auf einer Sprachebene.
 
@@ -1460,18 +1494,19 @@ def dashboard_html(
     level = i18n.normalise_register(register)
     # Jeder Schalter traegt die Wahl des anderen mit, sonst wirft ein Klick
     # auf EN die Sprachebene weg und umgekehrt.
+    layout_query = "&amp;embed=1" if embedded else ""
     extra = {
         "ui.html_lang": code,
         "ui.lang_label": i18n.translate("ui.lang_label_text", code, level),
         "ui.lang_de_class": "on" if code == "de" else "",
         "ui.lang_en_class": "on" if code == "en" else "",
-        "ui.lang_de_href": f"?lang=de&amp;mode={level}",
-        "ui.lang_en_href": f"?lang=en&amp;mode={level}",
+        "ui.lang_de_href": f"?lang=de&amp;mode={level}{layout_query}",
+        "ui.lang_en_href": f"?lang=en&amp;mode={level}{layout_query}",
         "ui.register_label": i18n.translate("ui.register_label_text", code, level),
         "ui.register_plain_class": "on" if level == i18n.PLAIN else "",
         "ui.register_expert_class": "on" if level == i18n.EXPERT else "",
-        "ui.register_plain_href": f"?mode={i18n.PLAIN}&amp;lang={code}",
-        "ui.register_expert_href": f"?mode={i18n.EXPERT}&amp;lang={code}",
+        "ui.register_plain_href": f"?mode={i18n.PLAIN}&amp;lang={code}{layout_query}",
+        "ui.register_expert_href": f"?mode={i18n.EXPERT}&amp;lang={code}{layout_query}",
     }
 
     def pick(match: re.Match[str]) -> str:
@@ -1480,7 +1515,17 @@ def dashboard_html(
             return extra[key]
         return i18n.translate(key, code, level)
 
-    return _MARKER.sub(pick, _TEMPLATE).replace(
+    if embedded:
+        shell = f'<div class="embedded-toolbar">\n{_DASHBOARD_NAV}\n{_HEADER_TOOLS}</div>'
+    else:
+        shell = f"{_FAMILY_HEADER}{_HEADER_TOOLS}</header>\n\n{_DASHBOARD_NAV}"
+    template = (
+        _TEMPLATE.replace("{{ shell }}", shell)
+        .replace("{{ family_css }}", "" if embedded else _FAMILY_CSS)
+        .replace("{{ family_bridge }}", "" if embedded else _FAMILY_BRIDGE)
+        .replace("{{ family_module }}", "" if embedded else _FAMILY_MODULE)
+    )
+    return _MARKER.sub(pick, template).replace(
         "__NP_CSS__",
         files("tollgate")
         .joinpath("static/np/networkpunkt.css")
