@@ -6,6 +6,7 @@ import os
 import secrets
 import select
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -484,7 +485,7 @@ def test_only_one_native_backend_can_start_for_the_same_data(staged_backend, tmp
 
 
 @contextmanager
-def family_backend(native_fixture, staged_backend, data):
+def family_backend(native_fixture, staged_backend, data, *, pass_fds=()):
     resources = Path(staged_backend).parents[1]
     (resources / "runtime-python.txt").write_text(sys.executable + "\n")
     challenge = secrets.token_hex(16)
@@ -493,6 +494,7 @@ def family_backend(native_fixture, staged_backend, data):
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
+        pass_fds=pass_fds,
         env={"TOLLGATE_HOME": str(data), "TOLLGATE_REQUIRE_AUTH": "1"},
     )
     try:
@@ -570,13 +572,53 @@ def test_family_helper_confirms_own_loopback_and_refuses_an_existing_writer(
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="The product's native helper is macOS-only")
-def test_owned_family_server_stops_when_the_helper_is_lost(native_fixture, staged_backend, tmp_path):
+@pytest.mark.parametrize("lose_helper", [False, True], ids=["host-eof", "helper-lost"])
+def test_unresponsive_family_child_releases_its_listener_and_lease(
+    native_fixture, staged_backend, tmp_path, lose_helper
+):
     data = tmp_path / "own-tollgate-data"
-    with family_backend(native_fixture, staged_backend, data) as (helper, receipt):
-        address = family_origin(helper, receipt)
-        helper.kill()
-        assert helper.wait(timeout=3) < 0
+    script = Path(staged_backend)
+    original = script.read_text()
+    descriptor_report = tmp_path / "backend-fds.json"
+    term_report = tmp_path / "backend-term"
+    fixture = f"""
+    if sys.argv[1:] == ["--serve-inherited"]:
+        import threading
+        devnull = os.stat("/dev/null")
+        descriptors = {{}}
+        for name in os.listdir("/dev/fd"):
+            fd = int(name)
+            try:
+                info = os.fstat(fd)
+            except OSError:
+                continue
+            descriptors[fd] = "listener" if stat.S_ISSOCK(info.st_mode) else (
+                "devnull" if stat.S_ISCHR(info.st_mode) and info.st_rdev == devnull.st_rdev else "other"
+            )
+        Path({str(descriptor_report)!r}).write_text(json.dumps(descriptors))
+        import uvicorn
+        def ignore_shutdown(_server, signum, _frame):
+            Path({str(term_report)!r}).write_text(str(signum))
+        uvicorn.Server.handle_exit = ignore_shutdown
+        failsafe = threading.Timer(14, lambda: os._exit(99))
+        failsafe.daemon = True
+        failsafe.start()
+"""
+    script.write_text(original.replace('if __name__ == "__main__":\n', 'if __name__ == "__main__":\n' + fixture))
+    with (tmp_path / "helper-only").open("w") as external:
+        # Deliberately make an extra descriptor available to the helper.
+        with family_backend(native_fixture, staged_backend, data, pass_fds=(external.fileno(),)) as (helper, receipt):
+            address = family_origin(helper, receipt)
+            assert json.loads(descriptor_report.read_text()) == {"0": "listener", "1": "devnull", "2": "devnull"}
+            if lose_helper:
+                helper.kill()
+                assert helper.wait(timeout=3) < 0
+            else:
+                helper.stdin.close()
+                assert helper.wait(timeout=6) == 0
     assert_family_listener_closed(address)
+    assert term_report.read_text() == str(signal.SIGTERM.value)
 
+    script.write_text(original)
     with native_backend(staged_backend, data) as reopened:
         native_ready(*reopened)

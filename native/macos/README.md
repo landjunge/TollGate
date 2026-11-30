@@ -100,6 +100,9 @@ The Family host must verify the registered TollGate bundle and launch its exact
 hexadecimal challenge for this launch. The helper requires inherited stdin and
 stdout pipes and opens no window. The host retains the stdin write end as a
 lifetime handle. Closing it ends this child without supplying a command.
+The helper gives its child just the listener on fd 0 and `/dev/null` on
+fds 1 and 2. It waits for its own child after TERM and escalates if shutdown
+stalls. If the helper disappears, the child has its own bounded shutdown path.
 
 Read one newline-terminated JSON receipt of at most 1024 bytes from stdout
 within 20 seconds of launching the helper. Match its `tollgate.family-backend.v1` schema,

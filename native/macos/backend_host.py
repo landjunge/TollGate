@@ -63,7 +63,7 @@ def native_data_lease(directory: Path):
         os.close(descriptor)
 
 
-def serve(listener, host, port, nonce):
+def serve(listener, host, port, nonce, *, family_owned):
     import uvicorn
 
     from tollgate.server_v1 import app
@@ -82,14 +82,17 @@ def serve(listener, host, port, nonce):
         else:
             await app(scope, receive, send)
 
-    config = uvicorn.Config(native_app, host=host, port=port, log_level="warning")
+    config = uvicorn.Config(
+        native_app, host=host, port=port, log_level="warning",
+        timeout_graceful_shutdown=1 if family_owned else None,
+    )
     uvicorn.Server(config).run(sockets=[listener])
 
 
 def supervise_helper():
     parent = os.environ.get("TOLLGATE_NATIVE_HELPER_PID")
     if parent is None:
-        return
+        return False
     pid = int(parent)
     if pid <= 1 or pid != os.getppid():
         raise RuntimeError("Native helper no longer owns this backend")
@@ -100,18 +103,22 @@ def supervise_helper():
         while os.getppid() == pid:
             time.sleep(0.2)
         os.kill(os.getpid(), signal.SIGTERM)
+        time.sleep(2)
+        # Graceful shutdown may itself be stuck. This can only exit this process.
+        os._exit(1)
 
     threading.Thread(target=watch, daemon=True).start()
+    return True
 
 
 def main():
-    prerequisites = check_runtime()
     if sys.argv[1:] == ["--check"]:
-        print(json.dumps(prerequisites, sort_keys=True))
+        print(json.dumps(check_runtime(), sort_keys=True))
         return
     if sys.argv[1:] != ["--serve-inherited"]:
         raise SystemExit("Expected --check or --serve-inherited")
-    supervise_helper()
+    family_owned = supervise_helper()
+    check_runtime()
     # Do not take any browser-supplied path/port/command. fd 0 belongs to this
     # exact native Process invocation; verify it before importing the product.
     with socket.fromfd(0, socket.AF_INET, socket.SOCK_STREAM) as listener:
@@ -134,7 +141,7 @@ def main():
         root = data_home()
         os.environ["TOLLGATE_HOME"] = str(root)
         with native_data_lease(user_dir(root)):
-            serve(listener, host, port, nonce)
+            serve(listener, host, port, nonce, family_owned=family_owned)
 
 
 if __name__ == "__main__":
