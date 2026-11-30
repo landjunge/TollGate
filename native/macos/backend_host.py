@@ -10,8 +10,12 @@ import importlib.metadata
 import json
 import os
 import socket
+import stat
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+
+NATIVE_DATA_IN_USE = 75
 
 
 def check_runtime():
@@ -30,30 +34,35 @@ def check_runtime():
     }
 
 
-def main():
-    prerequisites = check_runtime()
-    if sys.argv[1:] == ["--check"]:
-        print(json.dumps(prerequisites, sort_keys=True))
-        return
-    if sys.argv[1:] != ["--serve-inherited"]:
-        raise SystemExit("Expected --check or --serve-inherited")
-    # Do not take any browser-supplied path/port/command. fd 0 belongs to this
-    # exact native Process invocation; verify it before importing the product.
-    listener = socket.fromfd(0, socket.AF_INET, socket.SOCK_STREAM)
-    host, port = listener.getsockname()
-    if (
-        host != "127.0.0.1"
-        or port <= 0
-        or listener.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_STREAM
-    ):
-        listener.close()
-        raise RuntimeError("Native loopback listener required")
-    # SO_ACCEPTCONN is not available via getsockopt on macOS. listen is
-    # idempotent for the inherited TCP listener and never releases/rebinds it.
-    listener.listen(128)
-    nonce = os.environ["TOLLGATE_NATIVE_NONCE"]
-    os.environ["HOST"], os.environ["PORT"] = host, str(port)
-    sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+@contextmanager
+def native_data_lease(directory: Path):
+    """Exclude a second native backend for this data directory until this child exits."""
+    import fcntl
+
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = directory / ".native-backend.lock"
+    descriptor = os.open(
+        path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600
+    )
+    try:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) & 0o077
+        ):
+            raise RuntimeError("Native backend lease file is not a private regular file")
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(NATIVE_DATA_IN_USE) from None
+        yield
+    finally:
+        # Leave one stable lock inode for later starts, including after a crash.
+        os.close(descriptor)
+
+
+def serve(listener, host, port, nonce):
     import uvicorn
 
     from tollgate.server_v1 import app
@@ -73,10 +82,39 @@ def main():
             await app(scope, receive, send)
 
     config = uvicorn.Config(native_app, host=host, port=port, log_level="warning")
-    try:
-        uvicorn.Server(config).run(sockets=[listener])
-    finally:
-        listener.close()
+    uvicorn.Server(config).run(sockets=[listener])
+
+
+def main():
+    prerequisites = check_runtime()
+    if sys.argv[1:] == ["--check"]:
+        print(json.dumps(prerequisites, sort_keys=True))
+        return
+    if sys.argv[1:] != ["--serve-inherited"]:
+        raise SystemExit("Expected --check or --serve-inherited")
+    # Do not take any browser-supplied path/port/command. fd 0 belongs to this
+    # exact native Process invocation; verify it before importing the product.
+    with socket.fromfd(0, socket.AF_INET, socket.SOCK_STREAM) as listener:
+        host, port = listener.getsockname()
+        if (
+            host != "127.0.0.1"
+            or port <= 0
+            or listener.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_STREAM
+        ):
+            raise RuntimeError("Native loopback listener required")
+        # SO_ACCEPTCONN is not available via getsockopt on macOS. listen is
+        # idempotent for the inherited TCP listener and never releases/rebinds it.
+        listener.listen(128)
+        nonce = os.environ["TOLLGATE_NATIVE_NONCE"]
+        os.environ["HOST"], os.environ["PORT"] = host, str(port)
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+        from tollgate.paths import data_home, user_dir
+
+        root = data_home()
+        os.environ["TOLLGATE_HOME"] = str(root)
+        with native_data_lease(user_dir(root)):
+            serve(listener, host, port, nonce)
 
 
 if __name__ == "__main__":
