@@ -198,8 +198,10 @@ _TEMPLATE = r"""<!DOCTYPE html>
   }
   @media (max-width: 720px) {
     .embedded-toolbar { flex-wrap: wrap; }
-    .embedded-toolbar nav { flex-basis: 100%; flex-wrap: wrap; overflow: visible; }
-    .embedded-toolbar nav a { padding-inline: .6rem; }
+    .embedded-toolbar nav {
+      flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; padding: 5px;
+    }
+    .embedded-toolbar nav a { flex: none; padding-inline: .6rem; scroll-margin-inline: 5px; }
     .embedded-toolbar .header-right { margin-inline-start: auto; }
   }
 
@@ -1359,6 +1361,10 @@ setInterval(loadAll, 15000);
 {{ family_bridge }}
 <script>
 (() => {
+  const embeddedNav = document.querySelector(".embedded-toolbar nav");
+  embeddedNav?.addEventListener("focusin", ({ target }) => {
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
   const more = document.getElementById("headerMore");
   if (!more) return;
   document.addEventListener("keydown", (event) => {

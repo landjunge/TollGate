@@ -37,10 +37,22 @@ async def embedded_checks(browser):
             assert await page.locator("header, [data-product-header]").count() == 0
             links = page.locator(".embedded-toolbar nav a")
             assert await links.count() == 5
-            assert await links.evaluate_all("""items => items.every(link => {
-              const rect = link.getBoundingClientRect();
-              return rect.left >= 0 && rect.right <= innerWidth;
-            })""")
+            if width <= 720:
+                assert await links.evaluate_all("""items => {
+                  const first = items[0].getBoundingClientRect();
+                  return items.every(link => Math.abs(link.getBoundingClientRect().top - first.top) < 1)
+                    && document.querySelector('#headerMore').getBoundingClientRect().top > first.bottom;
+                }""")
+                await links.first.focus()
+                for _ in range(4):
+                    await page.keyboard.press("Tab")
+                assert await links.last.evaluate("""link => {
+                  const nav = link.closest('nav').getBoundingClientRect();
+                  const target = link.getBoundingClientRect();
+                  return document.activeElement === link && target.left >= nav.left + 4
+                    && target.right <= nav.right - 4 && getComputedStyle(link).outlineWidth === '2px';
+                }""")
+                await links.first.focus()
             assert await page.locator("#view-agents.active").is_visible()
             await page.locator('nav [data-view="providers"]').click()
             assert await page.locator("#view-providers.active").is_visible()
@@ -78,6 +90,8 @@ async def embedded_checks(browser):
             assert not errors, errors
             checks.append({"lang": lang, "width": width, "no_family_header": True,
                            "views_and_tools": True, "language_preserves_embed": True})
+            if width <= 720:
+                checks[-1].update(single_scrollable_row=True, last_tab_keyboard_visible=True)
             await context.close()
 
     context = await browser.new_context()
