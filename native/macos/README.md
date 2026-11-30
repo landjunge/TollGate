@@ -20,6 +20,11 @@ die Consumer-Anmeldung. Start und Anbindung einer laufenden Instanz durch
 einen anderen Host brauchen noch einen eigenen TollGate-Vertrag. Die
 gebündelten Bootstrap-Aufrufe bleiben Teil des TollGate-Hosts.
 
+Das Python-Kind hält während seiner gesamten Laufzeit eine exklusive Sperre
+für den kanonischen `User/`-Ordner. Ein zweiter nativer Start mit denselben
+Daten endet vor dem Dashboard mit Status 75. Der Host zeigt die Belegung des
+Datenordners an. Nach Ende des Kindes gibt das Betriebssystem die Sperre frei.
+
 Ein Familienwechsel verwendet die feste installierte KiraBridge-CLI. Das IPC
 läuft außerhalb des MainActor, leert beide Pipes mit je 64 KiB Grenze und wartet
 höchstens 30,5 Sekunden plus kurzer Kindbereinigung. Nur ein Versuch ist aktiv;
@@ -75,6 +80,13 @@ inherited as fd 0. The startup receipt from `GET /_native/ready` contains only t
 per-start nonce and child PID. The parent compares both with its launch and
 checks the exact URL and port while the child is still running. This loopback
 receipt correlates the launch and carries no dashboard or consumer credentials.
+
+The native child holds an exclusive lease for the canonical `User/` directory
+before loading the dashboard server and throughout its lifetime. A second native
+start for the same data exits with status 75 and the host displays a localised
+startup message. The OS releases the lease when the child exits, even when the
+empty lock file remains. This applies to the inherited native bootstrap; the
+ordinary HTTP and MCP entry points keep their existing lifecycle.
 
 For a future Family host, the stable display boundary is the confirmed TollGate
 loopback origin and the fixed top-level `/dashboard?embed=1` route. A

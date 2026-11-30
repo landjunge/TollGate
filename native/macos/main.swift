@@ -84,8 +84,13 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
                 try? await Task.sleep(nanoseconds: 100_000_000)
             }
             // Only the exact child we started, never another agent/server/group.
-            if process.isRunning { process.terminate() }
-            loadErrorPage(text("Eigenes Backend nicht bestätigt.", "Owned backend could not be confirmed."))
+            if !process.isRunning, process.terminationReason == .exit, process.terminationStatus == 75 {
+                loadErrorPage(text("Eine andere native TollGate-Instanz verwendet diesen Datenordner.",
+                                   "Another native TollGate instance is using this data folder."))
+            } else {
+                if process.isRunning { process.terminate() }
+                loadErrorPage(text("Eigenes Backend nicht bestätigt.", "Owned backend could not be confirmed."))
+            }
         } catch {
             loadErrorPage(text("Backend konnte nicht gestartet werden.", "Backend could not be started."))
         }

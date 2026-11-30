@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -285,7 +286,7 @@ def test_builder_preserves_existing_candidate_and_refuses_production_paths(tmp_p
         )
 
 
-def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch):
+def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch, tmp_path):
     """Run the bootstrap's real serve wiring with fake ASGI/server, no product start."""
     import asyncio
     import types
@@ -346,29 +347,22 @@ def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch):
         )
         monkeypatch.setattr(sys, "argv", ["backend_host.py", "--serve-inherited"])
         monkeypatch.setattr(sys, "path", list(sys.path))
+        monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path / "own-data"))
         monkeypatch.setenv("TOLLGATE_NATIVE_NONCE", "fresh-fixture")
         bootstrap.main()
         assert delegated == ["/dashboard"]
 
 
-@pytest.mark.skipif(os.name != "posix", reason="Native bootstrap needs an inherited POSIX socket")
-def test_native_inherited_backend_binds_tollgate_origin_and_preserves_auth(tmp_path, monkeypatch):
-    from tollgate import consumers
-
-    data = tmp_path / "tollgate-data"
-    monkeypatch.setenv("TOLLGATE_HOME", str(data))
-    monkeypatch.setenv("TOLLGATE_REQUIRE_AUTH", "1")
-    account = consumers.add_consumer("family-fixture", admin=False)
-    assert account["ok"]
-    credential = f"family-fixture:{account['secret']}"
-    consumers.clear_cache()
-
-    # Mirror the installed layout without building or starting a macOS app.
+@pytest.fixture
+def staged_backend(tmp_path):
     backend = tmp_path / "backend"
     shutil.copytree(ROOT / "src/tollgate", backend / "src/tollgate")
-    script = shutil.copy2(NATIVE / "backend_host.py", backend)
-    nonce = secrets.token_hex(16)
+    return shutil.copy2(NATIVE / "backend_host.py", backend)
 
+
+@contextmanager
+def native_backend(script, data):
+    nonce = secrets.token_hex(16)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
@@ -387,43 +381,7 @@ def test_native_inherited_backend_binds_tollgate_origin_and_preserves_auth(tmp_p
         )
     try:
         with httpx.Client(base_url=origin, timeout=3, trust_env=False) as client:
-            readiness_url = f"{origin}/_native/ready"
-            deadline = time.monotonic() + 12
-            while True:
-                assert process.poll() is None, "Owned TollGate bootstrap exited before readiness"
-                try:
-                    readiness = client.get("/_native/ready", timeout=0.5)
-                    break
-                except httpx.TransportError:
-                    if time.monotonic() >= deadline:
-                        pytest.fail("Owned TollGate bootstrap did not become ready")
-                    time.sleep(0.05)
-            assert str(readiness.url) == readiness_url and readiness.status_code == 200
-            assert readiness.json() == {"nonce": nonce, "pid": process.pid}
-            assert process.poll() is None
-            assert credential not in readiness.text
-
-            dashboard = client.get("/dashboard?embed=1")
-            assert str(dashboard.url) == f"{origin}/dashboard?embed=1"
-            assert dashboard.status_code == 200
-            assert dashboard.headers["content-security-policy"] == "frame-ancestors 'none'"
-            assert dashboard.headers["x-frame-options"] == "DENY"
-            assert '<div class="embedded-toolbar">' in dashboard.text
-            assert "__tgFamilySwitch" not in dashboard.text and credential not in dashboard.text
-
-            assert client.get("/v1/control").status_code == 401
-            protected = client.get("/v1/control", headers={"X-Consumer-Key": credential})
-            assert protected.status_code == 200
-            assert protected.json()["consumer"] == "family-fixture"
-            foreign = client.options(
-                "/v1/control",
-                headers={
-                    "Origin": "http://127.0.0.1:8766",
-                    "Access-Control-Request-Method": "GET",
-                    "Access-Control-Request-Headers": "X-Consumer-Key",
-                },
-            )
-            assert "access-control-allow-origin" not in foreign.headers
+            yield process, client, nonce
     finally:
         if process.poll() is None:
             process.terminate()
@@ -433,6 +391,92 @@ def test_native_inherited_backend_binds_tollgate_origin_and_preserves_auth(tmp_p
             process.kill()
             process.wait(timeout=5)
 
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.settimeout(1)
-        assert probe.connect_ex(address) != 0
+
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.settimeout(1)
+            assert probe.connect_ex(address) != 0
+
+
+def native_ready(process, client, nonce):
+    readiness_url = str(client.base_url).rstrip("/") + "/_native/ready"
+    deadline = time.monotonic() + 12
+    while True:
+        assert process.poll() is None, "Owned TollGate bootstrap exited before readiness"
+        try:
+            readiness = client.get("/_native/ready", timeout=0.5)
+            break
+        except httpx.TransportError:
+            if time.monotonic() >= deadline:
+                pytest.fail("Owned TollGate bootstrap did not become ready")
+            time.sleep(0.05)
+    assert str(readiness.url) == readiness_url and readiness.status_code == 200
+    assert readiness.json() == {"nonce": nonce, "pid": process.pid}
+    assert process.poll() is None
+    return readiness
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Native bootstrap needs an inherited POSIX socket")
+def test_native_inherited_backend_binds_tollgate_origin_and_preserves_auth(
+    staged_backend, tmp_path, monkeypatch
+):
+    from tollgate import consumers
+
+    data = tmp_path / "tollgate-data"
+    monkeypatch.setenv("TOLLGATE_HOME", str(data))
+    monkeypatch.setenv("TOLLGATE_REQUIRE_AUTH", "1")
+    account = consumers.add_consumer("family-fixture", admin=False)
+    assert account["ok"]
+    credential = f"family-fixture:{account['secret']}"
+    consumers.clear_cache()
+
+    with native_backend(staged_backend, data) as (process, client, nonce):
+        assert credential not in native_ready(process, client, nonce).text
+
+        dashboard = client.get("/dashboard?embed=1")
+        assert str(dashboard.url) == str(client.base_url).rstrip("/") + "/dashboard?embed=1"
+        assert dashboard.status_code == 200
+        assert dashboard.headers["content-security-policy"] == "frame-ancestors 'none'"
+        assert dashboard.headers["x-frame-options"] == "DENY"
+        assert '<div class="embedded-toolbar">' in dashboard.text
+        assert "__tgFamilySwitch" not in dashboard.text and credential not in dashboard.text
+
+        assert client.get("/v1/control").status_code == 401
+        protected = client.get("/v1/control", headers={"X-Consumer-Key": credential})
+        assert protected.status_code == 200
+        assert protected.json()["consumer"] == "family-fixture"
+        foreign = client.options(
+            "/v1/control",
+            headers={
+                "Origin": "http://127.0.0.1:8766",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "X-Consumer-Key",
+            },
+        )
+        assert "access-control-allow-origin" not in foreign.headers
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Native bootstrap needs an inherited POSIX socket")
+def test_only_one_native_backend_can_start_for_the_same_data(staged_backend, tmp_path):
+    data = tmp_path / "shared"
+    data.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(data, target_is_directory=True)
+
+    with native_backend(staged_backend, data) as first:
+        native_ready(*first)
+        with native_backend(staged_backend, alias) as (competing, client, _):
+            assert client.base_url != first[1].base_url
+            try:
+                assert competing.wait(timeout=5) == 75
+            except subprocess.TimeoutExpired:
+                pytest.fail("Second native backend did not reject the existing data lease")
+        native_ready(*first)
+        with native_backend(staged_backend, tmp_path / "independent") as separate:
+            native_ready(*separate)
+            assert separate[1].base_url != first[1].base_url
+        first[0].kill()
+        assert first[0].wait(timeout=5) < 0
+
+    with native_backend(staged_backend, alias) as replacement:
+        native_ready(*replacement)
+        assert replacement[2] != first[2]
