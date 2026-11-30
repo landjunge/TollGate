@@ -1,14 +1,17 @@
-"""Exercise shipped Swift receipt/IPC/origin code, never a Python reimplementation."""
+"""Exercise the shipped native receipt, IPC and loopback bootstrap."""
 
 import importlib.util
 import json
 import os
+import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import httpx
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -285,7 +288,6 @@ def test_builder_preserves_existing_candidate_and_refuses_production_paths(tmp_p
 def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch):
     """Run the bootstrap's real serve wiring with fake ASGI/server, no product start."""
     import asyncio
-    import socket
     import types
 
     import uvicorn
@@ -347,3 +349,90 @@ def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch):
         monkeypatch.setenv("TOLLGATE_NATIVE_NONCE", "fresh-fixture")
         bootstrap.main()
         assert delegated == ["/dashboard"]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Native bootstrap needs an inherited POSIX socket")
+def test_native_inherited_backend_binds_tollgate_origin_and_preserves_auth(tmp_path, monkeypatch):
+    from tollgate import consumers
+
+    data = tmp_path / "tollgate-data"
+    monkeypatch.setenv("TOLLGATE_HOME", str(data))
+    monkeypatch.setenv("TOLLGATE_REQUIRE_AUTH", "1")
+    account = consumers.add_consumer("family-fixture", admin=False)
+    assert account["ok"]
+    credential = f"family-fixture:{account['secret']}"
+    consumers.clear_cache()
+
+    # Mirror the installed layout without building or starting a macOS app.
+    backend = tmp_path / "backend"
+    shutil.copytree(ROOT / "src/tollgate", backend / "src/tollgate")
+    script = shutil.copy2(NATIVE / "backend_host.py", backend)
+    nonce = secrets.token_hex(16)
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        address = listener.getsockname()
+        origin = f"http://{address[0]}:{address[1]}"
+        process = subprocess.Popen(
+            [sys.executable, "-I", "-B", str(script), "--serve-inherited"],
+            stdin=listener,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env={
+                "TOLLGATE_HOME": str(data),
+                "TOLLGATE_REQUIRE_AUTH": "1",
+                "TOLLGATE_NATIVE_NONCE": nonce,
+            },
+        )
+    try:
+        with httpx.Client(base_url=origin, timeout=3, trust_env=False) as client:
+            readiness_url = f"{origin}/_native/ready"
+            deadline = time.monotonic() + 12
+            while True:
+                assert process.poll() is None, "Owned TollGate bootstrap exited before readiness"
+                try:
+                    readiness = client.get("/_native/ready", timeout=0.5)
+                    break
+                except httpx.TransportError:
+                    if time.monotonic() >= deadline:
+                        pytest.fail("Owned TollGate bootstrap did not become ready")
+                    time.sleep(0.05)
+            assert str(readiness.url) == readiness_url and readiness.status_code == 200
+            assert readiness.json() == {"nonce": nonce, "pid": process.pid}
+            assert process.poll() is None
+            assert credential not in readiness.text
+
+            dashboard = client.get("/dashboard?embed=1")
+            assert str(dashboard.url) == f"{origin}/dashboard?embed=1"
+            assert dashboard.status_code == 200
+            assert dashboard.headers["content-security-policy"] == "frame-ancestors 'none'"
+            assert dashboard.headers["x-frame-options"] == "DENY"
+            assert '<div class="embedded-toolbar">' in dashboard.text
+            assert "__tgFamilySwitch" not in dashboard.text and credential not in dashboard.text
+
+            assert client.get("/v1/control").status_code == 401
+            protected = client.get("/v1/control", headers={"X-Consumer-Key": credential})
+            assert protected.status_code == 200
+            assert protected.json()["consumer"] == "family-fixture"
+            foreign = client.options(
+                "/v1/control",
+                headers={
+                    "Origin": "http://127.0.0.1:8766",
+                    "Access-Control-Request-Method": "GET",
+                    "Access-Control-Request-Headers": "X-Consumer-Key",
+                },
+            )
+            assert "access-control-allow-origin" not in foreign.headers
+    finally:
+        if process.poll() is None:
+            process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(1)
+        assert probe.connect_ex(address) != 0

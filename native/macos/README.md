@@ -12,6 +12,14 @@ WK-Bridge verlangt die eigene WebView, Mainframe, aktuellen Dokument-Origin und
 exakten Port. Navigation ist an denselben Origin gebunden. Aus dem Web kommen
 nur `requestId` und Katalog-ID, niemals Pfad, URL, PID oder argv.
 
+Der Startbeleg von `GET /_native/ready` enthält Start-Nonce und Kind-PID.
+Der Host gleicht beides mit seinem laufenden Kind und der exakten Loopback-URL
+ab. Für eine spätere Family-Anbindung sind die bestätigte TollGate-Origin und
+`/dashboard?embed=1` als Hauptdokument die Anzeigegrenze. TollGate behält
+die Consumer-Anmeldung. Start und Anbindung einer laufenden Instanz durch
+einen anderen Host brauchen noch einen eigenen TollGate-Vertrag. Die
+gebündelten Bootstrap-Aufrufe bleiben Teil des TollGate-Hosts.
+
 Ein Familienwechsel verwendet die feste installierte KiraBridge-CLI. Das IPC
 läuft außerhalb des MainActor, leert beide Pipes mit je 64 KiB Grenze und wartet
 höchstens 30,5 Sekunden plus kurzer Kindbereinigung. Nur ein Versuch ist aktiv;
@@ -60,6 +68,22 @@ The display host preserves existing dashboard authorization and budget/stop/prov
 contracts. It reserves its own loopback listener, passes fd 0 to its exact child
 and checks fresh nonce + child PID before loading. It never adopts another server.
 Close hides and retains state; Quit terminates only its owned backend.
+
+The TollGate-owned bootstrap checks the selected Python runtime with `--check`
+and uses `--serve-inherited` to serve on the already bound IPv4 loopback socket
+inherited as fd 0. The startup receipt from `GET /_native/ready` contains only the
+per-start nonce and child PID. The parent compares both with its launch and
+checks the exact URL and port while the child is still running. This loopback
+receipt correlates the launch and carries no dashboard or consumer credentials.
+
+For a future Family host, the stable display boundary is the confirmed TollGate
+loopback origin and the fixed top-level `/dashboard?embed=1` route. A
+TollGate-owned launch or attachment contract would have to supply current
+instance evidence for that exact origin. Host code can then retain one
+origin-bound WebView for TollGate. The existing consumer-key controls and
+authorization stay on that origin. The private bootstrap flags above are used by
+the bundled TollGate host. Directly calling those files from another installed
+product or attaching to a port discovered by scanning has no supported contract.
 
 Native messages require the owned WebView, main frame and exact current loopback
 origin/port. Navigation uses the same binding. The page supplies only request ID
