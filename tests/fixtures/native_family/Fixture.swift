@@ -51,6 +51,9 @@ struct Fixture {
             precondition(FamilySwitch.arguments(target: "tollgate", sourcePid: 123) == ["--principal", "local", "family", "switch", "tollgate", "--source-pid", "123"])
             print("origin frame port callback argv")
         #if canImport(Darwin)
+        case "family-backend":
+            exit(await NativeFamilyBackend.run(challenge: args[2],
+                                                resources: URL(fileURLWithPath: args[3], isDirectory: true)))
         case "listener":
             let listener = try ReservedLoopback(), child = Process(), output = Pipe()
             child.executableURL = URL(fileURLWithPath: args[2])

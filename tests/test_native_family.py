@@ -4,7 +4,9 @@ import importlib.util
 import json
 import os
 import secrets
+import select
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -480,3 +482,143 @@ def test_only_one_native_backend_can_start_for_the_same_data(staged_backend, tmp
     with native_backend(staged_backend, alias) as replacement:
         native_ready(*replacement)
         assert replacement[2] != first[2]
+
+
+@contextmanager
+def family_backend(native_fixture, staged_backend, data, *, pass_fds=()):
+    resources = Path(staged_backend).parents[1]
+    (resources / "runtime-python.txt").write_text(sys.executable + "\n")
+    challenge = secrets.token_hex(16)
+    process = subprocess.Popen(
+        [str(native_fixture), "family-backend", challenge, str(resources)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        pass_fds=pass_fds,
+        env={"TOLLGATE_HOME": str(data), "TOLLGATE_REQUIRE_AUTH": "1"},
+    )
+    try:
+        descriptor = process.stdout.fileno()
+        frame = bytearray()
+        deadline = time.monotonic() + 20
+        while not frame.endswith(b"\n"):
+            readable, _, _ = select.select([descriptor], [], [], max(0, deadline - time.monotonic()))
+            assert readable, "TollGate helper did not report a bounded startup receipt"
+            chunk = os.read(descriptor, 1024 - len(frame))
+            assert chunk and len(frame) + len(chunk) < 1024, "TollGate helper receipt missing or oversized"
+            frame.extend(chunk)
+        receipt = json.loads(frame)
+        assert receipt["schema"] == "tollgate.family-backend.v1"
+        assert receipt["challenge"] == challenge and receipt["helper_pid"] == process.pid
+        yield process, receipt
+    finally:
+        process.stdin.close()
+        try:
+            process.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+        process.stdout.close()
+
+
+def family_origin(process, receipt):
+    assert set(receipt) == {
+        "schema", "challenge", "status", "helper_pid", "backend_pid", "backend_nonce", "origin",
+    }
+    assert receipt["status"] == "ready" and process.poll() is None
+    origin = httpx.URL(receipt["origin"])
+    assert origin.scheme == "http" and origin.host == "127.0.0.1" and origin.port
+    assert str(origin) == f"http://127.0.0.1:{origin.port}"
+    parent = subprocess.check_output(
+        ["/bin/ps", "-p", str(receipt["backend_pid"]), "-o", "ppid="], text=True, timeout=2,
+    )
+    assert int(parent) == process.pid
+    with httpx.Client(base_url=origin, timeout=3, trust_env=False) as client:
+        ready = client.get("/_native/ready")
+        assert ready.status_code == 200
+        assert ready.json() == {"pid": receipt["backend_pid"], "nonce": receipt["backend_nonce"]}
+        assert client.get("/v1/control").status_code == 401
+    return origin.host, origin.port
+
+
+def assert_family_listener_closed(address):
+    deadline = time.monotonic() + 5
+    while True:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.settimeout(0.5)
+            if probe.connect_ex(address) != 0:
+                return
+        assert time.monotonic() < deadline, "Own TollGate child kept serving after helper exit"
+        time.sleep(0.05)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="The product's native helper is macOS-only")
+def test_family_helper_confirms_own_loopback_and_refuses_an_existing_writer(
+    native_fixture, staged_backend, tmp_path
+):
+    data = tmp_path / "own-tollgate-data"
+    with native_backend(staged_backend, data) as original:
+        native_ready(*original)
+        with family_backend(native_fixture, staged_backend, data) as (helper, receipt):
+            assert set(receipt) == {"schema", "challenge", "status", "helper_pid"}
+            assert receipt["status"] == "in_use" and helper.wait(timeout=3) == 75
+        native_ready(*original)
+
+    with family_backend(native_fixture, staged_backend, data) as (helper, receipt):
+        address = family_origin(helper, receipt)
+        helper.stdin.close()
+        assert helper.wait(timeout=7) == 0
+    assert_family_listener_closed(address)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="The product's native helper is macOS-only")
+@pytest.mark.parametrize("lose_helper", [False, True], ids=["host-eof", "helper-lost"])
+def test_unresponsive_family_child_releases_its_listener_and_lease(
+    native_fixture, staged_backend, tmp_path, lose_helper
+):
+    data = tmp_path / "own-tollgate-data"
+    script = Path(staged_backend)
+    original = script.read_text()
+    descriptor_report = tmp_path / "backend-fds.json"
+    term_report = tmp_path / "backend-term"
+    fixture = f"""
+    if sys.argv[1:] == ["--serve-inherited"]:
+        import threading
+        devnull = os.stat("/dev/null")
+        descriptors = {{}}
+        for name in os.listdir("/dev/fd"):
+            fd = int(name)
+            try:
+                info = os.fstat(fd)
+            except OSError:
+                continue
+            descriptors[fd] = "listener" if stat.S_ISSOCK(info.st_mode) else (
+                "devnull" if stat.S_ISCHR(info.st_mode) and info.st_rdev == devnull.st_rdev else "other"
+            )
+        Path({str(descriptor_report)!r}).write_text(json.dumps(descriptors))
+        import uvicorn
+        def ignore_shutdown(_server, signum, _frame):
+            Path({str(term_report)!r}).write_text(str(signum))
+        uvicorn.Server.handle_exit = ignore_shutdown
+        failsafe = threading.Timer(14, lambda: os._exit(99))
+        failsafe.daemon = True
+        failsafe.start()
+"""
+    script.write_text(original.replace('if __name__ == "__main__":\n', 'if __name__ == "__main__":\n' + fixture))
+    with (tmp_path / "helper-only").open("w") as external:
+        # Deliberately make an extra descriptor available to the helper.
+        with family_backend(native_fixture, staged_backend, data, pass_fds=(external.fileno(),)) as (helper, receipt):
+            address = family_origin(helper, receipt)
+            assert json.loads(descriptor_report.read_text()) == {"0": "listener", "1": "devnull", "2": "devnull"}
+            if lose_helper:
+                helper.kill()
+                assert helper.wait(timeout=3) < 0
+            else:
+                helper.stdin.close()
+                assert helper.wait(timeout=6) == 0
+    assert_family_listener_closed(address)
+    assert term_report.read_text() == str(signal.SIGTERM.value)
+
+    script.write_text(original)
+    with native_backend(staged_backend, data) as reopened:
+        native_ready(*reopened)
