@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import os
+import signal
 import socket
 import stat
 import sys
@@ -85,6 +86,24 @@ def serve(listener, host, port, nonce):
     uvicorn.Server(config).run(sockets=[listener])
 
 
+def supervise_helper():
+    parent = os.environ.get("TOLLGATE_NATIVE_HELPER_PID")
+    if parent is None:
+        return
+    pid = int(parent)
+    if pid <= 1 or pid != os.getppid():
+        raise RuntimeError("Native helper no longer owns this backend")
+    import threading
+    import time
+
+    def watch():
+        while os.getppid() == pid:
+            time.sleep(0.2)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def main():
     prerequisites = check_runtime()
     if sys.argv[1:] == ["--check"]:
@@ -92,6 +111,7 @@ def main():
         return
     if sys.argv[1:] != ["--serve-inherited"]:
         raise SystemExit("Expected --check or --serve-inherited")
+    supervise_helper()
     # Do not take any browser-supplied path/port/command. fd 0 belongs to this
     # exact native Process invocation; verify it before importing the product.
     with socket.fromfd(0, socket.AF_INET, socket.SOCK_STREAM) as listener:

@@ -40,51 +40,20 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     }
 
     func startBackendAndLoad() async {
-        guard let resources = Bundle.main.resourceURL,
-              let runtime = try? String(contentsOf: resources.appendingPathComponent("runtime-python.txt"), encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              runtime.hasPrefix("/"), FileManager.default.isExecutableFile(atPath: runtime) else {
+        guard let runtime = NativeBackendRuntime(resources: Bundle.main.resourceURL) else {
             loadErrorPage(text("Konfiguriertes Python fehlt. Siehe native/macos/README.md.", "Configured Python is missing. See native/macos/README.md.")); return
         }
-        let script = resources.appendingPathComponent("backend/backend_host.py").path
-        guard let checked = await NativeIPC.run(executable: URL(fileURLWithPath: runtime), arguments: ["-I", "-B", script, "--check"], timeout: 5),
-              checked.confirmed, checked.status == 0 else {
+        guard await runtime.check() else {
             loadErrorPage(text("Python-Abhängigkeiten fehlen; kein automatischer Installationsversuch.", "Python dependencies are missing; no automatic installation attempted.")); return
         }
         guard !terminating else { return }
         do {
-            let listener = try ReservedLoopback(), process = Process(), nonce = UUID().uuidString
-            process.executableURL = URL(fileURLWithPath: runtime)
-            process.arguments = ["-I", "-B", script, "--serve-inherited"]
-            var environment = ProcessInfo.processInfo.environment
-            environment["TOLLGATE_NATIVE_NONCE"] = nonce
-            process.environment = environment
-            process.standardInput = listener.handle
-            process.standardOutput = FileHandle.nullDevice; process.standardError = FileHandle.nullDevice
-            try process.run()
-            try? listener.handle.close()
+            let owned = try runtime.launch(), process = owned.process
             backend = process
-            let boundOrigin = DashboardOrigin(port: listener.port)
-            let configuration = URLSessionConfiguration.ephemeral
-            configuration.timeoutIntervalForRequest = 0.5; configuration.timeoutIntervalForResource = 0.5
-            let session = URLSession(configuration: configuration)
-            defer { session.invalidateAndCancel() }
-            let deadline = ProcessInfo.processInfo.systemUptime + 12
-            let readyURL = URL(string: "http://127.0.0.1:\(listener.port)/_native/ready")!
-            while !terminating && process.isRunning && ProcessInfo.processInfo.systemUptime < deadline {
-                if let (data, response) = try? await session.data(from: readyURL), data.count <= 4096,
-                   response.url == readyURL, (response as? HTTPURLResponse)?.statusCode == 200,
-                   let value = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-                   value["nonce"] as? String == nonce, value["pid"] as? Int32 == process.processIdentifier,
-                   !terminating, process.isRunning {
-                    origin = boundOrigin
-                    webView.load(URLRequest(url: URL(string: "http://127.0.0.1:\(listener.port)/dashboard")!))
-                    return
-                }
-                try? await Task.sleep(nanoseconds: 100_000_000)
-            }
-            // Only the exact child we started, never another agent/server/group.
-            if !process.isRunning, process.terminationReason == .exit, process.terminationStatus == 75 {
+            if await owned.confirm(whileWanted: { !self.terminating }) {
+                origin = DashboardOrigin(port: owned.port)
+                webView.load(URLRequest(url: URL(string: owned.origin + "/dashboard")!))
+            } else if owned.dataInUse {
                 loadErrorPage(text("Eine andere native TollGate-Instanz verwendet diesen Datenordner.",
                                    "Another native TollGate instance is using this data folder."))
             } else {
@@ -159,6 +128,15 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         terminating = true; origin = nil
         if let backend, backend.isRunning { backend.terminate() }
     }
+}
+
+if CommandLine.arguments.dropFirst().first == NativeFamilyBackend.argument {
+    guard CommandLine.arguments.count == 3 else { exit(2) }
+    Task {
+        exit(await NativeFamilyBackend.run(challenge: CommandLine.arguments[2],
+                                           resources: Bundle.main.resourceURL))
+    }
+    dispatchMain()
 }
 
 MainActor.assumeIsolated {

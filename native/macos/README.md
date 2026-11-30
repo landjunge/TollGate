@@ -25,6 +25,11 @@ für den kanonischen `User/`-Ordner. Ein zweiter nativer Start mit denselben
 Daten endet vor dem Dashboard mit Status 75. Der Host zeigt die Belegung des
 Datenordners an. Nach Ende des Kindes gibt das Betriebssystem die Sperre frei.
 
+Der Entwicklungsquellstand bietet einen fensterlosen Start über das geprüfte
+TollGate-Executable und zwei geerbte Pipes. Ein belegter Datenordner bleibt in
+der bestehenden Instanz. Der KiraBridge-Host und die sichere Anbindung einer
+bereits gestarteten Instanz sind eigenständige Integrationsschritte.
+
 Ein Familienwechsel verwendet die feste installierte KiraBridge-CLI. Das IPC
 läuft außerhalb des MainActor, leert beide Pipes mit je 64 KiB Grenze und wartet
 höchstens 30,5 Sekunden plus kurzer Kindbereinigung. Nur ein Versuch ist aktiv;
@@ -87,6 +92,31 @@ start for the same data exits with status 75 and the host displays a localised
 startup message. The OS releases the lease when the child exits, even when the
 empty lock file remains. This applies to the inherited native bootstrap; the
 ordinary HTTP and MCP entry points keep their existing lifecycle.
+
+### Family-owned launch (development source)
+
+The Family host must verify the registered TollGate bundle and launch its exact
+`TollGateHost` executable directly with `--family-backend <challenge>`. Use a fresh 32-character lower-case
+hexadecimal challenge for this launch. The helper requires inherited stdin and
+stdout pipes and opens no window. The host retains the stdin write end as a
+lifetime handle. Closing it ends this child without supplying a command.
+
+Read one newline-terminated JSON receipt of at most 1024 bytes from stdout
+within 20 seconds of launching the helper. Match its `tollgate.family-backend.v1` schema,
+`challenge` and `helper_pid` to the exact process started by the host.
+A `ready` receipt carries `origin`, `backend_pid` and `backend_nonce` from the
+helper's confirmed child on its reserved IPv4 loopback listener. Admit only the
+fixed `/dashboard?embed=1` route on that exact origin. Keep the helper and
+lifetime pipe open while using the view. Invalidate its origin when the helper
+or confirmed backend ends. The receipt carries no consumer credentials.
+
+An `in_use` receipt has only the schema, challenge, helper PID and status. The
+helper exits 75 and supplies no address to attach to. This is a start contract
+for lease-aware native runtimes. In particular, a host must account for an
+already-running legacy standalone version before starting the helper. Binding
+to a previously running independent instance still needs an authenticated
+TollGate-owned channel. The ordinary standalone UI, authorization and frame
+policy keep their existing behavior.
 
 For a future Family host, the stable display boundary is the confirmed TollGate
 loopback origin and the fixed top-level `/dashboard?embed=1` route. A
