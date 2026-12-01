@@ -11,10 +11,18 @@ START = "<!-- AUTO-DOWNLOADS:START -->"
 END = "<!-- AUTO-DOWNLOADS:END -->"
 SLOTS = [("macos-apple-silicon", "macOS Apple Silicon"), ("macos-intel", "macOS Intel"), ("windows", "Windows"), ("linux-desktop", "Linux Desktop"), ("debian-server", "Debian Server")]
 
-def classify(name):
+def classify(name, product):
     n = name.lower()
     if any(x in n for x in ("source", "checksum", "sha256", "debug", "symbols", "sbom", "manifest")):
         return []
+    # A release ZIP qualifies only when named as a versioned product installer.
+    product_prefix = re.escape(product.lower())
+    if re.fullmatch(
+        product_prefix + r"-v?[0-9]+(?:\.[0-9]+)+[a-z0-9.-]*"
+        r"-windows-(?:x86_64|amd64|x64)-standalone\.zip",
+        n,
+    ):
+        return ["windows"]
     if n.endswith((".dmg", ".pkg")):
         if "universal" in n:
             return ["macos-apple-silicon", "macos-intel"]
@@ -25,13 +33,13 @@ def classify(name):
         return ["debian-server" if "server" in n else "linux-desktop"]
     return []
 
-def select(releases):
+def select(releases, product):
     found = {}
     for release in sorted((r for r in releases if not r.get("draft") and r.get("published_at")), key=lambda r: r["published_at"], reverse=True):
         for asset in release.get("assets", []):
             if asset.get("state") != "uploaded" or not asset.get("size") or not asset.get("browser_download_url"):
                 continue
-            for key in classify(asset["name"]):
+            for key in classify(asset["name"], product):
                 found.setdefault(key, (release["tag_name"], asset["browser_download_url"]))
     return found
 
@@ -40,6 +48,8 @@ def render(found, repo, branch):
     for key, label in SLOTS:
         path = "assets/readme/download-" + key + ".svg"
         if key in found:
+            if key == "windows":
+                path = "assets/readme/download-windows-available.svg"
             version, url = found[key]
             items.append('<a href="' + escape(url, quote=True) + '" title="' + escape(label + " " + version, quote=True) + '"><img src="' + path + '" alt="Download ' + escape(label) + '" width="190" height="52"></a>')
         else:
@@ -57,7 +67,7 @@ def main():
     request = urllib.request.Request("https://api.github.com/repos/" + repo + "/releases?per_page=100", headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         releases = json.load(response)
-    found = select(releases)
+    found = select(releases, repo.rsplit("/", 1)[-1])
     block = render(found, repo, branch)
     for page in (Path("README.md"), Path("README.de.md")):
         original = page.read_text(encoding="utf-8")

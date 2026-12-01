@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - scripts/update_installer_downloads.py
+      - scripts/check_readme_links.py
       - .github/workflows/readme-downloads.yml
 permissions:
   contents: write
@@ -33,6 +34,7 @@ jobs:
           git checkout main
           git reset --hard origin/main
           python3 scripts/update_installer_downloads.py
+          python3 -I scripts/check_readme_links.py
           git add README.md README.de.md
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "docs: refresh installer download slots [skip ci]"
