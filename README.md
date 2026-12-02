@@ -51,6 +51,8 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 | Experimental | The workflow guard records reservations, stops and usage for connected adapters. Its synthetic demo runs without provider keys. The macOS AppKit host and Family embedding are development work. |
 | Planned | A live, coordinated workflow with KiraBridge and 4AllPass, plus verified usage visibility for additional provider plans. |
 
+In the current TollGate source, signed-in users can mark accounts for the planned KiraBridge budget views. In the dashboard, choose K1, K2 or K3 under **Agents → Show in KiraBridge**. [Family budget views](docs/UI-SCHEMA.md#accounts-shown-in-the-family-workspace)
+
 ## Downloads
 
 The source version is **1.0.12**. The [announcement release](https://github.com/landjunge/TollGate/releases/tag/announce-public) has no installer assets. The source ZIP above is the starting point for a local setup.

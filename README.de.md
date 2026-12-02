@@ -51,6 +51,8 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 | Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
 
+Im aktuellen TollGate-Quellstand können angemeldete Nutzer Konten für die geplanten Budgetansichten in KiraBridge markieren. Im Dashboard stehen K1, K2 und K3 unter **Agenten → In KiraBridge anzeigen** zur Auswahl. [Budgetansichten in der Family](docs/UI-SCHEMA.md#accounts-shown-in-the-family-workspace)
+
 ## Downloads
 
 Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.
