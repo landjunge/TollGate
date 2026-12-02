@@ -23,19 +23,27 @@ from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import (
     HTMLResponse,
     JSONResponse,
     PlainTextResponse,
     StreamingResponse,
 )
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from tollgate import __version__, get_keys_service, i18n, routed_chat
-from tollgate.consumers import auth_status, verify_consumer
+from tollgate.consumers import Consumer, auth_status, verify_consumer
+from tollgate.family_views import (
+    Marker,
+    MarkerStoreError,
+    budget_view,
+    marker_catalog,
+    set_marker,
+    visible_accounts,
+)
 from tollgate.gateway.context import RequestClass, RequestContext
 from tollgate.gateway.entry import gateway_call
 from tollgate.metrics import render_prometheus
@@ -714,6 +722,59 @@ def dashboard_page(request: Request) -> HTMLResponse:
             httponly=False,
         )
     return response
+
+
+def _family_accounts(
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+) -> list[Consumer]:
+    auth = _require(x_consumer_key, x_consumer_id, authorization=authorization)
+    if accounts := visible_accounts(auth):
+        return accounts
+    raise HTTPException(status_code=401, detail="A verified TollGate consumer is required")
+
+
+_FamilyAccounts = Annotated[list[Consumer], Depends(_family_accounts)]
+
+
+def _family_response(content: dict[str, Any]) -> JSONResponse:
+    return JSONResponse(content, headers={"Cache-Control": "no-store"})
+
+
+class FamilyMarkerBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    selected: StrictBool
+
+
+@app.get("/v1/family/markers")
+def family_marker_catalog(accounts: _FamilyAccounts) -> JSONResponse:
+    try:
+        return _family_response(marker_catalog(accounts))
+    except MarkerStoreError as error:
+        raise HTTPException(status_code=503, detail="Family markers are unavailable") from error
+
+
+@app.put("/v1/family/markers/{consumer_id}/{marker}")
+def family_marker_update(
+    consumer_id: str, marker: Marker, body: FamilyMarkerBody, accounts: _FamilyAccounts
+) -> JSONResponse:
+    account = next((row for row in accounts if row.id == consumer_id), None)
+    if account is None:
+        raise HTTPException(status_code=404, detail="TollGate consumer not found")
+    try:
+        return _family_response(set_marker(account, marker, body.selected))
+    except (MarkerStoreError, OSError) as error:
+        raise HTTPException(status_code=503, detail="Family marker could not be saved") from error
+
+
+@app.get("/v1/family/views/{marker}")
+def family_budget_view(marker: Marker, accounts: _FamilyAccounts) -> JSONResponse:
+    try:
+        return _family_response(budget_view(accounts, marker))
+    except (ValueError, OSError) as error:
+        raise HTTPException(status_code=503, detail="Family budget view is unavailable") from error
 
 
 @app.get("/v1/providers")

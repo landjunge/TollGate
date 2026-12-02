@@ -38,6 +38,12 @@ _TEMPLATE = r"""<!DOCTYPE html>
   :root { --brand: #e77745; --line2: var(--brand); --np-focus: var(--brand); }
   :focus-visible { outline: 2px solid var(--np-focus); outline-offset: 3px; }
   .control-scope { border-left: 2px solid var(--warn); padding: .6rem .9rem; }
+  .family-markers { margin-top: 1rem; }
+  .family-markers summary { cursor: pointer; min-block-size: var(--control-sm); }
+  .family-marker-row { border-color: var(--line); margin-block: .5rem; min-inline-size: 0; }
+  .family-marker-row legend { overflow-wrap: anywhere; }
+  .family-marker-row label { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .5rem; min-block-size: var(--control-sm); }
+  .family-marker-row input { accent-color: var(--brand); }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto !important; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -560,6 +566,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
     <h1 class="page">{{ui.tab.agents}}</h1>
     <p class="sub">{{ui.limits.intro_a}} <b>{{ui.limits.edit}}</b>{{ui.limits.intro_b}}</p>
     <div class="agent-grid" id="agentsList"><div class="card empty">{{ui.loading}}</div></div>
+    {{ family_marker_panel }}
   </section>
 
   <section class="view" id="view-providers">
@@ -699,6 +706,75 @@ async function api(path, opts = {}) {
   const ct = r.headers.get('content-type') || '';
   if (ct.includes('json')) return r.json();
   return r.text();
+}
+
+const markerPanel = $('familyMarkerPanel');
+if (markerPanel) {
+  const markerStatus = $('familyMarkerStatus');
+  const markerRows = $('familyMarkerRows');
+  let markerGeneration = 0;
+  const markers = ['K1', 'K2', 'K3'];
+
+  function showMarkerAccount(account, generation) {
+    const row = document.createElement('fieldset');
+    row.className = 'family-marker-row';
+    const legend = document.createElement('legend');
+    legend.textContent = account.label === account.id ? account.id : account.label + ' · ' + account.id;
+    row.append(legend);
+    for (const marker of markers) {
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = account.markers.includes(marker);
+      label.append(checkbox, marker);
+      row.append(label);
+      checkbox.addEventListener('change', async () => {
+        row.disabled = true;
+        const selected = checkbox.checked;
+        markerStatus.textContent = '{{ui.family_marker_saving}}';
+        try {
+          const path = '/v1/family/markers/' + encodeURIComponent(account.id) + '/' + marker;
+          const saved = await api(path, { method: 'PUT', body: JSON.stringify({selected}) });
+          if (generation !== markerGeneration) return;
+          row.querySelectorAll('input').forEach((input, index) => {
+            input.checked = saved.markers.includes(markers[index]);
+          });
+          markerStatus.textContent = '{{ui.family_marker_saved}}';
+        } catch {
+          checkbox.checked = !selected;
+          if (generation === markerGeneration) markerStatus.textContent = '{{ui.family_marker_save_error}}';
+        } finally {
+          row.disabled = false;
+        }
+      });
+    }
+    return row;
+  }
+
+  async function loadMarkerAccounts() {
+    const generation = ++markerGeneration;
+    markerRows.replaceChildren();
+    if (!markerPanel.open) return;
+    markerStatus.textContent = '{{ui.loading}}';
+    try {
+      const data = await api('/v1/family/markers', {cache: 'no-store'});
+      if (generation !== markerGeneration) return;
+      markerRows.replaceChildren(...data.accounts.map(account => showMarkerAccount(account, generation)));
+      markerStatus.textContent = data.accounts.length ? '' : '{{ui.family_marker_empty}}';
+    } catch (error) {
+      if (generation !== markerGeneration) return;
+      markerStatus.textContent = error.message.startsWith('401 ')
+        ? '{{ui.family_marker_sign_in}}' : '{{ui.family_marker_load_error}}';
+    }
+  }
+
+  markerPanel.addEventListener('toggle', loadMarkerAccounts);
+  $('apiKey').addEventListener('change', loadMarkerAccounts);
+  $('apiKey').addEventListener('input', () => {
+    markerGeneration++;
+    markerRows.replaceChildren();
+    markerStatus.textContent = '{{ui.family_marker_sign_in}}';
+  });
 }
 
 function setStatus(ctrl) {
@@ -1386,6 +1462,14 @@ setInterval(loadAll, 15000);
 
 
 _FAMILY_CSS = '<link rel="stylesheet" href="/static/np/networkpunkt-appbar.css"/>'
+
+_FAMILY_MARKER_PANEL = r"""<details id="familyMarkerPanel" class="card family-markers">
+  <summary>{{ui.family_marker_title}}</summary>
+  <p class="sub">{{ui.family_marker_help}}</p>
+  <p id="familyMarkerStatus" role="status"></p>
+  <div id="familyMarkerRows"></div>
+</details>"""
+
 _FAMILY_HEADER = r"""<header>
   <div class="brand">
     <img class="brand-mark" alt="{{ui.brand}}" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNTAiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCAzNTAgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVG9sbEdhdGUiPjx0aXRsZT5Ub2xsR2F0ZTwvdGl0bGU+PHRleHQgeD0iMTc1IiB5PSI0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPjx0c3BhbiBmaWxsPSIjZmZmZmZmIj5Ub2xsPC90c3Bhbj48dHNwYW4gZmlsbD0iI2U3Nzc0NSI+R2F0ZTwvdHNwYW4+PC90ZXh0Pjwvc3ZnPgo="/>
@@ -1530,6 +1614,7 @@ def dashboard_html(
         .replace("{{ family_css }}", "" if embedded else _FAMILY_CSS)
         .replace("{{ family_bridge }}", "" if embedded else _FAMILY_BRIDGE)
         .replace("{{ family_module }}", "" if embedded else _FAMILY_MODULE)
+        .replace("{{ family_marker_panel }}", "" if embedded else _FAMILY_MARKER_PANEL)
     )
     return _MARKER.sub(pick, template).replace(
         "__NP_CSS__",
