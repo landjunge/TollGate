@@ -1,0 +1,1885 @@
+{
+ "schema": "tollgate-provider-data-v1",
+ "provider_id": "openrouter",
+ "access": [
+  {
+   "kind": "gateway",
+   "name": "OpenRouter API (OpenAI-compatible, https://openrouter.ai/api/v1)",
+   "auth": "api_key",
+   "automation_terms": "ToS section 7 prohibits scraping/robots against the Site and reselling API access; autonomous agents making API calls are not explicitly addressed. Key holder is responsible for all activity under the key (3.2). Parallel use not restricted in ToS; limited by rate/credit limits.",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_terms"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "gateway",
+   "name": "OpenRouter EU endpoint (eu.openrouter.ai)",
+   "auth": "api_key",
+   "automation_terms": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_faq"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "web",
+   "name": "OpenRouter chat/dashboard, OAuth PKCE and management keys",
+   "auth": "oauth",
+   "automation_terms": "Management keys can create/update/delete keys; 10,000 writes/day default.",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "models": [
+  {
+   "model_id": "anthropic/claude-fable-5.2",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1000000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-opus-5.5",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1000000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-sonnet-5.5",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1000000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1000000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-sol",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1050000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-terra",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1050000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-luna",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1050000,
+   "max_output_tokens": 128000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-carbon",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1048576,
+   "max_output_tokens": 943718,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-neon",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1048576,
+   "max_output_tokens": 943718,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-hydrogen",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1048576,
+   "max_output_tokens": 943718,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-3.8-flash",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1048576,
+   "max_output_tokens": 65536,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "x-ai/grok-4.7",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 500000,
+   "max_output_tokens": 450000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "deepseek/deepseek-v4-flash",
+   "capabilities": [
+    "text",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1048576,
+   "max_output_tokens": 393216,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "moonshotai/kimi-k3.1-pro",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 1048576,
+   "max_output_tokens": 943718,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openrouter/auto",
+   "capabilities": [
+    "text",
+    "vision",
+    "tools",
+    "reasoning"
+   ],
+   "context_tokens": 2000000,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "prices": [
+  {
+   "model_id": "anthropic/claude-fable-5.2",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "8",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-fable-5.2",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "40",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-fable-5.2",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-fable-5.2",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "10",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-opus-5.5",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "4",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-opus-5.5",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "20",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-opus-5.5",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-opus-5.5",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-sonnet-5.5",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-sonnet-5.5",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "10",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-sonnet-5.5",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.1",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-sonnet-5.5",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "2.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.1",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.01",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.125",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-sol",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-sol",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "30",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-sol",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-sol",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "6.25",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-terra",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-terra",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "12",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-terra",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-terra",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "2.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-luna",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-luna",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "1.2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-luna",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.02",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "openai/gpt-5.6-luna",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.25",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-carbon",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "4",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-carbon",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "20",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-carbon",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-carbon",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.375",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-neon",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "3",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-neon",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "15",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-neon",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.15",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-neon",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.0833333333333333",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-hydrogen",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "1.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-hydrogen",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "7.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-hydrogen",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.075",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-4-hydrogen",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.0833333333333333",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-3.8-flash",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.825",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-3.8-flash",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "4.125",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-3.8-flash",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.0825",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "google/gemini-3.8-flash",
+   "component": "cache_write",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.0416666666666667",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "x-ai/grok-4.7",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "2",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "x-ai/grok-4.7",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "6",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "x-ai/grok-4.7",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.5",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "deepseek/deepseek-v4-flash",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.09",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "deepseek/deepseek-v4-flash",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.18",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "deepseek/deepseek-v4-flash",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.018",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "moonshotai/kimi-k3.1-pro",
+   "component": "input",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.253",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "moonshotai/kimi-k3.1-pro",
+   "component": "output",
+   "quality_tier": null,
+   "price": {
+    "amount": "8.8",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "moonshotai/kimi-k3.1-pro",
+   "component": "cache_read",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.18",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "OpenRouter list price from /api/v1/models; pass-through of provider price, fee is charged on credit purchase"
+   },
+   "min_topup": "5 (USD, per ToS section 4.1; FAQ states none)",
+   "credit_expiry": "OpenRouter may expire unused credits 365 days after purchase (ToS 4.2)",
+   "tax_note": "not stated in FAQ; ToS 4.3 only mentions promo credits vs transaction taxes",
+   "discounts": ":batch variants listed at ~50% price; opt-in prompt logging gives 1% discount; BYOK free up to $25,000/month list-cost then 5%",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_models_api"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "plans": [
+  {
+   "plan_id": "pay_as_you_go",
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "no subscription; prepaid credits, 5.5% fee ($0.80 min) on purchase, 5% for crypto"
+   },
+   "included": "BYOK allowance $25,000/month list cost without fee",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_faq"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "enterprise",
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "custom"
+   },
+   "included": "custom BYOK allowance and terms",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_faq"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "limits": [
+  {
+   "scope": "key",
+   "scope_id": "free_models_lt10_credits",
+   "metric": "requests",
+   "window": "P1D",
+   "value": 50,
+   "reset_rule": "UTC day",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "key",
+   "scope_id": "free_models_ge10_credits",
+   "metric": "requests",
+   "window": "P1D",
+   "value": 1000,
+   "reset_rule": "UTC day; threshold effectively 9 credits",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "key",
+   "scope_id": "free_models",
+   "metric": "requests",
+   "window": "PT1M",
+   "value": 20,
+   "reset_rule": "rolling minute",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "key",
+   "scope_id": "per_key_credit_limit",
+   "metric": "cost",
+   "window": "calendar",
+   "value": null,
+   "reset_rule": "optional limit + limit_reset per key; guardrail/workspace budgets reset UTC; 402/403 on exhaustion",
+   "hard_budget_support": true,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "org",
+   "scope_id": "paid_models",
+   "metric": "requests",
+   "window": null,
+   "value": null,
+   "reset_rule": "no fixed numeric RPM for paid models documented; per-IP burst limits on key endpoints; in-flight spend budget vs balance (402 in_flight_budget_exhausted, Retry-After)",
+   "hard_budget_support": true,
+   "meta": {
+    "status": "unknown",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "org",
+   "scope_id": "concurrency",
+   "metric": "concurrency",
+   "window": null,
+   "value": null,
+   "reset_rule": "no concurrency number documented",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "unknown",
+    "source_ids": [],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "usage_interfaces": [
+  {
+   "kind": "api",
+   "endpoint": "GET /api/v1/key (usage, usage_daily/weekly/monthly, limit_remaining, budgets, free_model_daily_requests)",
+   "freshness": "not stated; per-IP rate limited",
+   "reliability": "not stated",
+   "own_measurement_needed": false,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "api",
+   "endpoint": "GET /api/v1/credits (account balance); response fields not documented on the pages fetched",
+   "freshness": "not stated",
+   "reliability": "not stated",
+   "own_measurement_needed": false,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_limits",
+     "or_faq"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "response_usage",
+   "endpoint": "usage object incl. cost in each completion response",
+   "freshness": "per request",
+   "reliability": "not verified (no calls made)",
+   "own_measurement_needed": true,
+   "meta": {
+    "status": "unknown",
+    "source_ids": [],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "dashboard_only",
+   "endpoint": "https://openrouter.ai/activity",
+   "freshness": "not stated",
+   "reliability": "not stated",
+   "own_measurement_needed": false,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_faq"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "operations": {
+  "privacy": {
+   "retention": "Default: only metadata (timestamps, model, token counts) logged, no prompts/completions; opt-in logging gives 1% discount. Endpoint policy tiers: ZDR, Safety Retention, Retention and Training.",
+   "training_use": "Endpoints that log or whose policy cannot be confirmed are not routed to unless training toggle enabled in privacy settings. Actual training depends on upstream provider endpoint.",
+   "regions": [
+    "EU (eu.openrouter.ai: EU/EEA, UK, Switzerland provider endpoints)",
+    "US (account/billing data, default)"
+   ],
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "or_faq"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  "measured": []
+ },
+ "sources": [
+  {
+   "id": "or_models_api",
+   "url": "https://openrouter.ai/api/v1/models",
+   "kind": "official_api",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Public models API (no key): prices per token, context, expiration_date, supported_parameters; poll for diffs. Also /api/v1/models/{id}/endpoints"
+  },
+  {
+   "id": "or_faq",
+   "url": "https://openrouter.ai/docs/faq",
+   "kind": "official_docs",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Docs page; docs also offer llms.txt (not verified)"
+  },
+  {
+   "id": "or_limits",
+   "url": "https://openrouter.ai/docs/api-reference/limits",
+   "kind": "official_docs",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Docs page; response headers/402/403 metadata at runtime"
+  },
+  {
+   "id": "or_terms",
+   "url": "https://openrouter.ai/terms",
+   "kind": "official_page",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Terms page; fee changes announced with advance notice (4.6)"
+  }
+ ],
+ "history": []
+}

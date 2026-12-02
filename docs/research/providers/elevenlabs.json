@@ -1,0 +1,1489 @@
+{
+ "schema": "tollgate-provider-data-v1",
+ "provider_id": "elevenlabs",
+ "access": [
+  {
+   "kind": "api",
+   "name": "ElevenLabs API (api.elevenlabs.io; regional servers US/EU/India/Singapore)",
+   "auth": "api_key",
+   "automation_terms": "ToS (fetched) does not address bots/automated API access; account credential sharing prohibited (section 3); concurrency enforced per plan. Content-training opt-out in account Data use menu.",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_terms"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "web",
+   "name": "ElevenLabs web app / Creative Platform subscription",
+   "auth": "subscription_login",
+   "automation_terms": "Account sharing prohibited; concurrency not mentioned in ToS.",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_terms",
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "cli",
+   "name": "ElevenLabs CLI (npx @elevenlabs/cli) and hosted MCP",
+   "auth": "api_key",
+   "automation_terms": null,
+   "meta": {
+    "status": "unknown",
+    "source_ids": [
+     "e_changelog"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "models": [
+  {
+   "model_id": "eleven_v4",
+   "capabilities": [
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": 100000,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_v4_turbo",
+   "capabilities": [
+    "tts",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_v3",
+   "capabilities": [
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": 5000,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_v3_conversational",
+   "capabilities": [
+    "tts",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_multilingual_v2",
+   "capabilities": [
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": 10000,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_flash_v2_5",
+   "capabilities": [
+    "tts",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": 40000,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_flash_v2",
+   "capabilities": [
+    "tts",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": 30000,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_turbo_v2_5",
+   "capabilities": [
+    "tts",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "deprecated",
+    "retire_on": null,
+    "successor": "eleven_flash_v2_5"
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v3",
+   "capabilities": [
+    "stt"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v3_live",
+   "capabilities": [
+    "stt",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v2",
+   "capabilities": [
+    "stt"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v2_realtime",
+   "capabilities": [
+    "stt",
+    "realtime"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v2_medical",
+   "capabilities": [
+    "stt"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v1",
+   "capabilities": [
+    "stt"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "deprecated",
+    "retire_on": null,
+    "successor": "scribe_v2"
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_realtime_v1_mini",
+   "capabilities": [
+    "realtime",
+    "stt",
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_realtime_v1_max",
+   "capabilities": [
+    "realtime",
+    "stt",
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_text_to_sound_v3",
+   "capabilities": [
+    "music"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_text_to_sound_v2",
+   "capabilities": [
+    "music"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "deprecated",
+    "retire_on": "2027-03-01",
+    "successor": "eleven_text_to_sound_v3"
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "music_v2_5",
+   "capabilities": [
+    "music"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "unknown",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "music_v2",
+   "capabilities": [
+    "music"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "music_v1",
+   "capabilities": [
+    "music"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "deprecated",
+    "retire_on": "2027-01-31",
+    "successor": "music_v2_5"
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_multilingual_sts_v2",
+   "capabilities": [
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_ttv_v3",
+   "capabilities": [
+    "tts"
+   ],
+   "context_tokens": null,
+   "max_output_tokens": null,
+   "lifecycle": {
+    "state": "ga",
+    "retire_on": null,
+    "successor": null
+   },
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_models"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "prices": [
+  {
+   "model_id": "eleven_v4",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.08",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_v3",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.08",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_multilingual_v2",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.08",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_v4_turbo",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.04",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_v3_conversational",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.04",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_flash_v2_5",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.04",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_flash_v2",
+   "component": "tts",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.04",
+    "currency": "USD",
+    "unit": "1k_tokens",
+    "conditions": "per 1,000 characters (unit field cannot say characters per 1k); Flash/Turbo family listed jointly at 0.04"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v3",
+   "component": "stt",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.20",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "USD 0.20 per HOUR batch (=0.00333/min); schema unit lacks hour. add-ons keyterm 0.05/hr, edit 0.066/hr"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v2",
+   "component": "stt",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.20",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "USD 0.20 per HOUR batch (=0.00333/min); schema unit lacks hour. add-ons keyterm 0.05/hr, edit 0.066/hr"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v2_medical",
+   "component": "stt",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.20",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "USD 0.20 per HOUR batch (=0.00333/min); schema unit lacks hour. add-ons keyterm 0.05/hr, edit 0.066/hr"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v3_live",
+   "component": "stt",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.22",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "USD 0.22 per HOUR realtime"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "scribe_v2_realtime",
+   "component": "stt",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.22",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "USD 0.22 per HOUR realtime"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "realtime_api",
+   "component": "realtime_in",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.08",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "base $0.08/min connected audio plus LLM usage; burst $0.16/min above concurrency"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_realtime_v1_mini",
+   "component": "realtime_in",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.20",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "output 6.00 per 1M tokens"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_realtime_v1_max",
+   "component": "realtime_in",
+   "quality_tier": null,
+   "price": {
+    "amount": "1.80",
+    "currency": "USD",
+    "unit": "1M_tokens",
+    "conditions": "output 9.00 per 1M tokens"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "speech_engine_agents",
+   "component": "tool",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.08",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "burst $0.16/min; separate Agents pricing page not fetched"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "music_v2_5",
+   "component": "music",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.15",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "max 5 min; finetune $1.50 each"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "eleven_text_to_sound_v3",
+   "component": "music",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.12",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "sound effects"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "voice_changer_isolator",
+   "component": "other",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.12",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "voice isolator and voice changer each"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "model_id": "dubbing_v1",
+   "component": "other",
+   "quality_tier": null,
+   "price": {
+    "amount": "0.33",
+    "currency": "USD",
+    "unit": "minute",
+    "conditions": "with watermark; 0.50 without; dubbing v2 2.20/min"
+   },
+   "min_topup": "not stated",
+   "credit_expiry": "Prepaid credits expire 12 months after purchase/issuance (ToS 6(b)(vi)); pay-as-you-go top-ups expire after 12 months",
+   "tax_note": "prices exclude taxes (API pricing page)",
+   "discounts": "yearly plans ~2 months free; Starter $1 / Creator $11 first month",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "plans": [
+  {
+   "plan_id": "free",
+   "price": {
+    "amount": "0",
+    "currency": "USD",
+    "unit": "month",
+    "conditions": null
+   },
+   "included": "10k credits/mo, concurrency 2",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "starter",
+   "price": {
+    "amount": "6",
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "5/mo billed yearly; $1 first month"
+   },
+   "included": "30k credits/mo, concurrency 3, commercial licence",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "creator",
+   "price": {
+    "amount": "22",
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "18.33/mo yearly; $11 first month"
+   },
+   "included": "121k credits/mo, concurrency 5",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "pro",
+   "price": {
+    "amount": "99",
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "82.50/mo yearly"
+   },
+   "included": "600k credits/mo, concurrency 10",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "scale",
+   "price": {
+    "amount": "299",
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "249.17/mo yearly"
+   },
+   "included": "1.8M credits/mo, concurrency 15",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "business",
+   "price": {
+    "amount": "990",
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "825/mo yearly"
+   },
+   "included": "6M credits/mo, concurrency 25",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "plan_id": "enterprise",
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "unit": "month",
+    "conditions": "custom"
+   },
+   "included": "custom",
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "limits": [
+  {
+   "scope": "plan",
+   "scope_id": "free",
+   "metric": "concurrency",
+   "window": null,
+   "value": 2,
+   "reset_rule": "TTS concurrent requests per pricing page; realtime/agent concurrent calls differ (4,6,10,20,30,40)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "starter",
+   "metric": "concurrency",
+   "window": null,
+   "value": 3,
+   "reset_rule": "TTS concurrent requests per pricing page; realtime/agent concurrent calls differ (4,6,10,20,30,40)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "creator",
+   "metric": "concurrency",
+   "window": null,
+   "value": 5,
+   "reset_rule": "TTS concurrent requests per pricing page; realtime/agent concurrent calls differ (4,6,10,20,30,40)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "pro",
+   "metric": "concurrency",
+   "window": null,
+   "value": 10,
+   "reset_rule": "TTS concurrent requests per pricing page; realtime/agent concurrent calls differ (4,6,10,20,30,40)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "scale",
+   "metric": "concurrency",
+   "window": null,
+   "value": 15,
+   "reset_rule": "TTS concurrent requests per pricing page; realtime/agent concurrent calls differ (4,6,10,20,30,40)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "business",
+   "metric": "concurrency",
+   "window": null,
+   "value": 25,
+   "reset_rule": "TTS concurrent requests per pricing page; realtime/agent concurrent calls differ (4,6,10,20,30,40)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_apipricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "free",
+   "metric": "credits",
+   "window": "P1M",
+   "value": 10000,
+   "reset_rule": "monthly refresh per billing period (character_refresh_period; next_character_count_reset_unix)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "starter",
+   "metric": "credits",
+   "window": "P1M",
+   "value": 30000,
+   "reset_rule": "monthly refresh per billing period (character_refresh_period; next_character_count_reset_unix)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "creator",
+   "metric": "credits",
+   "window": "P1M",
+   "value": 121000,
+   "reset_rule": "monthly refresh per billing period (character_refresh_period; next_character_count_reset_unix)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "pro",
+   "metric": "credits",
+   "window": "P1M",
+   "value": 600000,
+   "reset_rule": "monthly refresh per billing period (character_refresh_period; next_character_count_reset_unix)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "scale",
+   "metric": "credits",
+   "window": "P1M",
+   "value": 1800000,
+   "reset_rule": "monthly refresh per billing period (character_refresh_period; next_character_count_reset_unix)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "plan",
+   "scope_id": "business",
+   "metric": "credits",
+   "window": "P1M",
+   "value": 6000000,
+   "reset_rule": "monthly refresh per billing period (character_refresh_period; next_character_count_reset_unix)",
+   "hard_budget_support": null,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_pricing",
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "scope": "key",
+   "scope_id": "overage",
+   "metric": "cost",
+   "window": null,
+   "value": null,
+   "reset_rule": "usage-based overage controlled by max_credit_limit_extension (0 = disabled); extra TTS minute ~0.17-0.36 USD by plan; no per-credit overage price on pricing page",
+   "hard_budget_support": true,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_userapi",
+     "e_pricing"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "usage_interfaces": [
+  {
+   "kind": "api",
+   "endpoint": "GET https://api.elevenlabs.io/v1/user/subscription (character_count, character_limit, next_character_count_reset_unix, tier, status, current_overage, max_credit_limit_extension)",
+   "freshness": "not stated",
+   "reliability": "not stated",
+   "own_measurement_needed": false,
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_userapi"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "api",
+   "endpoint": "account usage / workspace usage endpoints (changelog 2026-12-02 mentions enterprise workspace usage endpoint); not reviewed",
+   "freshness": null,
+   "reliability": null,
+   "own_measurement_needed": false,
+   "meta": {
+    "status": "unknown",
+    "source_ids": [
+     "e_changelog"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  {
+   "kind": "response_usage",
+   "endpoint": "character cost headers per request (not verified)",
+   "freshness": null,
+   "reliability": null,
+   "own_measurement_needed": true,
+   "meta": {
+    "status": "unknown",
+    "source_ids": [],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  }
+ ],
+ "operations": {
+  "privacy": {
+   "retention": "Zero-retention mode for enterprise (realtime translation enable_logging off); detail retention periods not captured.",
+   "training_use": "Content may be used to provide/improve services (ToS 4(d)); user may opt out via Data use menu (4(i)).",
+   "regions": [
+    "US (default)",
+    "EU",
+    "India",
+    "Singapore (data residency environments; availability per feature)"
+   ],
+   "meta": {
+    "status": "official",
+    "source_ids": [
+     "e_terms",
+     "e_changelog"
+    ],
+    "valid_from": null,
+    "checked_at": "2026-12-03T00:00:00Z"
+   }
+  },
+  "measured": []
+ },
+ "sources": [
+  {
+   "id": "e_pricing",
+   "url": "https://elevenlabs.io/pricing",
+   "kind": "official_page",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Pricing page; no machine-readable price list found"
+  },
+  {
+   "id": "e_apipricing",
+   "url": "https://elevenlabs.io/pricing/api",
+   "kind": "official_page",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Pricing page; list prices"
+  },
+  {
+   "id": "e_models",
+   "url": "https://elevenlabs.io/docs/overview/models",
+   "kind": "official_docs",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Docs; GET /v1/models returns model_id, rates, languages (needs key; not used)"
+  },
+  {
+   "id": "e_userapi",
+   "url": "https://elevenlabs.io/docs/api-reference/user/subscription/get",
+   "kind": "official_docs",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "API reference; llms.txt index at https://elevenlabs.io/docs/llms.txt (not fetched)"
+  },
+  {
+   "id": "e_changelog",
+   "url": "https://elevenlabs.io/docs/changelog",
+   "kind": "changelog",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Changelog page; no RSS/feed URL found; page truncated at 100k of 250k chars"
+  },
+  {
+   "id": "e_terms",
+   "url": "https://elevenlabs.io/terms-of-use",
+   "kind": "official_page",
+   "retrieved_at": "2026-12-03T00:00:00Z",
+   "content_sha256": null,
+   "update_mechanism": "Terms page"
+  }
+ ],
+ "history": []
+}

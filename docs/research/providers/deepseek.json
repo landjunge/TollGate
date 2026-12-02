@@ -1,0 +1,731 @@
+{
+  "access": [
+    {
+      "kind": "api",
+      "name": "DeepSeek Open Platform API (OpenAI ChatCompletions, Anthropic-compatible, Responses API)",
+      "auth": "api_key",
+      "automation_terms": "Open Platform ToS (effective 2026-04-29): API key required, keep server-side, do not share/publish; do not disrupt normal order of internet platforms; no explicit rule on agents or parallel sessions. Concurrency per account (not per key): 500 (v4-pro) / 2500 (flash); excess gets HTTP 429; expansion requests free of charge. ToS allows using inputs/outputs for training other models (distillation).",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-tos",
+          "ds-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "No official DeepSeek CLI/subscription login found; changelog mentions Responses API adapted for Codex",
+      "auth": "none",
+      "automation_terms": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ds-updates"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "deepseek-flash",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning",
+        "vision"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 384000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing",
+          "ds-models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "DeepSeek-V4.1-Flash-1017; concurrency limit 2500"
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 384000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing",
+          "ds-models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "DeepSeek-V4-Pro-0813; concurrency limit 500"
+    },
+    {
+      "model_id": "deepseek-v4-flash",
+      "capabilities": [
+        "text"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "retired",
+        "retire_on": null,
+        "successor": "deepseek-flash"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Legacy name still accepted, served by DeepSeek-V4.1-Flash-1017 and billed at Flash price"
+    },
+    {
+      "model_id": "deepseek-chat / deepseek-reasoner",
+      "capabilities": [
+        "text"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "retired",
+        "retire_on": "2026-07-24",
+        "successor": "deepseek-flash"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-updates"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Scheduled discontinuation 2026-07-24 per changelog entry 2026-04-24"
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "pay-as-you-go",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "no subscription; prepaid balance (topped-up or granted)"
+      },
+      "included": "No subscription tiers found; balance-based billing, granted balance consumed first",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "deepseek-flash",
+      "component": "cache_read",
+      "quality_tier": "peak",
+      "price": {
+        "amount": "0.006",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Peak: 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excl. Chinese public holidays"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Off-peak (all other hours, weekends, CN holidays) is half: 0.003 USD",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-flash",
+      "component": "cache_read",
+      "quality_tier": "off_peak",
+      "price": {
+        "amount": "0.003",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "All other hours"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-flash",
+      "component": "input",
+      "quality_tier": "peak",
+      "price": {
+        "amount": "0.3",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Peak: 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excl. Chinese public holidays"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Off-peak (all other hours, weekends, CN holidays) is half: 0.15 USD",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-flash",
+      "component": "input",
+      "quality_tier": "off_peak",
+      "price": {
+        "amount": "0.15",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "All other hours"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-flash",
+      "component": "output",
+      "quality_tier": "peak",
+      "price": {
+        "amount": "1.2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Peak: 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excl. Chinese public holidays"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Off-peak (all other hours, weekends, CN holidays) is half: 0.6 USD",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-flash",
+      "component": "output",
+      "quality_tier": "off_peak",
+      "price": {
+        "amount": "0.6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "All other hours"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "cache_read",
+      "quality_tier": "peak",
+      "price": {
+        "amount": "0.044",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Peak: 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excl. Chinese public holidays"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Off-peak (all other hours, weekends, CN holidays) is half: 0.022 USD",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "cache_read",
+      "quality_tier": "off_peak",
+      "price": {
+        "amount": "0.022",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "All other hours"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "input",
+      "quality_tier": "peak",
+      "price": {
+        "amount": "1.32",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Peak: 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excl. Chinese public holidays"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Off-peak (all other hours, weekends, CN holidays) is half: 0.66 USD",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "input",
+      "quality_tier": "off_peak",
+      "price": {
+        "amount": "0.66",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "All other hours"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "output",
+      "quality_tier": "peak",
+      "price": {
+        "amount": "3.96",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Peak: 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excl. Chinese public holidays"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Off-peak (all other hours, weekends, CN holidays) is half: 1.98 USD",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "output",
+      "quality_tier": "off_peak",
+      "price": {
+        "amount": "1.98",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "All other hours"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "search-api",
+      "component": "websearch",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.75",
+        "currency": "USD",
+        "unit": "1k_searches",
+        "conditions": "per 1000 successful requests; from 2026-11-18 server-side search/fetch tool calls in chat no longer billed separately (tokens only)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "fetch-api",
+      "component": "tool",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.75",
+        "currency": "USD",
+        "unit": "1k_searches",
+        "conditions": "per 1000 successful requests"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "file-parsing-ocr",
+      "component": "tool",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.225",
+        "currency": "USD",
+        "unit": "request",
+        "conditions": "per 1000 pages (unit schema lacks 1k pages; value is per 1,000 pages)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "tts",
+      "component": "tts",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.45",
+        "currency": "USD",
+        "unit": "character",
+        "conditions": "per 10,000 characters list price; limited-time 0.225 (50% off)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "asr",
+      "component": "stt",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.116",
+        "currency": "USD",
+        "unit": "minute",
+        "conditions": "per HOUR of audio list price; limited-time 0.058 (50% off); unit field is a schema approximation"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "min top-up not found"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ds-pricing",
+          "ds-tos"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Min top-up, balance expiry, taxes, embeddings, image/video: not found in fetched official pages. Charges deduct granted balance first, then topped-up balance. ToS 6.3: refund only remaining unspent balance as lump sum, minus fees."
+    }
+  ],
+  "limits": [
+    {
+      "scope": "org",
+      "scope_id": "deepseek-flash",
+      "metric": "concurrency",
+      "window": null,
+      "value": 2500,
+      "reset_rule": "Slot held from request send until response complete; per account regardless of key; over limit -> HTTP 429",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "deepseek-v4-pro",
+      "metric": "concurrency",
+      "window": null,
+      "value": 500,
+      "reset_rule": "same",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "metric": "requests",
+      "window": null,
+      "value": null,
+      "reset_rule": null,
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ds-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "No RPM/TPM limits published"
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "api",
+      "endpoint": "GET /user/balance (base https://api.deepseek.com; auth presumably Bearer API key, not stated on page)",
+      "freshness": null,
+      "reliability": null,
+      "own_measurement_needed": false,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ds-balance"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Returns is_available, balance_infos[{currency CNY|USD,total_balance,granted_balance,topped_up_balance}]; remaining-token quota not applicable (balance only)"
+    },
+    {
+      "kind": "response_usage",
+      "endpoint": "usage object in each completion response (incl. cache hit/miss tokens)",
+      "freshness": "per response",
+      "reliability": null,
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ds-pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Not verified in fetched pages; cost per request must be computed locally from tokens and peak/off-peak window"
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": null,
+      "training_use": "Open Platform ToS 4.2 permits user to use inputs/outputs for training other models; ToS contains no statement of DeepSeek training on API data; retention not stated (refers to Privacy Policy; not read)",
+      "regions": [],
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ds-tos"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "ds-pricing",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML page; no machine-readable price feed found"
+    },
+    {
+      "id": "ds-rate",
+      "url": "https://api-docs.deepseek.com/quick_start/rate_limit",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "ds-balance",
+      "url": "https://api-docs.deepseek.com/api/get-user-balance",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "GET /user/balance"
+    },
+    {
+      "id": "ds-models",
+      "url": "https://api-docs.deepseek.com/api/list-models",
+      "kind": "official_api",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "GET /models returns ids, context_window, max_output_tokens, modalities, effort levels"
+    },
+    {
+      "id": "ds-updates",
+      "url": "https://api-docs.deepseek.com/updates/",
+      "kind": "changelog",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Change Log page (manual polling); no RSS/Atom feed found"
+    },
+    {
+      "id": "ds-tos",
+      "url": "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "ds-news-v42",
+      "url": "https://api-docs.deepseek.com/news/news250929",
+      "kind": "changelog",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "deepseek"
+}

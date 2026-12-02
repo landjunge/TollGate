@@ -1,0 +1,2312 @@
+{
+  "access": [
+    {
+      "kind": "api",
+      "name": "Claude API (platform.claude.com)",
+      "auth": "api_key",
+      "automation_terms": "Commercial Terms: Anthropic may not train on Customer Content. Developers building products/agents (incl. Agent SDK) must use API key auth, not subscription OAuth.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_legal",
+          "c_terms"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "Claude Code",
+      "auth": "subscription_login",
+      "automation_terms": "OAuth is intended exclusively for purchasers of Free/Pro/Max/Ultra/Team/Enterprise plans for ordinary use of Claude Code and native apps. Advertised Pro/Max/Ultra limits assume ordinary, individual usage of Claude Code and the Agent SDK. Third-party developers may not offer Claude.ai login or route requests through Free/Pro/Max/Ultra credentials on behalf of users; may not collect/store/intermediate Claude.ai credentials. Parallel sessions/agent teams are supported (agent teams experimental, use ~7x tokens in plan mode) and draw on the same shared allowance; no explicit numeric cap on parallel sessions found. Subscription consumer terms: Consumer ToS; Team/Enterprise/API: Commercial Terms.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_legal",
+          "c_costs"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "Claude Code (API key / Console / Bedrock / Vertex / Foundry)",
+      "auth": "api_key",
+      "automation_terms": "Billed per token to the key owner; per-user attribution via OpenTelemetry, LLM gateway or Claude apps gateway.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_costs",
+          "c_legal"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "web",
+      "name": "claude.ai",
+      "auth": "subscription_login",
+      "automation_terms": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "claude-fable-5-2",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "retirement_commitment": "Not sooner than 2027-11-09"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "retirement_commitment": "Not sooner than 2027-09-22"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "retirement_commitment": "Not sooner than 2027-09-28"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "retirement_commitment": "Not sooner than 2027-10-07"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 200000,
+      "max_output_tokens": 64000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "preview",
+        "retire_on": null,
+        "successor": null,
+        "note": "limited availability, only verified orgs (Cyber Verification Program); state 'preview' is an approximation of 'limited availability'"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "free",
+      "price": {
+        "amount": "0",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Limited usage, every 5 hours and weekly; no Claude Code per pricing page",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "pro",
+      "price": {
+        "amount": "20",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "monthly billing; annual $17/mo ($200 upfront)"
+      },
+      "included": "1x baseline usage, 5-hour and weekly windows; Claude Code included",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "max",
+      "price": {
+        "amount": "100",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "5x Pro usage; 5-hour and weekly windows; Claude Code; $100 monthly API credits",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "ultra",
+      "price": {
+        "amount": "200",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "10x Pro weekly, no 5-hour limit for verified accounts; Claude Code; $200 monthly API credits",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "team_standard",
+      "price": {
+        "amount": "25",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "per seat, monthly; annual $20/seat; 2-150 seats"
+      },
+      "included": "More than Pro; Claude Code; Team up to $500/month pooled API credits (per page note)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "team_premium",
+      "price": {
+        "amount": "125",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "per seat, monthly; annual $100/seat"
+      },
+      "included": "5x Standard seats",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "enterprise",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "per-seat price not listed; $20/seat/month plus tax annual stated for seat; usage billed at API rates; min 20 seats"
+      },
+      "included": "Usage billed at API rates; no fixed allowance",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_plans"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "16",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.125",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "input",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompts over 100,000 tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "output",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "2.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompts over 100,000 tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "6.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "3",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "15",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.30",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "3.75",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "1",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "6.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "12.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 50% off; US-only inference_geo x1.1 (4.6+)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "5-minute cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "component": "cache_write",
+      "quality_tier": "1h",
+      "price": {
+        "amount": "16",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "1-hour cache write"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "input",
+      "quality_tier": "fast",
+      "price": {
+        "amount": "16",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "fast mode"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "component": "output",
+      "quality_tier": "fast",
+      "price": {
+        "amount": "80",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "fast mode"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "input",
+      "quality_tier": "fast",
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "fast mode"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "output",
+      "quality_tier": "fast",
+      "price": {
+        "amount": "40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "fast mode"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "websearch",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1k_searches",
+        "conditions": "per 1,000 searches plus token costs; failed searches not billed"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "tool",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "minute",
+        "conditions": "code execution: $0.05 per container-HOUR after 1,550 free hours/month; schema unit has no 'hour', amount left null to avoid mis-unit"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Managed Agents session runtime: $0.08 per session-hour (schema unit has no hour; amount null)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "No image/video/voice generation or embeddings models in Anthropic API pricing page; not offered as first-party (not found on page)"
+      },
+      "min_topup": "5 USD (Console credit purchase minimum)",
+      "credit_expiry": null,
+      "tax_note": "Not stated on pricing page",
+      "discounts": "Batch API 50%; volume/enterprise discounts negotiated; Claude Platform on AWS/Foundry billed in CCUs at $0.01",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "scope": "plan",
+      "scope_id": "pro/max/ultra/team",
+      "metric": "credits",
+      "window": "rolling PT5H and weekly",
+      "value": null,
+      "reset_rule": "Rolling five-hour window plus weekly window; shared across models and Claude chat/Cowork; numeric allowance not published (relative multipliers only: Max 5x, Ultra 10x Pro weekly)",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_plans",
+          "c_costs"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "usage_credits",
+      "metric": "cost",
+      "window": "calendar",
+      "value": null,
+      "reset_rule": "Optional usage credits beyond allowance; monthly spend limit settable by user/org; hard stop at limit",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_costs"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "start",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 500,
+      "reset_rule": "Monthly spend cap; reaching it returns HTTP 429 enforced_spend_limit_reached until 00:00 UTC first of next month",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "build",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 1000,
+      "reset_rule": "same",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "scale",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 200000,
+      "reset_rule": "same",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "claude-opus-5-5@start",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 4000,
+      "reset_rule": "Token bucket, continuous replenishment",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "claude-opus-5-5@start",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": 2000000,
+      "reset_rule": "ITPM (uncached input + cache writes); OTPM 400,000",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "claude-opus-5-5@build",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 10000,
+      "reset_rule": "ITPM 5,000,000; OTPM 1,000,000",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "claude-opus-5-5@scale",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 13000,
+      "reset_rule": "ITPM 10,000,000; OTPM 2,000,000",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "claude-fable-5-2@start",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 4000,
+      "reset_rule": "ITPM 500,000; OTPM 100,000 (build 10,000/1.5M/300k; scale 13,000/4M/800k)",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "concurrency",
+      "metric": "concurrency",
+      "window": null,
+      "value": null,
+      "reset_rule": "No fixed concurrency cap published for Messages API; ramp limits cap growth rate of usage (error ramp_limit_exceeded)",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "c_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "response_usage",
+      "endpoint": "usage object in each Messages response + anthropic-ratelimit-*-{limit,remaining,reset} headers",
+      "freshness": "real time per request",
+      "reliability": "high for API; headers report most restrictive limit",
+      "own_measurement_needed": false,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_ratelimits",
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "api",
+      "endpoint": "GET https://api.anthropic.com/v1/organizations/usage_report/messages and /v1/organizations/cost_report (Admin API key; legacy, newer Usage and Cost Analytics API recommended)",
+      "freshness": "usage ~30 min delay; cost daily buckets only after UTC day ends; poll max 1/min",
+      "reliability": "official; Priority Tier cost not in cost endpoint; not available on Team plan or individual Console accounts",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_usageapi"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli_rpc",
+      "endpoint": "Claude Code /usage (plan usage bars, session cost estimate), statusline JSON, OpenTelemetry export",
+      "freshness": "on demand; usage endpoint may be rate limited, then last-known bars up to 60 min old",
+      "reliability": "Plan bars from server; cost figure computed locally at list price (estimate); attribution computed from local history only",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_costs"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "dashboard_only",
+      "endpoint": "claude.ai Settings > Usage (subscription usage credits, balance); Team/Enterprise spend report CSV (daily)",
+      "freshness": "daily for org spend report",
+      "reliability": "No public API for Pro/Max/Ultra remaining quota found",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_costs"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": "Commercial Terms defer to DPA; no retention period stated on terms page. ZDR available for some orgs (Claude Code docs).",
+      "training_use": "Commercial Terms: 'Anthropic may not train models on Customer Content from Services' (API/Team/Enterprise). Consumer plans (Free/Pro/Max) training policy not verified in this run.",
+      "regions": [
+        "global (default)",
+        "us (inference_geo, 1.1x price, Claude 4.6+)"
+      ],
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "c_terms",
+          "c_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "c_pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML docs page; re-fetch periodically (no JSON price feed found)"
+    },
+    {
+      "id": "c_models",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Models API GET /v1/models (max_input_tokens, max_tokens, capabilities); docs page"
+    },
+    {
+      "id": "c_plans",
+      "url": "https://claude.com/pricing",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML page; re-fetch periodically"
+    },
+    {
+      "id": "c_ratelimits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Rate Limits API + anthropic-ratelimit-* response headers"
+    },
+    {
+      "id": "c_legal",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML docs page"
+    },
+    {
+      "id": "c_costs",
+      "url": "https://code.claude.com/docs/en/costs",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Claude Code docs; llms.txt index at https://code.claude.com/docs/llms.txt"
+    },
+    {
+      "id": "c_usageapi",
+      "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-api",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Admin API /v1/organizations/usage_report/messages and /cost_report"
+    },
+    {
+      "id": "c_terms",
+      "url": "https://www.anthropic.com/legal/commercial-terms",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML page"
+    },
+    {
+      "id": "c_deprec",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Deprecations page (referenced by models overview, not fetched in detail)"
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "claude"
+}

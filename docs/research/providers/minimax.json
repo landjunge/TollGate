@@ -1,0 +1,1243 @@
+{
+  "access": [
+    {
+      "kind": "api",
+      "name": "MiniMax Platform API (pay-as-you-go)",
+      "auth": "api_key",
+      "automation_terms": "Pay-as-you-go recommended for production. RPM/TPM limits apply; MiniMax may adjust limits by account usage/demand incl. peak hours. No parallel-session ban stated for API.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-faq",
+          "mm-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "MiniMax Code / mmx CLI (M Plan sign-in); M Plan API key usable in Claude Code, Codex, Cursor, OpenCode, Pi, Hermes Agent, OpenClaw",
+      "auth": "subscription_login",
+      "automation_terms": "M Plan designed for individual interactive developer use; multi-step agent tasks consume more quota; one subscription may be used across all supported tools simultaneously, all usage counts to same limits; do not share the key or commit it. No concurrent-session limit stated. M Plan API key does not draw on account balance.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-faq",
+          "mm-mplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "MiniMax-M3",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": 524288,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-text",
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "context window not stated; recommended output 131072"
+    },
+    {
+      "model_id": "MiniMax-M3.1-Flash",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": 524288,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-text",
+          "mm-mplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "M3.1-Flash-Preview retired, routed to M3.1-Flash"
+    },
+    {
+      "model_id": "MiniMax-H3 (Highspeed/Lite/Max variants)",
+      "capabilities": [
+        "video_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Image / -Highspeed",
+      "capabilities": [
+        "image_gen",
+        "vision"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "speech-2.8-hd / speech-2.8-turbo",
+      "capabilities": [
+        "tts"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "Music-3.0 / 2.6 / 2.5+",
+      "capabilities": [
+        "music"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "deprecated",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "unavailable to new users since 2026-08-20"
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "m-plan-go",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "price not in fetched docs (links to subscribe page)"
+      },
+      "included": "1x quota; M3.1-Flash, H3 Image, speech; no video",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-mplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "m-plan-explore",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "3x Go quota; M3.1-Flash, H3 video, image, speech",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-mplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "m-plan-build",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "7.5x Go quota; all of the above",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-mplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "token-plan (legacy Plus/Max/Ultra; replaced by M Plan, closed to new purchases)",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "existing subscribers keep price and text limits",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "audio-starter",
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "100,000 audio points/month, 10 voice slots, 10 RPM",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "audio-standard",
+      "price": {
+        "amount": "30",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "300,000 points, 100 slots, 50 RPM",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "audio-pro",
+      "price": {
+        "amount": "99",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "1,100,000 points, 250 slots, 200 RPM",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "audio-scale",
+      "price": {
+        "amount": "249",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "3,300,000 points, 500 slots, 500 RPM",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "audio-business",
+      "price": {
+        "amount": "999",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "20,000,000 points, 800 slots, 800 RPM",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "MiniMax-M3",
+      "component": "input",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "0.30",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input <=512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Page shows struck-through list price (2x); current price = 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "input",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "0.60",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input >512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "same 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "output",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "1.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input <=512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Page shows struck-through list price (2x); current price = 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "output",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "2.40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input >512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "same 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "cache_read",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "0.06",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input <=512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Page shows struck-through list price (2x); current price = 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "cache_read",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "0.12",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input >512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "same 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "input",
+      "quality_tier": "priority",
+      "price": {
+        "amount": "0.45",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input <=512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Page shows struck-through list price (2x); current price = 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "input",
+      "quality_tier": "priority",
+      "price": {
+        "amount": "0.90",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input >512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "same 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "output",
+      "quality_tier": "priority",
+      "price": {
+        "amount": "1.80",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input <=512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Page shows struck-through list price (2x); current price = 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "output",
+      "quality_tier": "priority",
+      "price": {
+        "amount": "3.60",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input >512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "same 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "cache_read",
+      "quality_tier": "priority",
+      "price": {
+        "amount": "0.09",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input <=512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Page shows struck-through list price (2x); current price = 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "cache_read",
+      "quality_tier": "priority",
+      "price": {
+        "amount": "0.18",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "input >512k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "same 50% discount",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3.1-Flash",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.15",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3.1-Flash",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.60",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3.1-Flash",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.015",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "cache write price not listed"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3",
+      "component": "video",
+      "quality_tier": "2K",
+      "price": {
+        "amount": "0.13",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": "output video per second; input video same rate; input image 0.02-0.04 each beyond 5 free"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3",
+      "component": "video",
+      "quality_tier": "768P",
+      "price": {
+        "amount": "0.08",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": "output video per second; input video same rate; input image 0.02-0.04 each beyond 5 free"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Highspeed",
+      "component": "video",
+      "quality_tier": "768P",
+      "price": {
+        "amount": "0.06",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": "output video per second; input video same rate; input image 0.02-0.04 each beyond 5 free"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Highspeed",
+      "component": "video",
+      "quality_tier": "480P",
+      "price": {
+        "amount": "0.04",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": "output video per second; input video same rate; input image 0.02-0.04 each beyond 5 free"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Lite",
+      "component": "video",
+      "quality_tier": "768P",
+      "price": {
+        "amount": "0.04",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": "output video per second; input video same rate; input image 0.02-0.04 each beyond 5 free"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Lite",
+      "component": "video",
+      "quality_tier": "480P",
+      "price": {
+        "amount": "0.025",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": "output video per second; input video same rate; input image 0.02-0.04 each beyond 5 free"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Image",
+      "component": "image",
+      "quality_tier": "standard",
+      "price": {
+        "amount": "3.80",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "output image tokens; input text 2.30, input image 1.50 per 1M; example 1K t2i ~0.02179 USD/image"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "MiniMax-H3-Image-Highspeed",
+      "component": "image",
+      "quality_tier": "highspeed",
+      "price": {
+        "amount": "7.60",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "output image tokens; input text 2.30, input image 3.00; example 1K t2i ~0.03529"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "speech-2.8-hd",
+      "component": "tts",
+      "quality_tier": null,
+      "price": {
+        "amount": "100",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "per 1M characters (unit field approximation)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "speech-2.8-turbo",
+      "component": "tts",
+      "quality_tier": null,
+      "price": {
+        "amount": "60",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "per 1M characters (unit field approximation)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "asr-1.0",
+      "component": "stt",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.38",
+        "currency": "USD",
+        "unit": "minute",
+        "conditions": "per HOUR of audio (unit field approximation)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "web_search",
+      "component": "websearch",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "request",
+        "conditions": "server tool"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "API-vlm",
+      "component": "tool",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "request",
+        "conditions": "MCP tool"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "Music-3.0",
+      "component": "music",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.15",
+        "currency": "USD",
+        "unit": "request",
+        "conditions": "per track up to 5 min; legacy, unavailable to new users since 2026-08-20"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-paygo"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "credit",
+        "conditions": "min top-up/expiry of balance not found"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-paygo",
+          "mm-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Pay-go min top-up, balance expiry, taxes, embeddings not found. M Plan Credits: soonest-expiring used first, expiry period not stated."
+    }
+  ],
+  "limits": [
+    {
+      "scope": "model",
+      "scope_id": "MiniMax-M3 / M3.1-Flash",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 200,
+      "reset_rule": "RPM; throttling usually recovers within ~1 min",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "MiniMax-M3 / M3.1-Flash",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": 10000000,
+      "reset_rule": "TPM input+output",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "MiniMax-H3",
+      "metric": "concurrency",
+      "window": null,
+      "value": 30,
+      "reset_rule": "max inflight tasks; 300 RPM",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "m-plan",
+      "metric": "credits",
+      "window": "PT5H",
+      "value": null,
+      "reset_rule": "5h window starts at first use (text/speech); independent of weekly",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "absolute quota numbers not published in fetched docs"
+    },
+    {
+      "scope": "plan",
+      "scope_id": "m-plan",
+      "metric": "credits",
+      "window": "P7D",
+      "value": null,
+      "reset_rule": "7 days from first use; shared by all models; image/video only weekly; no carry-over; overflow to Credits",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "api",
+      "endpoint": "GET https://www.minimax.io/v1/token_plan/remains (Bearer M Plan key)",
+      "freshness": null,
+      "reliability": null,
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "mm-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "response format not documented; also `mmx quota` CLI and console usage page"
+    },
+    {
+      "kind": "dashboard_only",
+      "endpoint": "console usage page (pay-go balance)",
+      "freshness": null,
+      "reliability": null,
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-text"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "no pay-go balance API documented in fetched pages"
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": null,
+      "training_use": null,
+      "regions": [],
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "mm-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "mm-paygo",
+      "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML; docs index at https://platform.minimax.io/docs/llms.txt"
+    },
+    {
+      "id": "mm-rate",
+      "url": "https://platform.minimax.io/docs/guides/rate-limits",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "mm-mplan",
+      "url": "https://platform.minimax.io/docs/guides/pricing-token-plan.md",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "mm-faq",
+      "url": "https://platform.minimax.io/docs/token-plan/faq",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "mm-text",
+      "url": "https://platform.minimax.io/docs/api-reference/text-chat",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "mm-search",
+      "url": "https://platform.minimax.io/docs/token-plan/announcements",
+      "kind": "changelog",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "announcements page (listed in search results; not fetched)"
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "minimax"
+}
