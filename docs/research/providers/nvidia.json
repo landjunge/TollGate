@@ -114,7 +114,8 @@
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
       },
-      "note": "No per-token price for build.nvidia.com endpoints in official pages fetched; partner-hosted NIM (e.g. Hugging Face) is pay-per-use."
+      "note": "No per-token price for build.nvidia.com endpoints in official pages fetched; partner-hosted NIM (e.g. Hugging Face) is pay-per-use.",
+      "variant": ""
     }
   ],
   "limits": [
@@ -178,7 +179,8 @@
       "kind": "official_page",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "NVIDIA forum FAQ (official NVIDIA-authored), manual polling"
+      "update_mechanism": "NVIDIA forum FAQ (official NVIDIA-authored), manual polling",
+      "fetch_kind": "summary"
     },
     {
       "id": "nv-quick",
@@ -186,7 +188,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "nv-models",
@@ -194,7 +197,8 @@
       "kind": "official_page",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "catalog page; models also self-listed via GET /v1/models on the API endpoint (not verified)"
+      "update_mechanism": "catalog page; models also self-listed via GET /v1/models on the API endpoint (not verified)",
+      "fetch_kind": "summary"
     },
     {
       "id": "nv-forum-rpm",
@@ -202,7 +206,8 @@
       "kind": "third_party",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "user-reported ~40 RPM default"
+      "update_mechanism": "user-reported ~40 RPM default",
+      "fetch_kind": "summary"
     },
     {
       "id": "nv-zen",
@@ -210,9 +215,10 @@
       "kind": "third_party",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "OpenCode Zen privacy note on NVIDIA trial endpoints"
+      "update_mechanism": "OpenCode Zen privacy note on NVIDIA trial endpoints",
+      "fetch_kind": "summary"
     }
   ],
-  "schema": "tollgate-provider-data-v1",
+  "schema": "tollgate-provider-data-v1.1",
   "provider_id": "nvidia"
 }

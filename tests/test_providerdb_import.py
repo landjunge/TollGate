@@ -1,5 +1,6 @@
 """S03: import and validation of the researched provider dataset."""
 import copy
+import json
 from pathlib import Path
 
 import pytest
@@ -89,3 +90,23 @@ def test_verify_detects_a_silently_changed_value(db, records):      # same count
     I.import_dataset(db, records)
     db.execute("UPDATE price SET data=REPLACE(data,'\"amount\"','\"amount_x\"') WHERE row_id=(SELECT MIN(row_id) FROM price)")
     assert any("mismatch" in p for p in I.verify(db, records))
+
+
+def test_schema_v11_records_carry_explicit_variants_and_honest_source_kinds(records):
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads((DATA.parent / "provider-data-schema-v1.json").read_text())
+    for d in records:
+        jsonschema.Draft202012Validator(schema).validate(d)
+        assert d["schema"] == "tollgate-provider-data-v1.1" and all("variant" in r for r in d["prices"])
+        keys = [(r["model_id"], r["component"], r.get("quality_tier") or "", r["price"].get("unit"), r["variant"]) for r in d["prices"]]
+        assert len(keys) == len(set(keys))                                  # variant makes every price key unique
+        for s in d["sources"]:
+            assert s["fetch_kind"] == ("raw" if s.get("content_sha256") else "summary")    # no hash -> declared as summary-read, not verifiable
+
+
+def test_records_without_variant_still_import_with_the_v1_fallback(db, records):
+    old = copy.deepcopy(records)
+    for d in old:
+        for r in d["prices"]:
+            r.pop("variant", None)
+    assert I.import_dataset(db, old) == 1 and I.verify(db, old) == []

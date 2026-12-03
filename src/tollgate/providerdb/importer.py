@@ -58,7 +58,10 @@ def validate(records: list[dict]) -> list[str]:
 
 
 def _variants(prices: list[dict]) -> list[str]:
-    """Stand-in until schema v1.1 carries `variant` explicitly: derived from conditions only on key collision."""
+    """Schema v1.1 records carry `variant` explicitly. Records without it (v1) fall back to a value derived from the
+    conditions text on key collision."""
+    if prices and all("variant" in r for r in prices):
+        return [r["variant"] or "" for r in prices]
     key = lambda r: (r["model_id"], r["component"], r.get("quality_tier") or "", r["price"].get("unit"))  # noqa: E731
     seen: dict = {}
     for r in prices:

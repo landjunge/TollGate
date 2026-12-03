@@ -457,7 +457,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-sonnet-5-5",
@@ -480,7 +481,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-sonnet-5-5",
@@ -503,7 +505,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-sonnet-5-5",
@@ -526,7 +529,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-opus-5-5",
@@ -549,7 +553,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-opus-5-5",
@@ -572,7 +577,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-opus-5-5",
@@ -595,7 +601,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-opus-5-5",
@@ -618,7 +625,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-haiku-5-5",
@@ -641,7 +649,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-haiku-5-5",
@@ -664,7 +673,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-haiku-5-5",
@@ -687,7 +697,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "claude-haiku-5-5",
@@ -710,7 +721,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6.2-sol",
@@ -733,7 +745,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6.2-sol",
@@ -756,7 +769,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6.2-sol",
@@ -779,7 +793,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6.2-sol",
@@ -802,7 +817,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6-luna",
@@ -825,7 +841,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6-luna",
@@ -848,7 +865,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6-luna",
@@ -871,7 +889,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-6-luna",
@@ -894,7 +913,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gemini-4-neon",
@@ -917,7 +937,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gemini-4-neon",
@@ -940,7 +961,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gemini-4-neon",
@@ -963,7 +985,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gemini-4-neon",
@@ -986,7 +1009,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -1009,7 +1033,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -1032,7 +1057,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -1055,7 +1081,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -1078,7 +1105,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4.1-flash",
@@ -1101,7 +1129,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4.1-flash",
@@ -1124,7 +1153,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4.1-flash",
@@ -1147,7 +1177,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4.1-flash",
@@ -1170,7 +1201,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -1193,7 +1225,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -1216,7 +1249,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -1239,7 +1273,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -1262,7 +1297,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "minimax-m3",
@@ -1285,7 +1321,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "minimax-m3",
@@ -1308,7 +1345,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "minimax-m3",
@@ -1331,7 +1369,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "minimax-m3",
@@ -1354,7 +1393,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "kimi-k3.1-pro",
@@ -1377,7 +1417,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "kimi-k3.1-pro",
@@ -1400,7 +1441,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "kimi-k3.1-pro",
@@ -1423,7 +1465,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "kimi-k3.1-pro",
@@ -1446,7 +1489,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "glm-5.3",
@@ -1469,7 +1513,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "glm-5.3",
@@ -1492,7 +1537,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "glm-5.3",
@@ -1515,7 +1561,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "glm-5.3",
@@ -1538,7 +1585,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-max",
@@ -1561,7 +1609,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-max",
@@ -1584,7 +1633,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-max",
@@ -1607,7 +1657,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-max",
@@ -1630,7 +1681,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "mistral-large-4",
@@ -1653,7 +1705,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "mistral-large-4",
@@ -1676,7 +1729,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "mistral-large-4",
@@ -1699,7 +1753,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "mistral-large-4",
@@ -1722,7 +1777,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gpt-image-2.5-sunburst",
@@ -1745,7 +1801,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "gemini-nano-banana-2.1",
@@ -1768,7 +1825,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-imagine-image-2.0",
@@ -1791,7 +1849,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "text-embedding-3-small",
@@ -1814,7 +1873,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "text-embedding-3-large",
@@ -1837,7 +1897,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3-embedding-8b",
@@ -1860,7 +1921,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "bge-m3",
@@ -1883,7 +1945,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -1907,7 +1970,8 @@
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
       },
-      "note": "Min top-up and credit expiry not stated on fetched page. ~100 models total; only a selection captured here, full table at source. Free models (limited time): big-pickle, deepseek-v4.1-flash-free, mimo-v2.6-flash-free, nemotron-3.5-*-free, others; some with data use for model improvement."
+      "note": "Min top-up and credit expiry not stated on fetched page. ~100 models total; only a selection captured here, full table at source. Free models (limited time): big-pickle, deepseek-v4.1-flash-free, mimo-v2.6-flash-free, nemotron-3.5-*-free, others; some with data use for model improvement.",
+      "variant": ""
     }
   ],
   "limits": [
@@ -2056,7 +2120,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "GET https://opencode.ai/inference/v1/models lists chat models; docs page is the price table"
+      "update_mechanism": "GET https://opencode.ai/inference/v1/models lists chat models; docs page is the price table",
+      "fetch_kind": "summary"
     },
     {
       "id": "oz-go",
@@ -2064,7 +2129,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "oz-models",
@@ -2072,9 +2138,10 @@
       "kind": "machine_directory",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "documented model list endpoint; not fetched (auth may apply)"
+      "update_mechanism": "documented model list endpoint; not fetched (auth may apply)",
+      "fetch_kind": "summary"
     }
   ],
-  "schema": "tollgate-provider-data-v1",
+  "schema": "tollgate-provider-data-v1.1",
   "provider_id": "opencode_zen"
 }

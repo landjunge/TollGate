@@ -169,7 +169,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-flash",
@@ -192,7 +193,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-flash",
@@ -215,7 +217,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-flash",
@@ -238,7 +241,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-flash",
@@ -261,7 +265,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-flash",
@@ -284,7 +289,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -307,7 +313,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -330,7 +337,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -353,7 +361,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -376,7 +385,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -399,7 +409,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "deepseek-v4-pro",
@@ -422,7 +433,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "search-api",
@@ -445,7 +457,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "fetch-api",
@@ -468,7 +481,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "file-parsing-ocr",
@@ -491,7 +505,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "tts",
@@ -514,7 +529,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "asr",
@@ -537,7 +553,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -562,7 +579,8 @@
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
       },
-      "note": "Min top-up, balance expiry, taxes, embeddings, image/video: not found in fetched official pages. Charges deduct granted balance first, then topped-up balance. ToS 6.3: refund only remaining unspent balance as lump sum, minus fees."
+      "note": "Min top-up, balance expiry, taxes, embeddings, image/video: not found in fetched official pages. Charges deduct granted balance first, then topped-up balance. ToS 6.3: refund only remaining unspent balance as lump sum, minus fees.",
+      "variant": ""
     }
   ],
   "limits": [
@@ -675,7 +693,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "HTML page; no machine-readable price feed found"
+      "update_mechanism": "HTML page; no machine-readable price feed found",
+      "fetch_kind": "summary"
     },
     {
       "id": "ds-rate",
@@ -683,7 +702,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "ds-balance",
@@ -691,7 +711,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "GET /user/balance"
+      "update_mechanism": "GET /user/balance",
+      "fetch_kind": "summary"
     },
     {
       "id": "ds-models",
@@ -699,7 +720,8 @@
       "kind": "official_api",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "GET /models returns ids, context_window, max_output_tokens, modalities, effort levels"
+      "update_mechanism": "GET /models returns ids, context_window, max_output_tokens, modalities, effort levels",
+      "fetch_kind": "summary"
     },
     {
       "id": "ds-updates",
@@ -707,7 +729,8 @@
       "kind": "changelog",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "Change Log page (manual polling); no RSS/Atom feed found"
+      "update_mechanism": "Change Log page (manual polling); no RSS/Atom feed found",
+      "fetch_kind": "summary"
     },
     {
       "id": "ds-tos",
@@ -715,7 +738,8 @@
       "kind": "official_page",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "ds-news-v42",
@@ -723,9 +747,10 @@
       "kind": "changelog",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     }
   ],
-  "schema": "tollgate-provider-data-v1",
+  "schema": "tollgate-provider-data-v1.1",
   "provider_id": "deepseek"
 }

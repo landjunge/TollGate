@@ -355,7 +355,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens"
     },
     {
       "model_id": "MiniMax-M3",
@@ -378,7 +379,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens-2"
     },
     {
       "model_id": "MiniMax-M3",
@@ -401,7 +403,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens"
     },
     {
       "model_id": "MiniMax-M3",
@@ -424,7 +427,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens-2"
     },
     {
       "model_id": "MiniMax-M3",
@@ -447,7 +451,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens"
     },
     {
       "model_id": "MiniMax-M3",
@@ -470,7 +475,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens-2"
     },
     {
       "model_id": "MiniMax-M3",
@@ -493,7 +499,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens"
     },
     {
       "model_id": "MiniMax-M3",
@@ -516,7 +523,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens-2"
     },
     {
       "model_id": "MiniMax-M3",
@@ -539,7 +547,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens"
     },
     {
       "model_id": "MiniMax-M3",
@@ -562,7 +571,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens-2"
     },
     {
       "model_id": "MiniMax-M3",
@@ -585,7 +595,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens"
     },
     {
       "model_id": "MiniMax-M3",
@@ -608,7 +619,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "input-512k-tokens-2"
     },
     {
       "model_id": "MiniMax-M3.1-Flash",
@@ -631,7 +643,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-M3.1-Flash",
@@ -654,7 +667,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-M3.1-Flash",
@@ -677,7 +691,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-M3",
@@ -700,7 +715,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3",
@@ -723,7 +739,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3",
@@ -746,7 +763,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3-Highspeed",
@@ -769,7 +787,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3-Highspeed",
@@ -792,7 +811,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3-Lite",
@@ -815,7 +835,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3-Lite",
@@ -838,7 +859,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3-Image",
@@ -861,7 +883,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "MiniMax-H3-Image-Highspeed",
@@ -884,7 +907,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "speech-2.8-hd",
@@ -907,7 +931,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "speech-2.8-turbo",
@@ -930,7 +955,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "asr-1.0",
@@ -953,7 +979,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "web_search",
@@ -976,7 +1003,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "API-vlm",
@@ -999,7 +1027,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "Music-3.0",
@@ -1022,7 +1051,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -1047,7 +1077,8 @@
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
       },
-      "note": "Pay-go min top-up, balance expiry, taxes, embeddings not found. M Plan Credits: soonest-expiring used first, expiry period not stated."
+      "note": "Pay-go min top-up, balance expiry, taxes, embeddings not found. M Plan Credits: soonest-expiring used first, expiry period not stated.",
+      "variant": ""
     }
   ],
   "limits": [
@@ -1195,7 +1226,8 @@
       "kind": "official_page",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "HTML; docs index at https://platform.minimax.io/docs/llms.txt"
+      "update_mechanism": "HTML; docs index at https://platform.minimax.io/docs/llms.txt",
+      "fetch_kind": "summary"
     },
     {
       "id": "mm-rate",
@@ -1203,7 +1235,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "mm-mplan",
@@ -1211,7 +1244,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "mm-faq",
@@ -1219,7 +1253,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "mm-text",
@@ -1227,7 +1262,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "mm-search",
@@ -1235,9 +1271,10 @@
       "kind": "changelog",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "announcements page (listed in search results; not fetched)"
+      "update_mechanism": "announcements page (listed in search results; not fetched)",
+      "fetch_kind": "summary"
     }
   ],
-  "schema": "tollgate-provider-data-v1",
+  "schema": "tollgate-provider-data-v1.1",
   "provider_id": "minimax"
 }
