@@ -286,3 +286,68 @@ def _tariff():
     d = P.connect(":memory:", server=True)
     I.import_dataset(d, I.load_files(DATA))
     return d
+
+
+# ----------------------------------------------------------------------------- T08 reports
+from tollgate.accounting import reports as RE  # noqa: E402
+
+
+def _ev(adb, pdb, task, outcome, q="measured", model="m1", provider=None, ts="2026-05-01T10:00:00+00:00", ms=1000, tok=1_000_000):
+    prov, mdl, _ = price(pdb, "input", "1M_tokens")
+    e = US.record(adb, pdb, provider=provider or prov, model=model if model != "m1" else mdl, units=CO.tokens(inp=tok), usage_quality=q, task=task, duration_ms=ms, ts=ts)
+    if outcome:
+        US.set_outcome(adb, e, outcome)
+    return e
+
+
+def test_cost_per_successful_task_includes_failed_attempts_and_ignores_unknown(adb, pdb):
+    prov, mdl, a_in = price(pdb, "input", "1M_tokens")
+    one = usd(a_in)
+    _ev(adb, pdb, "t1", "failure"); _ev(adb, pdb, "t1", "success")           # one task, 2 attempts: cost 2*one, success
+    _ev(adb, pdb, "t2", "success")                                          # cost one, success
+    _ev(adb, pdb, "t3", "failure")                                          # cost one, failed
+    _ev(adb, pdb, "t4", None)                                               # open
+    e = US.record(adb, pdb, provider=prov, model="no-such-model", units=CO.tokens(inp=1), usage_quality="measured", task="t5"); US.set_outcome(adb, e, "success")
+    r = [x for x in RE.per_task(adb) if x["model"] == mdl][0]
+    assert (r["tasks"], r["succeeded"], r["failed"], r["open"]) == (4, 2, 1, 1) and r["success_rate"] == round(2 / 3, 4)
+    assert r["firm_cost_all_tasks_microusd"] == 4 * one and r["cost_per_success_microusd"] == 2 * one and r["avg_cost_successful_task_microusd"] == int(3 * one / 2)
+    other = [x for x in RE.per_task(adb) if x["model"] == "no-such-model"][0]
+    assert other["tasks_with_unknown_cost"] == 1 and other["cost_per_success_microusd"] is None and other["sample_size_known_cost"] == 0   # never averaged as 0
+
+
+def test_estimated_cost_never_enters_firm_figures(adb, pdb):
+    _ev(adb, pdb, "t1", "success", q="estimated")
+    r = RE.per_task(adb)[0]
+    assert r["tasks_with_unknown_cost"] == 1 and r["cost_per_success_microusd"] is None
+    h = RE.cost_history(adb)[0]
+    assert h["firm_microusd"] == 0 and h["estimated_microusd"] > 0
+
+
+def test_cost_history_groups_by_period_and_keeps_qualities_apart(adb, pdb):
+    prov, mdl, a_in = price(pdb, "input", "1M_tokens")
+    _ev(adb, pdb, "a", None, ts="2026-05-01T10:00:00+00:00"); _ev(adb, pdb, "b", None, ts="2026-05-01T11:00:00+00:00"); _ev(adb, pdb, "c", None, ts="2026-06-02T10:00:00+00:00", q="estimated")
+    US.record(adb, pdb, provider=prov, model="zzz", units=CO.tokens(inp=1), usage_quality="measured", ts="2026-05-01T12:00:00+00:00")
+    d = {(h["period"], h["provider"]): h for h in RE.cost_history(adb, group="day")}
+    assert d[("2026-05-01", prov)]["events"] == 3 and d[("2026-05-01", prov)]["firm_microusd"] == 2 * usd(a_in) and d[("2026-05-01", prov)]["unknown_events"] == 1
+    m = {h["period"]: h for h in RE.cost_history(adb, group="month")}
+    assert m["2026-05"]["events"] == 3 and m["2026-06"]["estimated_microusd"] == usd(a_in) and m["2026-06"]["firm_microusd"] == 0
+    assert len(RE.cost_history(adb, since="2026-06-01T00:00:00+00:00")) == 1
+
+
+def test_provider_compare_puts_list_price_next_to_actual(adb, pdb):
+    prov, mdl, a_in = price(pdb, "input", "1M_tokens")
+    _ev(adb, pdb, "a", None)
+    c = RE.provider_compare(adb, pdb)[0]
+    assert c["provider"] == prov and c["firm_microusd"] == usd(a_in) and c["list_input_per_1M_usd"]["models"] >= 1 and c["list_input_per_1M_usd"]["min"] <= c["list_input_per_1M_usd"]["max"]
+
+
+def test_report_routes(api):
+    prov, model, a_in = price(_tariff(), "input", "1M_tokens")
+    for outcome in ("success", "failure"):
+        r = api.post("/v1/accounting/usage", json={"provider": prov, "model": model, "units": CO.tokens(inp=1_000_000), "usage_quality": "measured", "task": "t-" + outcome, "outcome": outcome}).json()
+        assert r["cost_quality"] == "derived"
+    assert api.get("/v1/accounting/report/history", params={"group": "month"}).json()[0]["events"] == 2
+    t = api.get("/v1/accounting/report/per-task").json()[0]
+    assert t["succeeded"] == 1 and t["failed"] == 1 and t["cost_per_success_microusd"] == 2 * usd(a_in)
+    assert api.get("/v1/accounting/report/providers").json()[0]["provider"] == prov
+    assert api.get("/v1/accounting/report/history", params={"group": "year"}).status_code == 422

@@ -590,6 +590,10 @@ CATALOG: dict[str, dict[str, str]] = {
         "de": "Protokoll",
         "en": "Log",
     },
+    "ui.tab.workspace": {
+        "de": "Kosten & Anbieter",
+        "en": "Costs & providers",
+    },
     "ui.tab.audit#expert": {
         "de": "Audit",
         "en": "Audit",

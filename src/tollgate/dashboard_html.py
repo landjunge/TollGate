@@ -1426,6 +1426,7 @@ _DASHBOARD_NAV = r"""<nav>
   <a href="#providers" data-view="providers">{{ui.tab.providers}}</a>
   <a href="#prove" data-view="prove">{{ui.tab.prove}}</a>
   <a href="#audit" data-view="audit">{{ui.tab.audit}}</a>
+  <a href="/workspace" class="to-workspace">{{ui.tab.workspace}}</a>
 </nav>"""
 
 _FAMILY_BRIDGE = r"""<script>
