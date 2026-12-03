@@ -1078,6 +1078,28 @@ def accounting_usage(
         adb.close(); pdb.close()
 
 
+@app.post("/v1/accounting/balance/refresh/{account_id}")
+def accounting_balance_refresh(
+    account_id: str,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    """Read the provider's own balance (OpenRouter today) and book it as a measured snapshot. Admin; keys stay server-side."""
+    _require(x_consumer_key, x_consumer_id, need_admin=True)
+    from tollgate.accounting import balances
+
+    adb, pdb = _acc()
+    try:
+        a = adb.execute("SELECT provider_id FROM account WHERE account_id=? AND enabled=1", (account_id,)).fetchone()
+        if not a:
+            raise HTTPException(status_code=404, detail="unknown account")
+        if a["provider_id"] != "openrouter":
+            raise HTTPException(status_code=422, detail="balance refresh is implemented for openrouter only")
+        return balances.refresh_openrouter(adb, account_id)
+    finally:
+        adb.close(); pdb.close()
+
+
 @app.get("/v1/accounting/credit/{account_id}")
 def accounting_credit(
     account_id: str,

@@ -1,7 +1,6 @@
 """T03: provider accounts (access kind, subscription plan, credential REFERENCE). Keys live in 4AllPass/env, never here."""
 from __future__ import annotations
 
-import os
 import re
 import sqlite3
 from typing import Callable
@@ -17,11 +16,10 @@ class AccountError(ValueError):
 
 
 def default_resolver(ref: str) -> bool | None:
-    """True/False when TollGate itself can tell; None when only the owner (4AllPass executor / key file reader) can."""
-    kind, _, name = ref.partition(":")
-    if kind == "env":
-        return bool(os.environ.get(name))
-    return None
+    """True/False when TollGate itself can tell; None when only the vault can (see accounting.credentials)."""
+    from tollgate.accounting import credentials
+
+    return credentials.present(ref)
 
 
 def _provider_known(pdb, provider_id):

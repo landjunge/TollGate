@@ -371,3 +371,38 @@ def test_agent_event_usage_is_booked_with_its_quality_and_is_idempotent(adb, pdb
     assert adb.execute("SELECT cost_microusd,cost_quality FROM usage_event WHERE event_id=?", (r4["event_id"],)).fetchone()[:] == (None, "unknown")          # never 0
     stop = AgentEvent(job_id="job-1", session_id="s-1", event_id="e5", event_type=EventType.STOP, stop_reason="loop")
     assert IN.ingest_usage_event(adb, pdb, stop, provider=prov, model=mdl)["booked"] is False
+
+
+# ----------------------------------------------------------------------------- dev-phase credentials + balances
+def test_4allpass_references_resolve_only_while_the_dev_phase_flag_is_set(monkeypatch):
+    from tollgate.accounting import credentials as CR
+    monkeypatch.delenv("TOLLGATE_4ALLPASS_OPEN", raising=False)
+    monkeypatch.setenv("TG_DEV_KEY", "sk-dev-1234567890abcdefghij")
+    assert CR.present("env:TG_DEV_KEY") is True and CR.present("env:NOPE_X") is False
+    assert CR.present("4allpass:TG_DEV_KEY") is None and CR.value("4allpass:TG_DEV_KEY") is None          # vault closed to us: unknown, never guessed
+    monkeypatch.setenv("TOLLGATE_4ALLPASS_OPEN", "1")
+    assert CR.present("4allpass:TG_DEV_KEY") is True and CR.value("4allpass:TG_DEV_KEY") == "sk-dev-1234567890abcdefghij" and CR.present("4allpass:ABSENT_KEY") is False
+    assert "sk-dev-1234567890abcdefghij" not in str(AC.default_resolver("4allpass:TG_DEV_KEY"))              # presence only
+
+
+def test_openrouter_balance_is_booked_measured_or_unknown_never_guessed(adb, pdb):
+    from tollgate.accounting import balances as BA
+    AC.add_account(adb, "or", "openrouter", "api", pdb=pdb)
+    r = BA.refresh_openrouter(adb, "or", credits_fn=lambda: {"ok": True, "limit": 10, "limit_remaining": 7.25})
+    assert r["quality"] == "measured" and r["remaining_microusd"] == 7_250_000
+    c = US.credit_remaining(adb, "or")
+    assert c["known"] and c["remaining_microusd"] == 7_250_000 and c["certain"] is True
+    r2 = BA.refresh_openrouter(adb, "or", credits_fn=lambda: {"ok": True, "limit": None, "limit_remaining": None})
+    assert r2["quality"] == "unknown" and US.credit_remaining(adb, "or")["known"] is False                  # uncapped key: no remaining credit exposed
+    assert BA.refresh_openrouter(adb, "or", credits_fn=lambda: {"ok": False, "error": "no live OpenRouter key in chain"}) == {"booked": False, "reason": "no live OpenRouter key in chain"}
+    assert adb.execute("SELECT COUNT(*) FROM balance_snapshot").fetchone()[0] == 2                          # a failed call books nothing
+
+
+def test_balance_refresh_route_books_a_snapshot_and_refuses_other_providers(api, monkeypatch):
+    import tollgate.openrouter as OR
+    monkeypatch.setattr(OR, "credits", lambda: {"ok": True, "limit": 5, "limit_remaining": 3.5})
+    api.post("/v1/accounting/accounts", json={"account_id": "or", "provider_id": "openrouter", "access_kind": "api", "credential_ref": "env:X"})
+    api.post("/v1/accounting/accounts", json={"account_id": "cl", "provider_id": "claude", "access_kind": "api"})
+    assert api.post("/v1/accounting/balance/refresh/or").json()["remaining_microusd"] == 3_500_000
+    assert api.get("/v1/accounting/credit/or").json()["remaining_microusd"] == 3_500_000
+    assert api.post("/v1/accounting/balance/refresh/cl").status_code == 422 and api.post("/v1/accounting/balance/refresh/none").status_code == 404
