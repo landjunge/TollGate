@@ -670,6 +670,24 @@ def dashboard_static(name: str):
     return Response(path.read_bytes(), media_type=types[name.rsplit(".", 1)[1]])
 
 
+@app.get("/workspace", response_class=HTMLResponse)
+def workspace_page(request: Request) -> HTMLResponse:
+    """Cost / usage / budget workspace (T07): three panes in the KiraBridge window structure. Data comes from /v1 routes."""
+    from tollgate.workspace_html import workspace_html
+
+    chosen = request.query_params.get("lang")
+    cookie = request.cookies.get(LANGUAGE_COOKIE)
+    language = i18n.normalise(chosen or cookie) if (chosen or cookie) else i18n.from_accept_header(request.headers.get("accept-language"))
+    embedded = request.query_params.getlist("embed") == ["1"]
+    response = HTMLResponse(workspace_html(language, embedded=embedded))
+    if embedded:
+        response.headers.append("Content-Security-Policy", "frame-ancestors 'none'")
+        response.headers["X-Frame-Options"] = "DENY"
+    if chosen:
+        response.set_cookie(LANGUAGE_COOKIE, language, max_age=31536000, samesite="lax", httponly=False)
+    return response
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request) -> HTMLResponse:
     """Human-readable control plane (no SPA build).
@@ -1139,6 +1157,32 @@ def accounting_budget_check(
     adb, pdb = _acc()
     try:
         return budget.check(adb, provider=provider, account=account, project=project)
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.get("/v1/accounting/report/{kind}")
+def accounting_report(
+    kind: str,
+    group: str = "day",
+    since: str | None = None,
+    provider: str | None = None,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> Any:
+    """History, per-task (cost of a SUCCESSFUL task) and provider comparison. Qualities stay separate in every figure."""
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import reports
+
+    if kind not in ("history", "per-task", "providers") or group not in ("day", "month"):
+        raise HTTPException(status_code=422, detail="kind: history|per-task|providers; group: day|month")
+    adb, pdb = _acc()
+    try:
+        if kind == "history":
+            return reports.cost_history(adb, group=group, since=since, provider=provider)
+        if kind == "per-task":
+            return reports.per_task(adb, provider)
+        return reports.provider_compare(adb, pdb)
     finally:
         adb.close(); pdb.close()
 
