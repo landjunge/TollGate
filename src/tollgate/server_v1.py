@@ -1187,6 +1187,118 @@ def accounting_report(
         adb.close(); pdb.close()
 
 
+# --- KirOS contract tollgate.kiros.v1 (K01-K07): TollGate informs, KirOS decides ------------------------------------------
+class KirosEstimateBody(BaseModel):
+    candidates: list[dict[str, Any]]
+    profile: dict[str, Any] = Field(default_factory=dict)
+
+
+class KirosTeamBody(BaseModel):
+    members: list[dict[str, Any]]
+    budget_microusd: int | None = None
+
+
+class KirosRuntimeBody(BaseModel):
+    provider: str
+    model: str = ""
+    account: str = ""
+    project: str = ""
+    profile: dict[str, Any] | None = None
+
+
+class KirosOutcomeBody(BaseModel):
+    task_id: str
+    provider: str
+    model: str
+    success: bool
+    evidence_ref: str
+    duration_ms: int | None = None
+    tokens_in: int | None = None
+    tokens_out: int | None = None
+    reported_microusd: int | None = None
+    account: str = ""
+    project: str = ""
+    agent: str = ""
+    consumer: str = ""
+
+
+def _kiros(fn):
+    from tollgate import accounting
+    from tollgate.accounting import kiros
+    from tollgate.accounting.accounts import AccountError
+    from tollgate.accounting.usage import UsageError
+    from tollgate.providerdb import client
+
+    adb, pdb = accounting.connect(), client.open_local()
+    try:
+        return fn(kiros, adb, pdb, client.status(db=pdb))
+    except (AccountError, UsageError, KeyError, ValueError) as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.get("/v1/kiros/resources")
+def kiros_resources(
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    return _kiros(lambda k, a, p, st: k.resources(a, p, st))
+
+
+@app.get("/v1/kiros/capabilities")
+def kiros_capabilities(
+    need: str = "",
+    provider: str | None = None,
+    min_context: int | None = None,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    return _kiros(lambda k, a, p, st: k.capabilities(p, [x for x in need.split(",") if x], provider, min_context))
+
+
+@app.post("/v1/kiros/estimate")
+def kiros_estimate(
+    body: KirosEstimateBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    return _kiros(lambda k, a, p, st: k.estimate(a, p, body.candidates, body.profile))
+
+
+@app.post("/v1/kiros/team")
+def kiros_team(
+    body: KirosTeamBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    return _kiros(lambda k, a, p, st: k.team_feasibility(a, p, body.members, body.budget_microusd))
+
+
+@app.post("/v1/kiros/runtime")
+def kiros_runtime(
+    body: KirosRuntimeBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    return _kiros(lambda k, a, p, st: k.runtime(a, p, provider=body.provider, model=body.model, account=body.account, project=body.project, profile=body.profile, sync_status=st))
+
+
+@app.post("/v1/kiros/outcome")
+def kiros_outcome(
+    body: KirosOutcomeBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    return _kiros(lambda k, a, p, st: k.report_outcome(a, p, body.model_dump()))
+
+
 @app.get("/v1/usage")
 def usage(
     x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),

@@ -29,6 +29,7 @@ CREATE TABLE usage_event (
   price_basis TEXT NOT NULL DEFAULT '',             -- provider-data revision + rows used
   outcome TEXT CHECK (outcome IN ('success','failure')), duration_ms INTEGER, evidence_ref TEXT NOT NULL DEFAULT '',
   CHECK ((cost_microusd IS NULL) = (cost_quality = 'unknown')));
+CREATE UNIQUE INDEX u_usage_evidence ON usage_event(evidence_ref) WHERE evidence_ref != '';   -- idempotent reporting (one event per evidence)
 CREATE INDEX i_usage_ts ON usage_event(ts);
 CREATE INDEX i_usage_prov ON usage_event(provider_id, ts);
 CREATE TRIGGER usage_no_delete BEFORE DELETE ON usage_event BEGIN SELECT RAISE(ABORT,'usage_event is append-only'); END;
