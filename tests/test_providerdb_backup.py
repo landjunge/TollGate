@@ -37,6 +37,14 @@ def test_backup_verify_restore_roundtrip_equal(srv):
     assert (tmp / "provider.db.before-restore").exists()
 
 
+def test_backup_leaves_only_the_db_and_its_manifest(srv):
+    _, tmp = srv
+    f = B.backup(tmp / "provider.db", tmp / "bk")
+    B.verify(f)
+    assert sorted(p.suffix for p in (tmp / "bk").iterdir()) == [".db", ".json"]      # no -wal/-shm leftovers (found live on the server)
+    assert sqlite3.connect(f).execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+
+
 def test_backup_is_consistent_while_writers_run(srv):
     d, tmp = srv
     stop = threading.Event()
