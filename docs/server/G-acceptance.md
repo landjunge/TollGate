@@ -25,7 +25,7 @@
 ## Blockierende offene Mängel (Gesamtabschluss nicht möglich, bis entschieden/umgesetzt)
 1. **Kein Clientzugang von außen:** SSH-Weiterleitung verboten, Caddy-Route nicht eingerichtet (Caddyfile gehört 4AllPass), TLS ungetestet. Ohne das gibt es **keinen echten Abgleich eines Geräts mit dem Server**. *Entscheidung nötig:* Caddy-Block bei 4AllPass abstimmen (oder sshd-Policy).
 2. **KiraBridge-/KirOS-Seite fehlt:** niemand ruft den Vertrag auf und sendet Ergebnisse (Übergabe liegt in `docs/contracts/kiros-tollgate-v1.md`). *Abstimmung mit der KiraBridge-Entwicklung nötig.*
-3. **Nutzungserfassung nicht verdrahtet** (Admit/Invoke, `agent_events` → `accounting.db`): Verbrauchsansichten bleiben ohne externe Meldung leer.
+3. **Nutzungserfassung nicht verdrahtet:** `accounting.ingest.ingest_usage_event` bucht `agent_events`-Nutzung (Güte 1:1, eigene gemeldete Kosten vorrangig, idempotent) – es fehlt aber der **Aufrufer**: `AgentEvent` kennt weder Anbieter noch Modell noch Konto, das muss KiraBridge/der Adapter liefern; Admit/Invoke speist die Datei nicht. Ohne Aufrufer bleiben die Verbrauchsansichten leer.
 4. **4AllPass-Anbindung:** Token-/Schlüsselbezug und Zugangstyp nicht umgesetzt.
 5. **Nur eine Quelle automatisiert** (OpenRouter, 458 Modelle). Für die anderen 12 Anbieter fehlen Adapter; ihre Daten stammen aus der Recherche (Seiten ohne Rohabruf-Hash, R05-Mangel 1) und altern ohne Hausmeister.
 6. **Anbieter-Guthaben/-Verbrauch** (Adapter `read_usage`) nicht angebunden; Guthabenstände nur manuell.

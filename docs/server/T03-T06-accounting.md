@@ -22,6 +22,6 @@ Referenzen statt Schlüssel (mit Kontrollprobe: der Wert liegt in der Umgebung, 
 
 ## Offen
 - `character`-Einheit der Quellen ist mehrdeutig (pro Zeichen/1k/1M) → unbekannt, bis die Daten eindeutig sind (Schema v1.1).
-- Die Erfassung ist **nicht** in den bestehenden Admit-/Invoke-Pfad verdrahtet (kein Eingriff in den Kern ohne Abgleich); Einspeisung kommt über `POST /v1/accounting/usage` und später `agent_events`.
+- `accounting/ingest.py` bucht `agent_events`-Nutzungsereignisse (Anbieter/Modell/Konto liefert der Aufrufer) – ohne Eingriff in das Journal. Die Erfassung ist **nicht** in den bestehenden Admit-/Invoke-Pfad verdrahtet (kein Eingriff in den Kern ohne Abgleich); Einspeisung kommt über `POST /v1/accounting/usage` und später `agent_events`.
 - Guthaben-/Verbrauchsabfragen der Anbieter (Adapter `read_usage`, A02) sind nicht angebunden; Stände werden bisher manuell/`observed` eingetragen.
 - Abo-Fenster mit Kalenderlogik (`P1M`, `calendar`) und Reset-Zeitpunkte sind nur als Text der Quelle verfügbar.
