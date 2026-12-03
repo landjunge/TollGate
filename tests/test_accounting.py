@@ -351,3 +351,23 @@ def test_report_routes(api):
     assert t["succeeded"] == 1 and t["failed"] == 1 and t["cost_per_success_microusd"] == 2 * usd(a_in)
     assert api.get("/v1/accounting/report/providers").json()[0]["provider"] == prov
     assert api.get("/v1/accounting/report/history", params={"group": "year"}).status_code == 422
+
+
+# ----------------------------------------------------------------------------- capture from agent_events
+def test_agent_event_usage_is_booked_with_its_quality_and_is_idempotent(adb, pdb):
+    from tollgate.accounting import ingest as IN
+    from tollgate.agent_events import AgentEvent, EventType, UsageKind
+    prov, mdl, a_in = price(pdb, "input", "1M_tokens")
+    def ev(i, kind, **kw):
+        return AgentEvent(job_id="job-1", session_id="s-1", event_id=f"e{i}", event_type=EventType.USAGE, usage_kind=kind, tokens_in=1_000_000, tokens_out=0, **kw)
+    r1 = IN.ingest_usage_event(adb, pdb, ev(1, UsageKind.MEASURED), provider=prov, model=mdl, account="")
+    assert r1["booked"] and adb.execute("SELECT cost_microusd,cost_quality,usage_quality,task_id FROM usage_event WHERE event_id=?", (r1["event_id"],)).fetchone()[:] == (usd(a_in), "derived", "measured", "job-1")
+    assert IN.ingest_usage_event(adb, pdb, ev(1, UsageKind.MEASURED), provider=prov, model=mdl) == {"booked": False, "reason": "duplicate", "event_id": r1["event_id"]}
+    r2 = IN.ingest_usage_event(adb, pdb, ev(2, UsageKind.MEASURED, cost_microusd=777), provider=prov, model=mdl)
+    assert adb.execute("SELECT cost_microusd,cost_quality FROM usage_event WHERE event_id=?", (r2["event_id"],)).fetchone()[:] == (777, "measured")          # own reported cost wins
+    r3 = IN.ingest_usage_event(adb, pdb, ev(3, UsageKind.ESTIMATED), provider=prov, model=mdl)
+    assert adb.execute("SELECT cost_quality FROM usage_event WHERE event_id=?", (r3["event_id"],)).fetchone()[0] == "estimated"
+    r4 = IN.ingest_usage_event(adb, pdb, ev(4, UsageKind.UNKNOWN), provider=prov, model=mdl)
+    assert adb.execute("SELECT cost_microusd,cost_quality FROM usage_event WHERE event_id=?", (r4["event_id"],)).fetchone()[:] == (None, "unknown")          # never 0
+    stop = AgentEvent(job_id="job-1", session_id="s-1", event_id="e5", event_type=EventType.STOP, stop_reason="loop")
+    assert IN.ingest_usage_event(adb, pdb, stop, provider=prov, model=mdl)["booked"] is False
