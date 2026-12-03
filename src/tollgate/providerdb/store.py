@@ -108,6 +108,20 @@ def open_revision(db: sqlite3.Connection, actor: str, reason: str) -> Iterator[i
         raise
 
 
+def replace_price_row(db: sqlite3.Connection, rev: int, old: dict, new_amount: str | None, fetch_id: int | None = None) -> None:
+    """Close `old` at `rev`, insert the new row, log the change. Must run inside open_revision()."""
+    new = dict(old)
+    row_id = new.pop("row_id")
+    db.execute("UPDATE price SET rev_to=? WHERE row_id=?", (rev, row_id))
+    new.update(amount=new_amount, rev_from=rev, rev_to=None, status="unknown" if new_amount is None else ("official" if old["status"] == "unknown" else old["status"]))
+    d = json.loads(new["data"])
+    d.setdefault("price", {})["amount"] = new_amount
+    new["data"] = json.dumps(d, ensure_ascii=False, sort_keys=True)
+    db.execute(f"INSERT INTO price({','.join(new)}) VALUES({','.join('?' * len(new))})", list(new.values()))
+    db.execute("INSERT INTO change_log(rev_id,table_name,row_key,op,old_data,new_data,fetch_id) VALUES(?,?,?,?,?,?,?)",
+               (rev, "price", f"{old['provider_id']}|{old['model_id']}|{old['component']}|{old['variant']}", "update", old["data"], new["data"], fetch_id))
+
+
 def update_price(db: sqlite3.Connection, provider: str, model: str, component: str, new_amount: str | None, *,
                  actor: str = "hausmeister", reason: str = "price change", fetch_id: int | None = None,
                  variant: str = "", quality_tier: str = "", unit: str | None = None) -> int | None:
@@ -126,16 +140,7 @@ def update_price(db: sqlite3.Connection, provider: str, model: str, component: s
     if old["amount"] == new_amount:
         return None
     with open_revision(db, actor, reason) as rev:
-        new = dict(old)
-        row_id = new.pop("row_id")
-        db.execute("UPDATE price SET rev_to=? WHERE row_id=?", (rev, row_id))
-        new.update(amount=new_amount, rev_from=rev, rev_to=None, status="unknown" if new_amount is None else ("official" if old["status"] == "unknown" else old["status"]))
-        d = json.loads(new["data"])
-        d.setdefault("price", {})["amount"] = new_amount
-        new["data"] = json.dumps(d, ensure_ascii=False, sort_keys=True)
-        db.execute(f"INSERT INTO price({','.join(new)}) VALUES({','.join('?' * len(new))})", list(new.values()))
-        db.execute("INSERT INTO change_log(rev_id,table_name,row_key,op,old_data,new_data,fetch_id) VALUES(?,?,?,?,?,?,?)",
-                   (rev, "price", f"{provider}|{model}|{component}|{variant}", "update", old["data"], new["data"], fetch_id))
+        replace_price_row(db, rev, old, new_amount, fetch_id)
     return rev
 
 
