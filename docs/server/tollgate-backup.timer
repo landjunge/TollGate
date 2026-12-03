@@ -1,0 +1,11 @@
+# TEMPLATE – nicht installiert.
+[Unit]
+Description=Daily TollGate provider DB backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -13,8 +13,8 @@ from tollgate.providerdb.store import _now
 
 PERMS = {
     "reader": {"sync.read", "data.read"},
-    "operator": {"sync.read", "data.read", "held.release", "held.reject", "event.ack", "update.run"},
-    "admin": {"sync.read", "data.read", "held.release", "held.reject", "event.ack", "update.run", "token.manage", "adapter.register"},
+    "operator": {"sync.read", "data.read", "status.read", "held.release", "held.reject", "event.ack", "update.run"},
+    "admin": {"sync.read", "data.read", "status.read", "held.release", "held.reject", "event.ack", "update.run", "token.manage", "adapter.register"},
 }
 _N, _R, _P = 2**14, 8, 1
 _DDL = """
