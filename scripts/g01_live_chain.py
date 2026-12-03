@@ -57,24 +57,31 @@ def main():
     ro = P.connect(Path(a.data_dir) / "provider.db", server=True)
     res["local copy = production server data (every price row)"] = [tuple(r) for r in loc.execute(q)] == [tuple(r) for r in ro.execute(q)] and st["rev"] == P.current_rev(ro)
 
-    # 4) the data matches what the provider publishes RIGHT NOW (rows sourced from the live endpoint)
-    diff = checked = 0
-    for r in loc.execute("SELECT model_id,component,variant,amount FROM v_price WHERE provider_id='openrouter' AND unit='1M_tokens' AND source_ids LIKE '%or_models_api%'"):
-        o = offers.get(r["model_id"])
-        if not o or (r["component"], r["variant"]) not in o.prices:
-            continue
-        checked += 1
-        diff += Decimal(o.prices[(r["component"], r["variant"])]) != Decimal(r["amount"])
-    res[f"server data matches the live provider source ({checked} price rows compared, {diff} differ)"] = checked > 400 and diff <= max(2, checked // 200)
+    # 4) how far is the server from the provider RIGHT NOW? (information: prices move between the daily runs)
+    def diffs(db):
+        d = checked = 0
+        for r in db.execute("SELECT model_id,component,variant,amount FROM v_price WHERE provider_id='openrouter' AND unit='1M_tokens' AND source_ids LIKE '%or_models_api%'"):
+            o = offers.get(r["model_id"])
+            if not o or (r["component"], r["variant"]) not in o.prices:
+                continue
+            checked += 1
+            d += Decimal(o.prices[(r["component"], r["variant"])]) != Decimal(r["amount"])
+        return d, checked
+    d0, checked = diffs(loc)
+    print(f"INFO server data vs live provider: {d0} of {checked} compared price rows differ right now (movement since the last daily run)")
+    res[f"server data is close to the live source ({d0}/{checked} rows moved since the last run, < 5 %)"] = checked > 400 and d0 <= checked * 0.05
 
-    # 5) Hausmeister on a COPY of production fed with the live bytes: converges, idempotent
+    # 5) Hausmeister on a COPY of production fed with the live bytes: converges to the live source, then idempotent
     B.backup(Path(a.data_dir) / "provider.db", tmp / "bk")
     cp = tmp / "copy.db"
     B.restore(sorted((tmp / "bk").glob("*.db"))[-1], cp)
     d = P.connect(cp, server=True)
+    held_before = d.execute("SELECT COUNT(*) FROM held_change WHERE state='held'").fetchone()[0]
     r1 = PL.run_source(d, A, lambda u: live)
     r2 = PL.run_source(d, A, lambda u: live)
-    res["Hausmeister on production copy with the live bytes: idempotent second run"] = r2 == "unchanged" and r1 in ("applied", "unchanged", "held")
+    held_new = d.execute("SELECT COUNT(*) FROM held_change WHERE state='held'").fetchone()[0] - held_before
+    d1, _ = diffs(d)
+    res[f"Hausmeister converges the copy to the live source (differences {d0} -> {d1}, {held_new} held for confirmation)"] = d1 == held_new and r2 == "unchanged"
 
     # 6) a call costed from the local copy, budget, reports
     adb = ACC.connect()

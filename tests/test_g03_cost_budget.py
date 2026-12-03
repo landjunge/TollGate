@@ -258,3 +258,20 @@ def test_stop_cancels_open_reservations_and_blocks_release_side_effects(quote, t
     assert status(ctl)["reserved"] == 0 and ctl.get_attempt(ident("z1"))["reason_code"] == "WORKFLOW_STOPPED"
     with pytest.raises(ControlError, match="RELEASE_NOT_ALLOWED"):
         ctl.release(ident("z2"))                                                                                      # already cancelled by the stop: not re-labelled as released
+
+
+def test_price_rise_after_the_last_sync_is_covered_by_a_quote_margin_not_by_an_incident(pdb, tmp_path):
+    """Live finding: prices moved between daily runs. Without margin a rise makes the settlement exceed the quote (incident);
+    with a margin covering the movement it settles cleanly."""
+    m = model_of(pdb)
+    plain = QU.propose_quote(pdb, "m0", "openrouter", m, "chat", 100_000, 20_000)
+    padded = QU.propose_quote(pdb, "m1", "openrouter", m, "chat", 100_000, 20_000, margin=0.10)
+    assert padded.max_cost_microusd == -(-plain.max_cost_microusd * 11 // 10) and padded.price_basis.endswith(":margin0.1")
+    with pytest.raises(ValueError):
+        QU.propose_quote(pdb, "m2", "openrouter", m, "chat", 1, 1, margin=-0.1)
+    risen = int(plain.max_cost_microusd * 1.08)                                    # the provider raised the price 8 % after our last sync
+    for q, expect_incident in ((plain, True), (padded, False)):
+        ctl = WorkflowControl(root=tmp_path / q.adapter_id, admission=lambda *_: True, registered_quotes={q.adapter_id: q})
+        ctl.configure_budget(SCOPE, "agent-a", "lane-a", q.max_cost_microusd * 5)
+        ctl.reserve(ident("a"), q); ctl.dispatch(ident("a"), lambda: None); ctl.settle(ident("a"), risen, "set-a", "ev")
+        assert (ctl.reserve(ident("b"), q)["reason_code"] == "ACCOUNTING_MISMATCH") is expect_incident
