@@ -952,6 +952,197 @@ def provider_data_events(
     return _local_rows(q + " ORDER BY event_id", a)
 
 
+# --- personal accounting (T03-T06): accounts, usage events, credit, quotas, spending limits -------------------------------
+def _acc():
+    from tollgate import accounting
+    from tollgate.providerdb import client
+
+    return accounting.connect(), client.open_local()
+
+
+class AccountBody(BaseModel):
+    account_id: str
+    provider_id: str
+    access_kind: str
+    credential_ref: str = ""
+    plan_id: str | None = None
+    label: str = ""
+    note: str = ""
+
+
+class UsageEventBody(BaseModel):
+    provider: str
+    model: str = ""
+    units: dict[str, Any]
+    usage_quality: str
+    account: str = ""
+    consumer: str = ""
+    project: str = ""
+    task: str = ""
+    agent: str = ""
+    outcome: str | None = None
+    duration_ms: int | None = None
+    evidence: str = ""
+    reported_microusd: int | None = None
+    variant: str = ""
+
+
+class PolicyBody(BaseModel):
+    scope: str
+    limit_microusd: int
+    scope_id: str = ""
+    window: str = "month"
+    warn_ratio: float = 0.8
+    mode: str = "warn"
+
+
+def _accounting_call(fn):
+    from tollgate.accounting.accounts import AccountError
+    from tollgate.accounting.budget import BudgetError
+    from tollgate.accounting.usage import UsageError
+
+    try:
+        return fn()
+    except (AccountError, BudgetError, UsageError) as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+
+
+@app.get("/v1/accounting/accounts")
+def accounting_accounts(
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> list[dict[str, Any]]:
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import accounts
+
+    adb, pdb = _acc()
+    try:
+        return accounts.list_accounts(adb, pdb)
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.post("/v1/accounting/accounts")
+def accounting_add_account(
+    body: AccountBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id, need_admin=True)
+    from tollgate.accounting import accounts
+
+    adb, pdb = _acc()
+    try:
+        _accounting_call(lambda: accounts.add_account(adb, body.account_id, body.provider_id, body.access_kind, credential_ref=body.credential_ref,
+                                                      plan_id=body.plan_id, label=body.label, note=body.note, pdb=pdb))
+        return {"ok": True}
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.post("/v1/accounting/usage")
+def accounting_usage(
+    body: UsageEventBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    auth = _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import usage
+
+    adb, pdb = _acc()
+    try:
+        d = body.model_dump()
+        d["consumer"] = d["consumer"] or str(auth.get("consumer") or "")
+        eid = _accounting_call(lambda: usage.record(adb, pdb, **d))
+        r = adb.execute("SELECT cost_microusd,cost_floor_microusd,cost_quality,usage_quality FROM usage_event WHERE event_id=?", (eid,)).fetchone()
+        return {"event_id": eid, **dict(r)}
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.get("/v1/accounting/credit/{account_id}")
+def accounting_credit(
+    account_id: str,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import usage
+
+    adb, pdb = _acc()
+    try:
+        return usage.credit_remaining(adb, account_id)
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.get("/v1/accounting/quota/{provider_id}")
+def accounting_quota(
+    provider_id: str,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> list[dict[str, Any]]:
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import usage
+
+    adb, pdb = _acc()
+    try:
+        return usage.quota_view(adb, pdb, provider_id)
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.get("/v1/accounting/budget")
+def accounting_budget_state(
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> list[dict[str, Any]]:
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import budget
+
+    adb, pdb = _acc()
+    try:
+        return budget.evaluate(adb)
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.post("/v1/accounting/budget/policies")
+def accounting_set_policy(
+    body: PolicyBody,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    _require(x_consumer_key, x_consumer_id, need_admin=True)
+    from tollgate.accounting import budget
+
+    adb, pdb = _acc()
+    try:
+        pid = _accounting_call(lambda: budget.set_policy(adb, body.scope, body.limit_microusd, scope_id=body.scope_id, win=body.window, warn_ratio=body.warn_ratio, mode=body.mode))
+        return {"policy_id": pid}
+    finally:
+        adb.close(); pdb.close()
+
+
+@app.get("/v1/accounting/budget/check")
+def accounting_budget_check(
+    provider: str = "",
+    account: str = "",
+    project: str = "",
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    """Advice for one call (hard stops only exist where the owner configured mode='hard')."""
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.accounting import budget
+
+    adb, pdb = _acc()
+    try:
+        return budget.check(adb, provider=provider, account=account, project=project)
+    finally:
+        adb.close(); pdb.close()
+
+
 @app.get("/v1/usage")
 def usage(
     x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
