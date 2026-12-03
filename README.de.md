@@ -48,7 +48,7 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 | Stand | Umfang |
 | --- | --- |
 | Im Quellcode verfügbar | **Protect** begrenzt und sperrt neue Aufrufe, **Route** nutzt den Zustand eingerichteter Anbieter und Ausweichwege, **Prove** simuliert Ausfälle und Wiederanlauf. Lokales Dashboard, OpenAI-kompatibler Gateway, MCP und n8n sind dokumentiert. |
-| Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
+| Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Eine Anbieter-Tarifdatenbank mit Server, täglichen Aktualisierungen, Offline-Abgleich, Kosten- und Budgetbuchhaltung und einem Kostenbereich (`/workspace`) ist in Entwicklung und läuft nur, wenn sie eingerichtet ist. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
 
 ## Downloads
@@ -68,7 +68,7 @@ Die Demo zeigt eine blockierte Werkzeugschleife und das Ergebnis im lokalen Dash
 
 ## Dokumentation
 
-[Benutzerhandbuch](docs/USER_GUIDE.md) · [Workflow-Kontrolle](docs/WORKFLOW-CONTROL.md) · [MCP](docs/MCP.md) · [macOS-Entwicklungshost](native/macos/README.md) · [Technische und historische Referenz](docs/README-REFERENCE-20261130.de.md) · [Webseite](https://tollgate.netzwerkpunkt.de/)
+[Benutzerhandbuch](docs/USER_GUIDE.md) · [Workflow-Kontrolle](docs/WORKFLOW-CONTROL.md) · [Anbieterdaten und Kosten](docs/server/README.md) · [MCP](docs/MCP.md) · [macOS-Entwicklungshost](native/macos/README.md) · [Technische und historische Referenz](docs/README-REFERENCE-20261130.de.md) · [Webseite](https://tollgate.netzwerkpunkt.de/)
 
 ## Lizenz
 

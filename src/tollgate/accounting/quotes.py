@@ -41,18 +41,22 @@ def cost_bound(pdb, provider: str, model: str, **use) -> dict:
     return {"status": "ok", "max_microusd": math.ceil(total), "missing": [], "basis": f"tollgate-provider-data:rev{rev}:rows{'-'.join(map(str, ids))}"[:128]}
 
 
-def propose_quote(pdb, adapter_id: str, provider: str, model: str, operation: str, max_in: int, max_out: int, **extra) -> Quote | None:
+def propose_quote(pdb, adapter_id: str, provider: str, model: str, operation: str, max_in: int, max_out: int, *, margin: float = 0.0, **extra) -> Quote | None:
+    """`margin` covers price movement since the last data run (live check 2026-12-03: 14 of 1410 OpenRouter rows had moved within
+    about an hour, up to -50 % / +8 %). A price that rose after the last sync would otherwise make a settlement exceed its quote."""
+    if margin < 0:
+        raise ValueError("margin must not be negative")
     b = cost_bound(pdb, provider, model, tokens_in=max_in, tokens_out=max_out, **extra)
     if b["status"] != "ok":
         return None
-    return Quote(adapter_id, provider, operation, slug(model), b["max_microusd"], b["basis"])
+    return Quote(adapter_id, provider, operation, slug(model), math.ceil(Decimal(b["max_microusd"]) * (1 + Decimal(str(margin)))), b["basis"] + (f":margin{margin:g}" if margin else ""))
 
 
-def registry(pdb, specs: list[dict]) -> dict[str, Quote]:
+def registry(pdb, specs: list[dict], margin: float = 0.0) -> dict[str, Quote]:
     """Trusted host configuration: specs -> {adapter_id: Quote} for exactly those that can be bounded. Collisions are refused."""
     out: dict[str, Quote] = {}
     for sp in specs:
-        q = propose_quote(pdb, sp["adapter_id"], sp["provider"], sp["model"], sp.get("operation", "chat"), sp["max_in"], sp["max_out"])
+        q = propose_quote(pdb, sp["adapter_id"], sp["provider"], sp["model"], sp.get("operation", "chat"), sp["max_in"], sp["max_out"], margin=sp.get("margin", margin))
         if q is None:
             continue
         if sp["adapter_id"] in out:
