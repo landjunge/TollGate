@@ -1,0 +1,8 @@
+# Benutzerdienst auf dem vServer (siehe docs/server/CROSSCHECK.md)
+[Unit]
+Description=TollGate cross-check of prices against the LiteLLM price file
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=%h/.local/share/tollgate-server/current/venv/bin/python -m tollgate.hausmeister crosscheck --data-dir %h/.local/share/tollgate-server/data
