@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily TollGate Hausmeister run (before the 03:30 backup)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

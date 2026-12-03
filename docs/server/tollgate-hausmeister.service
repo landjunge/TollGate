@@ -1,0 +1,8 @@
+# TEMPLATE (auf dem vServer als Benutzerdienst installiert, siehe S08/U08).
+[Unit]
+Description=TollGate Hausmeister (provider data update run)
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=%h/.local/share/tollgate-server/current/venv/bin/python -m tollgate.hausmeister due --data-dir %h/.local/share/tollgate-server/data
