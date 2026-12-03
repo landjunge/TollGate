@@ -1,4 +1,4 @@
-# T03–T06 – Anbieter, Verbrauch, Kosten, Budget (`tollgate.accounting`)
+# T03–T06 – Anbieter, Verbrauch, Kosten, Budget (`tollgate.accounting`, additiv zur bestehenden Fassade `usage_ledger`)
 
 Eigene **persönliche** Datei `<TOLLGATE_HOME>/User/accounting.db` (SQLite WAL, 0600, nie synchronisiert, getrennt von der öffentlichen Tarifdatenbank). Tarifdaten kommen aus der lokalen Kopie (T01/T02).
 
