@@ -67,7 +67,7 @@ if __name__ == "__main__":
     from tollgate.redact import redact_secrets
     ok = {}; tmp = tempfile.mkdtemp()
     srv = sqlite3.connect(":memory:"); srv.execute("PRAGMA foreign_keys=ON"); A01.load(srv)
-    srv.executescript(open("docs/architecture/provider-db-v1-ops.sql").read())
+    srv.executescript(open("src/tollgate/providerdb/sql/provider-db-v1-ops.sql").read())
     srv.execute("INSERT INTO schema_info VALUES('epoch','epoch-A')"); srv.commit()
     auth = sqlite3.connect(os.path.join(tmp, "auth.db")); auth.executescript(AUTH_DDL)
     t_read = add_principal(auth, "client-mac", "reader"); t_op = add_principal(auth, "daniel", "operator"); t_adm = add_principal(auth, "root", "admin")

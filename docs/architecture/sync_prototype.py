@@ -85,12 +85,12 @@ def fingerprint(db):                      # current provider data as the client 
     return hashlib.sha256(canon(out).encode()).hexdigest()
 
 def new_client():
-    c = sqlite3.connect(":memory:"); c.executescript(open("docs/architecture/provider-db-v1.sql").read())
-    c.executescript(open("docs/architecture/provider-db-v1-ops.sql").read()); c.executescript(open("docs/architecture/provider-db-v1-sync.sql").read()); return c
+    c = sqlite3.connect(":memory:"); c.executescript(open("src/tollgate/providerdb/sql/provider-db-v1.sql").read())
+    c.executescript(open("src/tollgate/providerdb/sql/provider-db-v1-ops.sql").read()); c.executescript(open("src/tollgate/providerdb/sql/provider-db-v1-sync.sql").read()); return c
 
 if __name__ == "__main__":
     srv = sqlite3.connect(":memory:"); srv.execute("PRAGMA foreign_keys=ON"); A01.load(srv)
-    srv.executescript(open("docs/architecture/provider-db-v1-ops.sql").read())
+    srv.executescript(open("src/tollgate/providerdb/sql/provider-db-v1-ops.sql").read())
     srv.execute("INSERT INTO schema_info VALUES('epoch','epoch-A')"); srv.commit()
     online = lambda s, f, e, p: server_bundle(srv, s, f, e, p)
     ok = {}
@@ -125,7 +125,7 @@ if __name__ == "__main__":
     ok["8 page boundary: pending closure masked, applied closure visible, no future rows"] = s3 is None and s2 == 2 and future_rows == 0
     ok["8b mutation check: without masking the pending row is closed early (test is sensitive)"] = page_state(False)[0] == 3
     # server restored from older backup -> epoch changes, client must resync fully
-    srv2 = sqlite3.connect(":memory:"); A01.load(srv2); srv2.executescript(open("docs/architecture/provider-db-v1-ops.sql").read())
+    srv2 = sqlite3.connect(":memory:"); A01.load(srv2); srv2.executescript(open("src/tollgate/providerdb/sql/provider-db-v1-ops.sql").read())
     srv2.execute("INSERT INTO schema_info VALUES('epoch','epoch-B')"); srv2.commit()
     restored = lambda s, f, e, pg: server_bundle(srv2, s, f, e, pg)
     r = client_sync(c, restored); ok["9 restored server detected (epoch)"] = "epoch_changed" in r

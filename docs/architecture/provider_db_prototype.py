@@ -10,7 +10,7 @@ def meta(r):
     return m.get("status", "unknown"), J(m.get("source_ids", [])), m.get("checked_at")
 
 def load(db, root="docs/research/providers/*.json"):
-    db.executescript(open("docs/architecture/provider-db-v1.sql").read())
+    db.executescript(open("src/tollgate/providerdb/sql/provider-db-v1.sql").read())
     db.execute("INSERT INTO schema_info VALUES('schema_version','1'),('record_schema','tollgate-provider-data-v1')")
     db.execute("INSERT INTO revision VALUES(1,?,'import','initial import of R06 dataset',NULL)", (now(),))
     for f in sorted(glob.glob(root)):

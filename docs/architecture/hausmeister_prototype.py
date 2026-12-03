@@ -80,7 +80,7 @@ def run_source(db, provider, source, fetch_fn, extractor, trigger="schedule"):
 
 if __name__ == "__main__":
     db = sqlite3.connect(":memory:"); db.execute("PRAGMA foreign_keys=ON"); A01.load(db)
-    db.executescript(open("docs/architecture/provider-db-v1-ops.sql").read())
+    db.executescript(open("src/tollgate/providerdb/sql/provider-db-v1-ops.sql").read())
     P, S = "openrouter", db.execute("SELECT source_id FROM source WHERE provider_id='openrouter' LIMIT 1").fetchone()[0]
     rows = db.execute("SELECT model_id,component,amount FROM price WHERE provider_id=? AND component IN('input','output') AND status='official' AND amount IS NOT NULL AND quality_tier=''", (P,)).fetchall()
     def feed(mod=lambda d: d):                     # source mirrors the CURRENT accepted state, then mod() applies the scenario
