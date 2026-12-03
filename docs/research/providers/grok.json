@@ -491,7 +491,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -514,7 +515,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -537,7 +539,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -560,7 +563,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -583,7 +587,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.7",
@@ -606,7 +611,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.6",
@@ -629,7 +635,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.6",
@@ -652,7 +659,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.6",
@@ -675,7 +683,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.6",
@@ -698,7 +707,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.6",
@@ -721,7 +731,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.6",
@@ -744,7 +755,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.5",
@@ -767,7 +779,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.5",
@@ -790,7 +803,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.5",
@@ -813,7 +827,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.5",
@@ -836,7 +851,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.5",
@@ -859,7 +875,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.5",
@@ -882,7 +899,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.3",
@@ -905,7 +923,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.3",
@@ -928,7 +947,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.3",
@@ -951,7 +971,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.3",
@@ -974,7 +995,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.3",
@@ -997,7 +1019,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.3",
@@ -1020,7 +1043,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.20-0309-reasoning",
@@ -1043,7 +1067,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.20-0309-reasoning",
@@ -1066,7 +1091,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.20-0309-reasoning",
@@ -1089,7 +1115,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.20-0309-reasoning",
@@ -1112,7 +1139,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.20-0309-reasoning",
@@ -1135,7 +1163,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-4.20-0309-reasoning",
@@ -1158,7 +1187,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-imagine-image",
@@ -1181,7 +1211,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-imagine-image-2.0",
@@ -1204,7 +1235,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-imagine-video",
@@ -1227,7 +1259,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-imagine-video-1.5",
@@ -1250,7 +1283,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-imagine-video-1.5-lite",
@@ -1273,7 +1307,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "grok-voice-3.0",
@@ -1296,7 +1331,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -1319,7 +1355,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -1342,7 +1379,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -1365,7 +1403,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -1388,7 +1427,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     }
   ],
   "limits": [
@@ -1574,7 +1614,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "Redirect from docs.x.ai/docs/models; HTML; no machine-readable list found on page"
+      "update_mechanism": "Redirect from docs.x.ai/docs/models; HTML; no machine-readable list found on page",
+      "fetch_kind": "summary"
     },
     {
       "id": "x_model47",
@@ -1582,7 +1623,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "Per-model page"
+      "update_mechanism": "Per-model page",
+      "fetch_kind": "summary"
     },
     {
       "id": "x_rate",
@@ -1590,7 +1632,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "HTML; tiers by cumulative spend"
+      "update_mechanism": "HTML; tiers by cumulative spend",
+      "fetch_kind": "summary"
     },
     {
       "id": "x_usage",
@@ -1598,7 +1641,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "HTML"
+      "update_mechanism": "HTML",
+      "fetch_kind": "summary"
     },
     {
       "id": "x_extra",
@@ -1606,7 +1650,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "HTML"
+      "update_mechanism": "HTML",
+      "fetch_kind": "summary"
     },
     {
       "id": "x_faq",
@@ -1614,7 +1659,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "HTML"
+      "update_mechanism": "HTML",
+      "fetch_kind": "summary"
     },
     {
       "id": "x_search",
@@ -1622,9 +1668,10 @@
       "kind": "third_party",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "WebSearch result listing only (secondary reports on Grok Build open-sourcing 2026-07-15, SuperGrok Heavy $300); not verified against official pricing page"
+      "update_mechanism": "WebSearch result listing only (secondary reports on Grok Build open-sourcing 2026-07-15, SuperGrok Heavy $300); not verified against official pricing page",
+      "fetch_kind": "summary"
     }
   ],
-  "schema": "tollgate-provider-data-v1",
+  "schema": "tollgate-provider-data-v1.1",
   "provider_id": "grok"
 }

@@ -29,7 +29,7 @@
 4. **4AllPass-Anbindung:** Token-/Schlüsselbezug und Zugangstyp nicht umgesetzt.
 5. **Nur eine Quelle automatisiert** (OpenRouter, 458 Modelle). Für die anderen 12 Anbieter fehlen Adapter; ihre Daten stammen aus der Recherche (Seiten ohne Rohabruf-Hash, R05-Mangel 1) und altern ohne Hausmeister.
 6. **Anbieter-Guthaben/-Verbrauch** (Adapter `read_usage`) nicht angebunden; Guthabenstände nur manuell.
-7. **Schema v1.1 (A08 Schritt 0) nie umgesetzt:** `variant` weiter aus Freitext abgeleitet, Einheit `character` mehrdeutig, keine Einheiten für Stunde/Bild/… als Regeln, Quellfelder für Rohabruf.
+7. **Schema v1.1 – teilweise umgesetzt (2026-12-03):** `variant` ist jetzt explizit in allen 451 Preiszeilen, Quellen tragen `fetch_kind` (`raw`/`summary`: Quellen ohne Hash sind maschinenlesbar als *nicht verifizierbar* gekennzeichnet), Schema und Import angepasst, Tests grün. **Offen:** Einheit `character` bleibt mehrdeutig (Quellen müssten je Anbieter geklärt werden), Einheitenregeln für weitere Abrechnungsarten, Rohabruf für die 12 übrigen Anbieter (Punkt 5).
 
 ## Weitere offene Punkte (nicht blockierend)
 `auth.db`-Backup unverschlüsselt, Timer sichert nur `provider.db`; Firewall/fail2ban nicht gelesen (kein root); Reboot des Servers nicht ausgelöst; 445 `model_added`-Ereignisse nach dem Erstlauf (laut, UI braucht Gruppierung); Plausibilitätsgrenzen (+300 %/−50 %) sind Annahmen; Migrationen nur mechanisch getestet (keine echte Version 2); Lizenz der LiteLLM-Preisdatei und OpenRouter-Mindestaufladung (FAQ ↔ AGB) ungeklärt; UI ohne Diagramme, „K-Kennzeichnungen“ gedeutet; echte Workflow-Quotes für bezahlte Adapter nicht registriert (4AllPass-Demo nutzt weiter die synthetische Null-Quote).

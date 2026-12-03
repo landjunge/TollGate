@@ -1,5 +1,5 @@
 {
-  "schema": "tollgate-provider-data-v1",
+  "schema": "tollgate-provider-data-v1.1",
   "provider_id": "qwen",
   "access": [
     {
@@ -245,7 +245,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "region-singapore-singapore-us"
     },
     {
       "model_id": "qwen4-max",
@@ -268,7 +269,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "region-singapore-singapore-us"
     },
     {
       "model_id": "qwen3.8-max",
@@ -291,7 +293,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-max",
@@ -314,7 +317,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.7-plus",
@@ -337,7 +341,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.7-plus",
@@ -360,7 +365,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.7-plus",
@@ -383,7 +389,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.7-plus",
@@ -406,7 +413,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen-plus",
@@ -429,7 +437,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen-plus",
@@ -452,7 +461,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen-flash",
@@ -475,7 +485,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen-flash",
@@ -498,7 +509,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.7-flash",
@@ -521,7 +533,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.7-flash",
@@ -544,7 +557,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-flash",
@@ -567,7 +581,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3.8-flash",
@@ -590,7 +605,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen4-max",
@@ -613,7 +629,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "region-china-beijing"
     },
     {
       "model_id": "qwen4-max",
@@ -636,7 +653,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": "region-china-beijing"
     },
     {
       "model_id": "qwen3-coder-flash",
@@ -659,7 +677,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "qwen3-coder-flash",
@@ -682,7 +701,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     },
     {
       "model_id": "*",
@@ -705,7 +725,8 @@
         ],
         "valid_from": null,
         "checked_at": "2026-12-03T12:00:00Z"
-      }
+      },
+      "variant": ""
     }
   ],
   "limits": [
@@ -906,7 +927,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "docs page; no machine-readable list found"
+      "update_mechanism": "docs page; no machine-readable list found",
+      "fetch_kind": "summary"
     },
     {
       "id": "ratelimit",
@@ -914,7 +936,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     },
     {
       "id": "qwencode",
@@ -922,7 +945,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": "Qwen Code docs/repo releases (not fetched)"
+      "update_mechanism": "Qwen Code docs/repo releases (not fetched)",
+      "fetch_kind": "summary"
     },
     {
       "id": "tokenplan",
@@ -930,7 +954,8 @@
       "kind": "official_docs",
       "retrieved_at": "2026-12-03T12:00:00Z",
       "content_sha256": null,
-      "update_mechanism": null
+      "update_mechanism": null,
+      "fetch_kind": "summary"
     }
   ]
 }
