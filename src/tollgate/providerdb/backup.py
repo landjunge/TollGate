@@ -55,6 +55,7 @@ def backup(db_path: str | Path, dest_dir: str | Path, *, keep: int = 14, name: s
     dst = sqlite3.connect(out)
     try:
         src.backup(dst)
+        dst.execute("PRAGMA journal_mode=DELETE")        # a backup is a single self-contained file (no -wal/-shm next to it)
     finally:
         dst.close()
         src.close()
