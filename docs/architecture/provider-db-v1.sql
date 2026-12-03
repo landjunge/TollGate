@@ -25,6 +25,7 @@ CREATE TABLE source (                                                    -- wher
   url               TEXT NOT NULL,
   kind              TEXT NOT NULL,                                       -- official_docs | official_page | changelog | machine_directory | third_party
   update_mechanism  TEXT,
+  rev_from          INTEGER NOT NULL DEFAULT 1,                          -- sync: row appears in the delta of this revision
   PRIMARY KEY (provider_id, source_id)
 );
 
@@ -60,6 +61,7 @@ CREATE TABLE plan (
 CREATE TABLE price (                                                     -- one row per model x component x tier
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   model_id TEXT NOT NULL, component TEXT NOT NULL, quality_tier TEXT NOT NULL DEFAULT '',
+  variant TEXT NOT NULL DEFAULT '',                                      -- stable key slug for price variants (fast mode, 1h cache, batch); '' = base price. conditions = free text only
   amount TEXT,                                                           -- decimal string, NULL = unknown
   currency TEXT, unit TEXT, conditions TEXT, min_topup TEXT, credit_expiry TEXT, tax_note TEXT, discounts TEXT,
   status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
@@ -92,7 +94,7 @@ CREATE TABLE change_log (                                                -- appe
 -- Current-row uniqueness (one open row per natural key)
 CREATE UNIQUE INDEX u_model  ON model(provider_id, model_id)                                  WHERE rev_to IS NULL;
 CREATE UNIQUE INDEX u_plan   ON plan(provider_id, plan_id)                                    WHERE rev_to IS NULL;
-CREATE UNIQUE INDEX u_price  ON price(provider_id, model_id, component, quality_tier, unit, COALESCE(conditions,'')) WHERE rev_to IS NULL;
+CREATE UNIQUE INDEX u_price  ON price(provider_id, model_id, component, quality_tier, variant, unit) WHERE rev_to IS NULL;
 CREATE INDEX i_change_rev ON change_log(rev_id);
 CREATE INDEX i_fetch_src ON source_fetch(provider_id, source_id, retrieved_at);
 

@@ -31,6 +31,9 @@ U01 Quellen über Adapter → `price_source`/Extraktoren; U02 Zeitsteuerung → 
 ## Test (`python3 docs/architecture/hausmeister_prototype.py`, kein Netzwerk)
 Acht Fälle gegen die echte A01-Datenbank (13 Anbieter): gleicher Inhalt → `unchanged`; +50 % → `applied` (1 neue Revision); ×20 → `held`, aktueller Wert bleibt (0.5) ; negativer Preis → `invalid`, nichts übernommen; Quelle 503 → `unreachable`, `stale=1`; Seite ohne Extraktor → `needs_review`; entferntes Modell → nur Ereignis. Genau 2 Revisionen (Import + 1 Änderung), alle Prüfungen bestanden. Zwei Testfehler während der Entwicklung (veraltete Spiegelung der Quelle, falsche Haltewert-Prüfung) wurden im Test korrigiert, nicht im Verhalten.
 
+## Nachtrag (A04)
+Der Diff vergleicht je **Variante** (`price.variant`, A01-Nachtrag): ein Extraktor verwaltet nur die Zeilen mit seiner Variante (Basis `''`). Vorher waren Preisvarianten vermischt worden; der Test hatte es nicht gezeigt (OpenRouter hat nur Basispreise). Alle acht Testfälle laufen weiter.
+
 ## Offen
 - Extraktoren je Anbieter (U01); Priorität: OpenRouter, OpenCode Zen, MiniMax, DeepSeek.
 - Schwellen 300 %/−50 % sind Startwerte; je Anbieter anpassbar zu machen.

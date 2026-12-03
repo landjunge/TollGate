@@ -59,7 +59,7 @@ def run_source(db, provider, source, fetch_fn, extractor, trigger="schedule"):
     if bad:
         ev(db, run, "problem", "invalid_data", provider, source, bad + "; last valid data kept")
         return finish("invalid", bad, fid)
-    cur = {(r[0], r[1]): (r[2], r[3]) for r in db.execute("SELECT model_id,component,amount,row_id FROM price WHERE provider_id=? AND quality_tier='' AND rev_to IS NULL AND status='official' AND amount IS NOT NULL", (provider,))}
+    cur = {(r[0], r[1]): (r[2], r[3]) for r in db.execute("SELECT model_id,component,amount,row_id FROM price WHERE provider_id=? AND quality_tier='' AND variant='' AND rev_to IS NULL AND status='official' AND amount IS NOT NULL", (provider,))}   # base rows (variant '') only: variants belong to dedicated extractors
     changes, held = [], []
     for k, amt in new.items():
         if k not in cur or Decimal(cur[k][0]) == Decimal(amt): continue
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     rows = db.execute("SELECT model_id,component,amount FROM price WHERE provider_id=? AND component IN('input','output') AND status='official' AND amount IS NOT NULL AND quality_tier=''", (P,)).fetchall()
     def feed(mod=lambda d: d):                     # source mirrors the CURRENT accepted state, then mod() applies the scenario
         data = {}
-        cur = db.execute("SELECT model_id,component,amount FROM price WHERE provider_id=? AND component IN('input','output') AND status='official' AND amount IS NOT NULL AND quality_tier='' AND rev_to IS NULL", (P,)).fetchall()
+        cur = db.execute("SELECT model_id,component,amount FROM price WHERE provider_id=? AND component IN('input','output') AND status='official' AND amount IS NOT NULL AND quality_tier='' AND variant='' AND rev_to IS NULL", (P,)).fetchall()
         for m, c, a in cur: data.setdefault(m, {})["prompt" if c == "input" else "completion"] = str(Decimal(a) / 1_000_000)
         d = [{"id": m, "pricing": p} for m, p in data.items()]
         return json.dumps({"data": mod(d)}).encode()
@@ -100,7 +100,7 @@ if __name__ == "__main__":
     res["5 negative price (invalid)"] = run_source(db, P, S, lambda: feed(neg), extract_openrouter)
     def down(): raise ConnectionError("HTTP 503")
     res["6 source down"] = run_source(db, P, S, down, extract_openrouter)
-    db.execute("INSERT INTO source VALUES(?,?,?,?,?)", (S + "-page", P, "https://example.invalid/pricing", "official_page", "HTML page; hash + diff only"))
+    db.execute("INSERT INTO source(source_id,provider_id,url,kind,update_mechanism) VALUES(?,?,?,?,?)", (S + "-page", P, "https://example.invalid/pricing", "official_page", "HTML page; hash + diff only"))
     stale_after_outage = db.execute("SELECT stale,consecutive_failures FROM source_health WHERE source_id=?", (S,)).fetchone()
     res["7 page without extractor"] = run_source(db, P, S + "-page", lambda: b"<html>new</html>", None)
     res["8 model removed"] = run_source(db, P, S, lambda: feed(lambda d: d[:-1]), extract_openrouter)

@@ -28,6 +28,10 @@ Gründe: Datenmenge ≈ 0,5 MB (13 Anbieter, 451 Preise); wenige Schreiber (Haus
 - Import aller 13 Datensätze: 13 Anbieter, 74 Quellen, 36 access, 135 Modelle, 58 Pläne, 451 Preise, 88 Limits, 34 Schnittstellen, 13 operations – ohne Verlust, Unique-Indizes über echte Daten erfüllt, `foreign_key_check` leer.
 - Preisänderung: neue Revision 2, aktuell „999“, Zeitreise Rev 1 liefert „5.00“, Delta seit Rev 1 = 1 Änderung, seit Rev 2 = 0.
 
+## Nachtrag (A04, 2026-12-03)
+- `price.variant` ergänzt (stabiler Schlüssel für Preisvarianten, `''` = Basispreis; `conditions` bleibt freier Text). Eindeutiger Schlüssel der aktuellen Preiszeile: Anbieter × Modell × Komponente × Stufe × variant × Einheit. Grund: für 66 Schlüssel existieren mehrere offene Zeilen. Prototyp leitet `variant` bei Kollisionen aus `conditions` ab; Schema v1.1 muss ihn explizit führen.
+- `source.rev_from` ergänzt (Sync-Delta). Testzahlen oben unverändert (451 Preise).
+
 ## Offene Punkte
 - Schema v1.1 (Einheiten, Mindestaufladung strukturiert, Konfliktfeld) – ändert Spalten, nicht die Architektur.
 - Rohinhalt der Abrufe (nur Hash vs. Archiv) – Vorschlag: Hash in DB, Rohdatei im Server-Dateiarchiv (A03).
