@@ -428,6 +428,26 @@ class WorkflowControl:
         self._audit("settle", identity.scope, code=result["reason_code"])
         return result
 
+    def release(self, identity: AttemptIdentity) -> dict[str, Any]:
+        """Give back a reservation that was never dispatched (e.g. the caller chose another model).
+
+        Only a ``RESERVED`` attempt can be released; once ``dispatch`` has started the cost is held until ``settle``.
+        Idempotent. Additive to the v1 contract: existing journals, states and stop-only mode are untouched.
+        """
+        with self._transaction(identity.scope) as (path, data):
+            attempt = self._existing(data, identity)
+            if attempt.get("control_mode") == "stop_only":
+                raise ControlError("CONTROL_MODE_CONFLICT")
+            if attempt["state"] == "CANCELLED_NO_SEND" and attempt["reason_code"] == "RELEASED":
+                return self._project_attempt(attempt)
+            if attempt["state"] != "RESERVED":
+                raise ControlError("RELEASE_NOT_ALLOWED")
+            attempt.update(state="CANCELLED_NO_SEND", held=0, reason_code="RELEASED")
+            self._commit(path, data)
+            result = self._project_attempt(attempt)
+        self._audit("release", identity.scope, code="RELEASED")
+        return result
+
     @contextmanager
     def process_start(self, identity: AttemptIdentity, *,
                       expected_journal_id: str | None = None) -> Iterator[dict[str, Any]]:

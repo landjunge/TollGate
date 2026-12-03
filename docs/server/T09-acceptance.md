@@ -25,5 +25,5 @@
 3. **Anbieter-Guthaben-/Verbrauchsabfragen** (Adapter `read_usage`, A02) nicht angebunden; Guthabenstände manuell.
 4. **Parallele Agenten:** Kostenobergrenze/Quote für `workflow_control` existiert (A06-Prototyp), ist aber nicht als Produktcode integriert; Test folgt in G03.
 5. `character`-Einheit mehrdeutig; Kalenderfenster/Reset-Zeitpunkte nur als Quelltext.
-6. Kein öffentlicher https-Zugang zum Server (Caddy gehört 4AllPass); Clientzugriff bisher nur Loopback/SSH-Tunnel.
+6. Kein öffentlicher https-Zugang zum Server (Caddy gehört 4AllPass); Clientzugriff von außen derzeit **nicht möglich** (SSH-Portweiterleitung auf dem vServer verboten, Caddy-Route fehlt) – blockiert den ersten echten Clientabgleich.
 7. UI: keine Diagramme; Einstellungen nur je Browser-Speicher; README noch nicht aktualisiert (Vorhaben für G06).
