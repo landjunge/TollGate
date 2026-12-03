@@ -1,0 +1,12 @@
+# Gegenprüfung der Preise gegen die LiteLLM-Preisdatei
+
+**Zweck:** Für die 12 Anbieter ohne Adapter stammen die Daten aus Seiten ohne Rohabruf-Hash (R05-Mangel 1). Die Gegenprüfung vergleicht sie **unabhängig** mit der Community-Preisdatei `model_prices_and_context_window.json` (BerriAI/litellm). **Fremddaten werden nie übernommen:** eine Abweichung erzeugt nur ein Ereignis `crosscheck_mismatch` (Stufe anomaly, „nichts geändert – beim Anbieter prüfen“), gleiche Befunde werden nicht wiederholt, ein Ereignis `crosscheck_done` fasst jeden Lauf mit SHA-256 der Datei und Zählern zusammen.
+
+**Lizenz (R00-Punkt geklärt):** MIT (Copyright 2023 Berri AI); ausgenommen nur `litellm/enterprise/`. Die Preisdatei liegt außerhalb davon und darf mit Quellenangabe genutzt werden. Wir nutzen sie nur als Gegenprobe, nicht als Quelle.
+
+**Vergleich:** je (Anbieter, Modell, Komponente) – Token-Preise je 1M (Eingabe, Ausgabe, Cache-Lesen) für `openai_api`, `codex` (openai), `claude` (anthropic), `google` (gemini/vertex), `deepseek`, `grok` (xai), `minimax`, `qwen` (dashscope), `nvidia` (nvidia_nim). Unsere Zeilen können mehrere **Stufen/Varianten** haben (Spitzen-/Nebenzeit, langer Kontext, Schnellmodus); die Datei kennt **einen** Preis. Übereinstimmung mit *irgendeiner* unserer Stufen gilt als Übereinstimmung (Toleranz 0,1 %), Abweichung nur, wenn keine passt; dann steht unsere Spanne im Ereignis. Erste Fassung meines Vergleichs hatte dieses Stufenproblem nicht beachtet und meldete ~30 Scheinabweichungen (z. B. DeepSeek Spitzen-/Nebenzeit); der Test `test_tiers_and_variants_do_not_cause_false_mismatches` hält das fest.
+
+**Ergebnis am 2026-12-03 (echte Datei, 7261 Einträge):** 143 Vergleiche (Anbieter × Modell × Komponente), **0 Abweichungen** → die aus Seiten recherchierten Preise stimmen für diese 8 Anbieter unabhängig mit der Community-Datei überein. Das ersetzt den Rohabruf-Hash **nicht** (die Datei ist selbst Fremddaten und deckt Brave, ElevenLabs, opencode_zen, Abo-Preise und Limits nicht ab), erhöht aber die Verlässlichkeit der Token-Preise deutlich.
+
+**Betrieb:** `python -m tollgate.hausmeister crosscheck --data-dir DIR`; wöchentlicher Benutzer-Timer (`tollgate-crosscheck.*`, montags 02:45). Tests: `tests/test_crosscheck.py` (5).
+**Grenzen:** nur Token-Preise; Modell-IDs müssen übereinstimmen (andere Schreibweisen bleiben unverglichen); die Datei kann selbst veraltet sein – eine Abweichung heißt „prüfen“, nicht „falsch“.

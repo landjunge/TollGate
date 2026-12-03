@@ -13,7 +13,7 @@ from tollgate.providerdb import store
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="tollgate-hausmeister")
-    ap.add_argument("cmd", choices=["due", "run", "sources", "events"])
+    ap.add_argument("cmd", choices=["due", "run", "sources", "events", "crosscheck"])
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--provider")
     ap.add_argument("--source")
@@ -21,6 +21,11 @@ def main(argv=None) -> int:
     ap.add_argument("--level", choices=["info", "change", "anomaly", "problem"])
     a = ap.parse_args(argv)
     db = store.connect(Path(a.data_dir) / "provider.db", server=True)
+    if a.cmd == "crosscheck":
+        from tollgate.hausmeister import crosscheck
+        r = crosscheck.run(db)
+        print(json.dumps({k: r[k] for k in ("matched", "new_events", "sha256")} | {"differ": len(r["mismatches"])}))
+        return 0
     if a.cmd == "due":
         res = pipeline.run_due(db)
         print(json.dumps(res))

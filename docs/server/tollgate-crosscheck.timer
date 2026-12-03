@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly TollGate price cross-check
+
+[Timer]
+OnCalendar=Mon *-*-* 02:45:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target
