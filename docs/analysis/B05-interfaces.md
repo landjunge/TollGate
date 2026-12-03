@@ -13,7 +13,7 @@ Nur lesend geprüft: TollGate `a98b2ea`, KiraBridge `src/kirabridge`, 4AllPass `
 | **KirOS** | nur indirekt: `kiros_api.py` (KiraBridge-Fassade: Agenten, Schlüssel, Modelle, Tools, Freigaben **und TollGate-Budgetprüfung bleiben in KiraBridge**) | TollGate kennt KirOS nicht; Modellwahl/Ressourcenlimits/Ergebnisrückmeldung (K-Aufgaben) haben keinen Vertrag |
 | **4AllPass** | `protected_executor/tollgate_adapter.py` (`TollGateDispatch`: reserve+dispatch, Import fehlschlagend geschlossen, synthetische Null-Quote „4allpass-demo-quota-v1“); Schlüssel nur im geschützten Executor, TollGate braucht sie nicht | nur Demo-Quote; TollGate-seitig liest `secrets.py` weiter `Key.txt`/Env – kein 4AllPass-Hub-Zugriff |
 | **Server (neu)** | keine Schnittstelle; `auto_update` nur lokale Caches | S-Aufgaben: authentifiziertes HTTPS, Delta-Sync, getrennt von Verbrauchsdaten |
-| **Clients/Fremd** | `server_v1` HTTP: `/v1/health, status, control, budget, usage, route, invoke, chat/completions, messages, models, providers, config, audit, report, circuits, freeze, chaos, certificate, alerts`, `/metrics`, `/dashboard`; MCP-Tools `keys_*` (23), n8n-Nodes; Consumer-Auth (`consumers.json`) | stabil, authentifiziert pro Consumer |
+| **Clients/Fremd** | `server_v1` HTTP: `/v1/health, status, control, budget, usage, route, invoke, chat/completions, messages, models, providers, config, audit, report, circuits, freeze, chaos, certificate, alerts`, `/metrics`, `/dashboard`; MCP-Tools `keys_*` (27), n8n-Nodes; Consumer-Auth (`consumers.json`) | stabil, authentifiziert pro Consumer |
 | **Familien-UI** | `static/np/networkpunkt-appbar-*` (Kopfleiste kirabridge/threaddesk/4allpass/tollgate) | rein UI |
 
 ## Befunde
