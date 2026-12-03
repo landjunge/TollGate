@@ -95,7 +95,14 @@ async def _lifespan(_app: FastAPI):
     from tollgate.consumers import refuse_open_public_bind
 
     refuse_open_public_bind()
-    yield
+    from tollgate.providerdb.client import AutoSync
+
+    auto = AutoSync()
+    auto.start()                    # only when provider_sync.json enables it; otherwise a no-op
+    try:
+        yield
+    finally:
+        auto.stop()
 
 
 app = FastAPI(
@@ -863,6 +870,86 @@ def invoke(
     if tools_est:
         out["tool_calls_est"] = tools_est
     return out
+
+
+@app.get("/v1/provider-data/status")
+def provider_data_status(
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    """Local copy of the provider tariff data: age, last sync, errors. Information only; never blocks a call."""
+    _require(x_consumer_key, x_consumer_id)
+    from tollgate.providerdb import client
+
+    return client.status()
+
+
+@app.post("/v1/provider-data/sync")
+def provider_data_sync(
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> dict[str, Any]:
+    """Manual sync with the provider-data server (admin). Network/server problems are reported in the status, not raised."""
+    _require(x_consumer_key, x_consumer_id, need_admin=True)
+    from tollgate.providerdb import client
+
+    return client.sync_once()
+
+
+def _local_rows(sql: str, args: list) -> list[dict[str, Any]]:
+    from tollgate.providerdb import client
+
+    db = client.open_local()
+    try:
+        return [dict(r) for r in db.execute(sql, args)]
+    finally:
+        db.close()
+
+
+@app.get("/v1/provider-data/prices")
+def provider_data_prices(
+    provider: str | None = None,
+    model: str | None = None,
+    component: str | None = None,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> list[dict[str, Any]]:
+    _require(x_consumer_key, x_consumer_id)
+    q, a = "SELECT provider_id,model_id,component,quality_tier,variant,amount,currency,unit,status,checked_at FROM v_price WHERE 1=1", []
+    for col, v in (("provider_id", provider), ("model_id", model), ("component", component)):
+        if v is not None:
+            q += f" AND {col}=?"
+            a.append(v)
+    return _local_rows(q + " ORDER BY 1,2,3,5", a)
+
+
+@app.get("/v1/provider-data/models")
+def provider_data_models(
+    provider: str | None = None,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> list[dict[str, Any]]:
+    _require(x_consumer_key, x_consumer_id)
+    q, a = "SELECT provider_id,model_id,context_tokens,max_output_tokens,lifecycle_state,retire_on,successor,status FROM v_model", []
+    if provider is not None:
+        q += " WHERE provider_id=?"
+        a.append(provider)
+    return _local_rows(q + " ORDER BY 1,2", a)
+
+
+@app.get("/v1/provider-data/events")
+def provider_data_events(
+    since: int = 0,
+    level: str | None = None,
+    x_consumer_key: str | None = Header(default=None, alias="X-Consumer-Key"),
+    x_consumer_id: str | None = Header(default=None, alias="X-Consumer-Id"),
+) -> list[dict[str, Any]]:
+    _require(x_consumer_key, x_consumer_id)
+    q, a = "SELECT event_id,level,kind,provider_id,ref,message,created_at,ack_at FROM update_event WHERE event_id>?", [since]
+    if level:
+        q += " AND level=?"
+        a.append(level)
+    return _local_rows(q + " ORDER BY event_id", a)
 
 
 @app.get("/v1/usage")

@@ -29,13 +29,29 @@ def _script(name: str) -> str:
     return (_SQL / name).read_text(encoding="utf-8")
 
 
+def _enable_wal(db: sqlite3.Connection) -> None:
+    """Switching the journal mode needs an exclusive lock that busy_timeout does not cover: retry, it is persistent once set."""
+    import time
+    for _ in range(100):
+        try:
+            if db.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
+                return
+            db.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e):
+                raise
+            time.sleep(0.05)
+    raise ProviderDBError("could not switch the database to WAL mode (locked)")
+
+
 def connect(path: str | Path, *, server: bool = False) -> sqlite3.Connection:
     """Open (and create) a provider DB. WAL + foreign keys; isolation_level=None -> explicit transactions."""
     db = sqlite3.connect(str(path), isolation_level=None, timeout=10)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     if str(path) != ":memory:":
-        db.execute("PRAGMA journal_mode=WAL")
+        _enable_wal(db)
     db.execute("PRAGMA synchronous=FULL" if server else "PRAGMA synchronous=NORMAL")
     init_schema(db, server=server)
     return db
@@ -55,6 +71,9 @@ def init_schema(db: sqlite3.Connection, *, server: bool = False) -> None:
     if have is None:
         db.execute("BEGIN IMMEDIATE")
         try:
+            if schema_version(db) is not None:          # another process created it while we waited for the lock
+                db.execute("COMMIT")
+                return init_schema(db, server=server)
             for f in ("provider-db-v1.sql", "provider-db-v1-ops.sql") + (("provider-db-v1-server.sql",) if server else ("provider-db-v1-sync.sql",)):
                 for stmt in _statements(_script(f)):
                     db.execute(stmt)

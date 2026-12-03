@@ -125,3 +125,17 @@ def test_concurrent_writers_serialise_without_lost_update(tmp_path):
     assert not errs
     revs = [r[0] for r in d.execute("SELECT rev_id FROM revision ORDER BY rev_id")]
     assert revs == list(range(1, 42))                                           # seed + 40, contiguous, no duplicates
+
+
+def test_concurrent_first_open_creates_the_schema_exactly_once(tmp_path):
+    path, errs = tmp_path / "race.db", []
+
+    def work():
+        try:
+            P.connect(path, server=True).close()
+        except Exception as e:  # noqa: BLE001
+            errs.append(e)
+    ts = [threading.Thread(target=work) for _ in range(8)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert not errs
+    assert P.schema_version(P.connect(path, server=True)) == P.SCHEMA_VERSION
