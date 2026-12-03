@@ -100,3 +100,16 @@ def test_newer_server_schema_refused(pair):
 def test_bundle_has_no_personal_or_secret_tables(pair):
     srv, _ = pair
     assert set(sync.server_bundle(srv, 0)["tables"]) == {"revision", "provider", "source", "change_log", "source_fetch", "update_event", *sync.FACT}
+
+
+def test_change_with_fetch_evidence_applies_regardless_of_table_order(pair):
+    """Regression (found by the end-to-end chain): change_log.fetch_id points at a source_fetch row that is replicated in the same bundle."""
+    srv, c = pair
+    sync.client_sync(c, online(srv))
+    src = srv.execute("SELECT provider_id,source_id FROM source LIMIT 1").fetchone()
+    fid = srv.execute("INSERT INTO source_fetch(provider_id,source_id,retrieved_at,http_status,content_sha256) VALUES(?,?,?,?,?)", (src[0], src[1], "t", 200, "ab" * 32)).lastrowid
+    row = srv.execute("SELECT provider_id,model_id,component FROM v_price WHERE status='official' AND variant='' LIMIT 1").fetchone()
+    P.update_price(srv, *tuple(row), "4242", fetch_id=fid)
+    assert sync.client_sync(c, online(srv)) == "ok" and same(c, srv)
+    assert c.execute("SELECT COUNT(*) FROM change_log WHERE fetch_id=?", (fid,)).fetchone()[0] == 1
+    assert c.execute("PRAGMA foreign_key_check").fetchall() == []                  # consistent after the transaction
