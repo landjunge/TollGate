@@ -1,0 +1,2080 @@
+{
+  "access": [
+    {
+      "kind": "gateway",
+      "name": "OpenCode Zen API (https://opencode.ai/inference/; OpenAI responses/chat-completions, Anthropic messages, Google, embeddings, images endpoints)",
+      "auth": "api_key",
+      "automation_terms": "No restriction on agents/parallel sessions found on fetched pages; workspace budgets per member available. Upstream provider terms may apply.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "OpenCode CLI (/connect -> OpenCode); Go subscription",
+      "auth": "subscription_login",
+      "automation_terms": "Go: shared allowance, per-request cost reported in opencode.allowance; hitting limits -> free models or Extra Usage from balance. No parallel-session rule found.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "claude-sonnet-5-5",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4.1-flash",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "minimax-m3",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "glm-5.3",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "mistral-large-4",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "free models (big-pickle, deepseek-v4.1-flash-free, mimo-v2.6-flash-free, nemotron-3.5-lightning-free, ...)",
+      "capabilities": [
+        "text"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "preview",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "free for a limited time"
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "zen-pay-as-you-go",
+      "price": {
+        "amount": "0",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "prepaid credits, 4.6% + 0.31 USD fee per purchase"
+      },
+      "included": "per-request billing, auto-recharge, workspace/member monthly budgets",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "go",
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Lower-cost access to listed models; limits 20% per 5h, 50% per week of monthly allowance; absolute dollar allowance not stated",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "go-plus",
+      "price": {
+        "amount": "40",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Higher usage limits than Go",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "go-teams",
+      "price": {
+        "amount": "20",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "per member, 2-member minimum"
+      },
+      "included": "each member own limits, 5 USD/month higher than Go per model",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "4.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "20.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "5.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.125",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.125",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "3.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "15.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.15",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "6.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4.1-flash",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.12",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4.1-flash",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.48",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4.1-flash",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.0024",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4.1-flash",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.74",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "3.48",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.145",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "minimax-m3",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.30",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "minimax-m3",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "minimax-m3",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.06",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "minimax-m3",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "glm-5.3",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.56",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "glm-5.3",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.76",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "glm-5.3",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.104",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "glm-5.3",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "6.00",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "mistral-large-4",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.68",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "lowest context tier shown (<=200K/272K/100K tiers exist for some models; higher tiers cost more)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "mistral-large-4",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.09",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "mistral-large-4",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.07",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "mistral-large-4",
+      "component": "cache_write",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-image-2.5-sunburst",
+      "component": "image",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.00",
+        "currency": "USD",
+        "unit": "image",
+        "conditions": "plus 8/30 USD per 1M input/output tokens, 2 per 1M cached input"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gemini-nano-banana-2.1",
+      "component": "image",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.034",
+        "currency": "USD",
+        "unit": "image",
+        "conditions": "approx 1K image; 2K 0.050, 4K 0.113; tokens 1.50/7.50/30.00 per 1M"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-image-2.0",
+      "component": "image",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.04",
+        "currency": "USD",
+        "unit": "image",
+        "conditions": "plus 0.01 per input image; up to 0.05-0.08 by quality/resolution"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "text-embedding-3-small",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.02",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "text-embedding-3-large",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.13",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3-embedding-8b",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "bge-m3",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": "0",
+        "currency": "USD",
+        "unit": "credit",
+        "conditions": "top-up fee 4.6% + 0.31 USD per credit purchase; no other fees"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Temporary: Gemini 4 Carbon/Argon 50% through 2026-11-30; Gemini 3.6/3.7/3.8 Flash 50% through 2026-12-31; deepseek-v4.1-flash 60%, glm-5.3 60%, mistral-large-4 50% (no end date seen)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Min top-up and credit expiry not stated on fetched page. ~100 models total; only a selection captured here, full table at source. Free models (limited time): big-pickle, deepseek-v4.1-flash-free, mimo-v2.6-flash-free, nemotron-3.5-*-free, others; some with data use for model improvement."
+    }
+  ],
+  "limits": [
+    {
+      "scope": "plan",
+      "scope_id": "go",
+      "metric": "cost",
+      "window": "PT5H",
+      "value": 20,
+      "reset_rule": "percent of monthly allowance; window starts at first use",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "value is percent, not absolute"
+    },
+    {
+      "scope": "plan",
+      "scope_id": "go",
+      "metric": "cost",
+      "window": "P7D",
+      "value": 50,
+      "reset_rule": "percent of monthly allowance; resets Mondays 00:00 UTC",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "go",
+      "metric": "cost",
+      "window": "calendar",
+      "value": null,
+      "reset_rule": "monthly allowance resets at new paid period; absolute value not stated",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "metric": "cost",
+      "window": "calendar",
+      "value": null,
+      "reset_rule": "workspace and per-member monthly budgets configurable (hard cap)",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "key",
+      "metric": "requests",
+      "window": null,
+      "value": null,
+      "reset_rule": null,
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "no RPM/concurrency stated"
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "response_usage",
+      "endpoint": "opencode.allowance field in Go responses (cost per request)",
+      "freshness": "per response",
+      "reliability": null,
+      "own_measurement_needed": false,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-go"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "dashboard_only",
+      "endpoint": "opencode.ai console (balance, usage, Go page)",
+      "freshness": null,
+      "reliability": null,
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "no balance/usage API found"
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": "Providers zero-retention by policy except: OpenAI 30d, Anthropic 30d, xAI 30d, Google up to 55d abuse monitoring; Flint 40B Free 30d; Tidepool/Seaglass/Iceman Free retained",
+      "training_use": "No training on data except free-period exceptions: Big Pickle, Tidepool Alpha Free, Seaglass Alpha Free, Iceman Free, Flint 40B Free; NVIDIA trial endpoints logged to improve NVIDIA products",
+      "regions": [
+        "US",
+        "EU"
+      ],
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "oz-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "oz-zen",
+      "url": "https://opencode.ai/docs/zen",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "GET https://opencode.ai/inference/v1/models lists chat models; docs page is the price table"
+    },
+    {
+      "id": "oz-go",
+      "url": "https://opencode.ai/docs/go",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "oz-models",
+      "url": "https://opencode.ai/inference/v1/models",
+      "kind": "machine_directory",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "documented model list endpoint; not fetched (auth may apply)"
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "opencode_zen"
+}

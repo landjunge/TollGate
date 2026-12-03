@@ -1,0 +1,218 @@
+{
+  "access": [
+    {
+      "kind": "api",
+      "name": "NVIDIA API Catalog / NIM hosted endpoints (build.nvidia.com)",
+      "auth": "api_key",
+      "automation_terms": "Free hosted API is for development, testing, research, evaluation only; production use requires NVIDIA AI Enterprise license. Rate varies per model and concurrent users. Agent/parallel-session rules not stated.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "nv-faq",
+          "nv-quick"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "gateway",
+      "name": "Self-hosted NIM containers (Developer Program: R&D use up to 16 GPUs; production needs AI Enterprise; 90-day AI Enterprise trial)",
+      "auth": "api_key",
+      "automation_terms": "Developer Program license: research, development, test use only",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "nv-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "(catalog is large and changes: Llama, FLUX, cosmos3, evo2, chatterbox TTS, conformer ASR, Nemotron etc.)",
+      "capabilities": [],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "nv-models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "Per-model context/lifecycle not captured; no stable machine-readable list verified. Free nemotron-3.5-lightning-free and nemotron-3.5-super-vl-free are served on NVIDIA endpoints via OpenCode Zen."
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "developer-program-free-trial",
+      "price": {
+        "amount": "0",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "no-cost trial for prototyping; credit amounts/expiry not stated in fetched pages"
+      },
+      "included": "Free API endpoints for evaluation; limits shown in account menu on build.nvidia.com",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "nv-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "nvidia-ai-enterprise",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "price not found"
+      },
+      "included": "Production NIM license; 90-day trial exists",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "nv-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "no hosted NIM API price list found"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "nv-faq",
+          "nv-quick"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "No per-token price for build.nvidia.com endpoints in official pages fetched; partner-hosted NIM (e.g. Hugging Face) is pay-per-use."
+    }
+  ],
+  "limits": [
+    {
+      "scope": "key",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 40,
+      "reset_rule": "user-reported default, not officially documented; varies per model and load; viewable in build.nvidia.com account menu",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "derived",
+        "source_ids": [
+          "nv-forum-rpm",
+          "nv-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "derived from forum user reports only; treat as unconfirmed"
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "dashboard_only",
+      "endpoint": "build.nvidia.com account menu (limits/credits)",
+      "freshness": null,
+      "reliability": "forum users report no reliable official way to check",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "nv-faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      },
+      "note": "429 handling must be measured locally"
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": null,
+      "training_use": "Trial terms: use may be logged for security and to improve NVIDIA products (per OpenCode Zen note on NVIDIA-hosted free endpoints); do not submit personal/confidential data. NVIDIA's own terms not read.",
+      "regions": [],
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "nv-zen"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "nv-faq",
+      "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "NVIDIA forum FAQ (official NVIDIA-authored), manual polling"
+    },
+    {
+      "id": "nv-quick",
+      "url": "https://docs.api.nvidia.com/nim/docs/api-quickstart",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "nv-models",
+      "url": "https://build.nvidia.com/models",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "catalog page; models also self-listed via GET /v1/models on the API endpoint (not verified)"
+    },
+    {
+      "id": "nv-forum-rpm",
+      "url": "https://forums.developer.nvidia.com/t/request-to-increase-nvidia-nim-api-rate-limit-from-40-rpm-to-200rpm/379705",
+      "kind": "third_party",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "user-reported ~40 RPM default"
+    },
+    {
+      "id": "nv-zen",
+      "url": "https://opencode.ai/docs/zen",
+      "kind": "third_party",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "OpenCode Zen privacy note on NVIDIA trial endpoints"
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "nvidia"
+}

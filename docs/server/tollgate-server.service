@@ -1,0 +1,25 @@
+# TEMPLATE – nicht installiert. Ziel: /etc/systemd/system/tollgate-server.service (root, nach Freigabe).
+# Muster: ThreadDesk-Server auf demselben vServer (BP-OPS-02). Caddy (4AllPass) terminiert TLS.
+[Unit]
+Description=TollGate Server (Provider-Tarifdaten, Sync-API)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=daniel
+Group=daniel
+UMask=0077
+WorkingDirectory=/home/daniel/.local/share/tollgate-server
+ExecStart=/home/daniel/.local/share/tollgate-server/current/venv/bin/python -m tollgate.server_app --data-dir /home/daniel/.local/share/tollgate-server/data --host 172.18.0.1 --port 8788
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/daniel/.local/share/tollgate-server
+# Token-Dateien nur als Pfad, nie als Wert in der Unit:
+EnvironmentFile=-/home/daniel/.local/share/tollgate-server/server.env
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1630 @@
+{
+  "access": [
+    {
+      "kind": "api",
+      "name": "xAI / Grok API (Grok Console)",
+      "auth": "api_key",
+      "automation_terms": "Terms for agents/automation not found in fetched docs.",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_rate",
+          "x_faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "Grok Build (terminal coding agent)",
+      "auth": "subscription_login",
+      "automation_terms": "Automation/parallel-session rules not covered on official usage page. Secondary reports (not official, unverified): CLI open-sourced under Apache 2.0 on 2026-07-15; no published fixed quotas for Build.",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_usage",
+          "x_faq",
+          "x_search"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "web",
+      "name": "grok.com / X Subscription (SuperGrok, SuperGrok Heavy, X Premium/Premium+)",
+      "auth": "subscription_login",
+      "automation_terms": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_faq",
+          "x_usage"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "grok-4.7",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 500000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "note": "grok-4.7 recommended for code and chat; knowledge cutoff May 2026; batch supported; regions us-east-1, us-west-2, us-central-1; reasoning effort low/medium/high/xhigh"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 500000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null,
+        "note": "lifecycle/deprecation dates not published on models page"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 500000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null,
+        "note": "lifecycle/deprecation dates not published on models page"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null,
+        "note": "lifecycle/deprecation dates not published on models page"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null,
+        "note": "lifecycle/deprecation dates not published on models page"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-non-reasoning",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null,
+        "note": "lifecycle/deprecation dates not published on models page"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-multi-agent-0309",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null,
+        "note": "lifecycle/deprecation dates not published on models page"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-image",
+      "capabilities": [
+        "image_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-image-2.0",
+      "capabilities": [
+        "image_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-video",
+      "capabilities": [
+        "video_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-video-1.5",
+      "capabilities": [
+        "video_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-video-1.5-lite",
+      "capabilities": [
+        "video_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-voice-3.0",
+      "capabilities": [
+        "realtime",
+        "stt",
+        "tts"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-voice-2.0",
+      "capabilities": [
+        "realtime",
+        "stt",
+        "tts"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "deprecated",
+        "retire_on": null,
+        "successor": null,
+        "note": "marked Deprecated, no date"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "supergrok",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "price not listed on docs pages; x.ai/pricing not fetched"
+      },
+      "included": "One shared weekly usage pool across eligible Grok and Cursor surfaces (incl. Grok Build category in usage breakdown)",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_usage",
+          "x_faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "supergrok_heavy",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "Secondary sources report $300/month (July 2025 launch); not verified officially"
+      },
+      "included": "Higher tier with larger pool; FAQ calls Heavy a yearly option",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_faq",
+          "x_search"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "x_premium_plus",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Premium+ access applies only to the linked X account",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_faq"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "team",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Each paid seat has its own weekly pool; teams share prepaid Additional Usage balance",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_usage"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "enterprise",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Limits follow contract and admin settings",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_usage"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "grok-4.7",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 20% discount (grok-4.7 page)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "input",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt >=200k tokens; higher rate applies to all tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "cache_read",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "1",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.7",
+      "component": "output",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "12",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 20% discount (grok-4.7 page)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "component": "input",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt >=200k tokens; higher rate applies to all tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "component": "cache_read",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "1",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "component": "output",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "12",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 20% discount (grok-4.7 page)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.30",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "component": "input",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt >=200k tokens; higher rate applies to all tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "component": "cache_read",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "0.60",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "component": "output",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "12",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 20% discount (grok-4.7 page)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "component": "input",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt >=200k tokens; higher rate applies to all tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "component": "cache_read",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "0.40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "component": "output",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch API 20% discount (grok-4.7 page)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.20",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt <200k tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "component": "input",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "prompt >=200k tokens; higher rate applies to all tokens"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "component": "cache_read",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "0.40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "component": "output",
+      "quality_tier": "long_context",
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": ">=200k"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-image",
+      "component": "image",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.02",
+        "currency": "USD",
+        "unit": "image",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-image-2.0",
+      "component": "image",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.04",
+        "currency": "USD",
+        "unit": "image",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-video",
+      "component": "video",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.050",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-video-1.5",
+      "component": "video",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.080",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-imagine-video-1.5-lite",
+      "component": "video",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.020",
+        "currency": "USD",
+        "unit": "video_second",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "grok-voice-3.0",
+      "component": "realtime_in",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.08",
+        "currency": "USD",
+        "unit": "minute",
+        "conditions": "speech-to-speech $0.08/min; plus $0.004 per text input (unit unclear on page)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "stt",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "minute",
+        "conditions": "STT $0.10 per hour REST, $0.20 per hour streaming (schema has no hour unit; amount null)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "tts",
+      "quality_tier": null,
+      "price": {
+        "amount": "15",
+        "currency": "USD",
+        "unit": "character",
+        "conditions": "$15 per 1M characters"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "websearch",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1k_searches",
+        "conditions": "Web Search and X Search tool prices not stated on models page"
+      },
+      "min_topup": "Consumer Extra Usage Credits: min $5 (web only); API prepaid minimum not stated",
+      "credit_expiry": "Consumer Extra Usage Credits expire 1 year after purchase; API credits non-refundable, expiry not stated",
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "no embeddings model on models page"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "scope": "plan",
+      "scope_id": "subscription",
+      "metric": "credits",
+      "window": "calendar",
+      "value": null,
+      "reset_rule": "One shared weekly usage pool (rolling out June 2026); reset date visible at Settings > Usage; numeric size not published; at limit paid features pause; options: Extra Usage Credits, upgrade, Auto Top Up",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_faq",
+          "x_usage"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "extra_usage",
+      "metric": "cost",
+      "window": "calendar",
+      "value": null,
+      "reset_rule": "Optional monthly spending cap on paid Extra Usage per calendar month, unset by default; usage can stop at cap even if credit remains",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_extra"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "grok-4.7@tier0",
+      "metric": "requests",
+      "window": "PT1S",
+      "value": 150,
+      "reset_rule": "RPS 150 (tier0) to 500 (tier4); TPM 50M to 100M; per-second derived as RPM/48 min 2; 429 on excess",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_rate",
+          "x_model47"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "grok-4.7@tier0",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": 50000000,
+      "reset_rule": "all tokens incl. reasoning and cached count",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_rate",
+          "x_model47"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "tiers",
+      "metric": "cost",
+      "window": null,
+      "value": null,
+      "reset_rule": "Tiers by cumulative API spend since 2026-01-01: T0 $0, T1 $50, T2 $250, T3 $1000, T4 $5000; auto-upgrade, never downgrade; no separate spend cap described",
+      "hard_budget_support": false,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "grok_build",
+      "metric": "concurrency",
+      "window": null,
+      "value": null,
+      "reset_rule": "No parallel session limit found",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_usage"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "dashboard_only",
+      "endpoint": "grok.com Settings > Usage; grok.com/dashboard (usage, reset date, prepaid credit, spending controls)",
+      "freshness": "unknown",
+      "reliability": "no public API for subscription pool found",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "x_usage",
+          "x_extra"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "response_usage",
+      "endpoint": "API response usage and per-request cost tracking ('Cost Tracking' doc page referenced, not fetched)",
+      "freshness": "per request",
+      "reliability": "unverified detail",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "none",
+      "endpoint": null,
+      "freshness": null,
+      "reliability": "Rate-limit response headers and billing/usage API not described on rate-limits page",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_rate"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": "Deleted chats/files removed within standard retention windows; longer if legally required; account deletion restorable within 30 days",
+      "training_use": null,
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "us-central-1 (grok-4.7 page)"
+      ],
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "x_faq",
+          "x_model47"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "x_models",
+      "url": "https://docs.grok.com/docs/models",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Redirect from docs.x.ai/docs/models; HTML; no machine-readable list found on page"
+    },
+    {
+      "id": "x_model47",
+      "url": "https://docs.grok.com/docs/models/grok-4.7",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Per-model page"
+    },
+    {
+      "id": "x_rate",
+      "url": "https://docs.grok.com/docs/rate-limits",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML; tiers by cumulative spend"
+    },
+    {
+      "id": "x_usage",
+      "url": "https://docs.grok.com/x-subscription/usage-limits",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML"
+    },
+    {
+      "id": "x_extra",
+      "url": "https://docs.grok.com/x-subscription/extra-usage",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML"
+    },
+    {
+      "id": "x_faq",
+      "url": "https://docs.grok.com/grok/faq",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML"
+    },
+    {
+      "id": "x_search",
+      "url": "https://docs.x.ai/x-subscription/usage-limits",
+      "kind": "third_party",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "WebSearch result listing only (secondary reports on Grok Build open-sourcing 2026-07-15, SuperGrok Heavy $300); not verified against official pricing page"
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "grok"
+}

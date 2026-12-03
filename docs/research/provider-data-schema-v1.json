@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tollgate-provider-data-v1",
+  "title": "TollGate provider data record (R02)",
+  "description": "One record per provider. Unknown data is null with status 'unknown' – never estimated. Official statements and own measurements are stored separately (source.kind).",
+  "type": "object",
+  "required": ["schema", "provider_id", "access", "models", "plans", "prices", "limits", "usage_interfaces", "sources"],
+  "$defs": {
+    "sourced": {
+      "type": "object",
+      "required": ["status", "source_ids"],
+      "properties": {
+        "status": {"enum": ["official", "measured", "derived", "unknown"]},
+        "source_ids": {"type": "array", "items": {"type": "string"}},
+        "valid_from": {"type": ["string", "null"], "format": "date"},
+        "checked_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "money": {
+      "type": "object",
+      "required": ["amount", "currency", "unit"],
+      "properties": {
+        "amount": {"type": ["string", "null"], "description": "decimal string, no floats"},
+        "currency": {"type": "string"},
+        "unit": {"enum": ["1M_tokens", "1k_tokens", "request", "second", "minute", "character", "image", "video_second", "1k_searches", "gb_month", "month", "credit"]},
+        "conditions": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "tollgate-provider-data-v1"},
+    "provider_id": {"type": "string"},
+    "access": {
+      "type": "array",
+      "description": "area 1: provider, CLIs, auth types",
+      "items": {"type": "object", "required": ["kind", "auth"], "properties": {
+        "kind": {"enum": ["api", "cli", "web", "gateway"]},
+        "name": {"type": "string"},
+        "auth": {"enum": ["api_key", "oauth", "subscription_login", "none", "other"]},
+        "automation_terms": {"type": ["string", "null"], "description": "ToS for agents/automation/parallel sessions"},
+        "meta": {"$ref": "#/$defs/sourced"}}}
+    },
+    "models": {
+      "type": "array",
+      "description": "areas 2 + lifecycle",
+      "items": {"type": "object", "required": ["model_id"], "properties": {
+        "model_id": {"type": "string"},
+        "capabilities": {"type": "array", "items": {"enum": ["text", "vision", "image_gen", "video_gen", "stt", "tts", "realtime", "music", "embedding", "tools", "reasoning", "websearch"]}},
+        "context_tokens": {"type": ["integer", "null"]},
+        "max_output_tokens": {"type": ["integer", "null"]},
+        "lifecycle": {"type": "object", "properties": {"state": {"enum": ["preview", "ga", "deprecated", "retired", "unknown"]}, "retire_on": {"type": ["string", "null"]}, "successor": {"type": ["string", "null"]}}},
+        "meta": {"$ref": "#/$defs/sourced"}}}
+    },
+    "plans": {
+      "type": "array",
+      "description": "area 3: subscriptions/tiers",
+      "items": {"type": "object", "required": ["plan_id"], "properties": {
+        "plan_id": {"type": "string"},
+        "price": {"$ref": "#/$defs/money"},
+        "included": {"type": "string"},
+        "meta": {"$ref": "#/$defs/sourced"}}}
+    },
+    "prices": {
+      "type": "array",
+      "description": "area 4: API prices and extra costs",
+      "items": {"type": "object", "required": ["model_id", "component", "price"], "properties": {
+        "model_id": {"type": "string"},
+        "component": {"enum": ["input", "output", "cache_read", "cache_write", "reasoning", "image", "video", "stt", "tts", "realtime_in", "realtime_out", "music", "websearch", "embedding", "storage", "tool", "other"]},
+        "quality_tier": {"type": ["string", "null"]},
+        "price": {"$ref": "#/$defs/money"},
+        "min_topup": {"type": ["string", "null"]}, "credit_expiry": {"type": ["string", "null"]}, "tax_note": {"type": ["string", "null"]}, "discounts": {"type": ["string", "null"]},
+        "meta": {"$ref": "#/$defs/sourced"}}}
+    },
+    "limits": {
+      "type": "array",
+      "description": "area 5: quotas, concurrency, reset",
+      "items": {"type": "object", "required": ["scope", "metric"], "properties": {
+        "scope": {"enum": ["plan", "model", "key", "org"]}, "scope_id": {"type": "string"},
+        "metric": {"enum": ["requests", "tokens", "credits", "cost", "concurrency"]},
+        "window": {"type": ["string", "null"], "description": "ISO-8601 duration or 'rolling'/'calendar'"},
+        "value": {"type": ["number", "null"]},
+        "reset_rule": {"type": ["string", "null"]},
+        "hard_budget_support": {"type": ["boolean", "null"]},
+        "meta": {"$ref": "#/$defs/sourced"}}}
+    },
+    "usage_interfaces": {
+      "type": "array",
+      "description": "area 6: usage, balance, remaining quota",
+      "items": {"type": "object", "required": ["kind"], "properties": {
+        "kind": {"enum": ["api", "cli_rpc", "cli_log", "cli_cache", "dashboard_only", "response_usage", "none"]},
+        "endpoint": {"type": ["string", "null"]}, "freshness": {"type": ["string", "null"]}, "reliability": {"type": ["string", "null"]},
+        "own_measurement_needed": {"type": "boolean"},
+        "meta": {"$ref": "#/$defs/sourced"}}}
+    },
+    "operations": {
+      "type": "object",
+      "description": "extension: privacy, regions, SLA – official vs measured kept apart",
+      "properties": {
+        "privacy": {"type": "object", "properties": {"retention": {"type": ["string", "null"]}, "training_use": {"type": ["string", "null"]}, "regions": {"type": "array", "items": {"type": "string"}}, "meta": {"$ref": "#/$defs/sourced"}}},
+        "measured": {"type": "array", "items": {"type": "object", "properties": {"model_id": {"type": "string"}, "task_class": {"enum": ["coding", "research", "planning", "vision", "complex"]}, "latency_ms_p50": {"type": ["number", "null"]}, "success_rate": {"type": ["number", "null"]}, "cost_per_success": {"$ref": "#/$defs/money"}, "retries_included": {"type": "boolean"}, "sample_size": {"type": "integer"}, "measured_at": {"type": "string", "format": "date-time"}}}}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "area 7: official sources, date, change history",
+      "items": {"type": "object", "required": ["id", "url", "kind", "retrieved_at"], "properties": {
+        "id": {"type": "string"}, "url": {"type": "string"},
+        "kind": {"enum": ["official_api", "official_page", "official_docs", "changelog", "feed", "machine_directory", "third_party", "own_measurement"]},
+        "retrieved_at": {"type": "string", "format": "date-time"}, "content_sha256": {"type": ["string", "null"]},
+        "update_mechanism": {"type": ["string", "null"], "description": "durable update interface, e.g. models API, RSS, repo JSON"}}}
+    },
+    "history": {"type": "array", "items": {"type": "object", "required": ["at", "path", "old", "new", "source_id"]}}
+  }
+}

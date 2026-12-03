@@ -1,0 +1,936 @@
+{
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "qwen",
+  "access": [
+    {
+      "kind": "api",
+      "name": "Alibaba Cloud Model Studio (QwenCloud), OpenAI-compatible API",
+      "auth": "api_key",
+      "automation_terms": "Not found; ToS not read. API key use is programmatic by design. Console offers spend alerts and monthly consumption limits.",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "Qwen Code",
+      "auth": "subscription_login",
+      "automation_terms": "Docs page does not state automation terms; links to Terms of Service (not read). Headless use (qwen -p) is documented. Auth options: Qwen account with Plus/Pro subscription, QwenCloud/ModelStudio Token Plan or standard API key (China or International), third-party providers, custom provider.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "qwencode"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "gateway",
+      "name": "Token Plan (sk-sp- keys)",
+      "auth": "api_key",
+      "automation_terms": "Billed in credits 'for interactive use in compatible AI tools'; compatible tools incl. Claude Code, Codex, Qwen Code; detailed usage restrictions not retrieved.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "tokenplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "qwen4-max",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-plus",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen-plus",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen-flash",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-flash",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": 1000000,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "token_plan",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "credits for interactive use in AI tools; tiers/prices/limits not retrieved (personal/team edition pages 404 or empty)",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "tokenplan"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "qwen_account_plus_pro",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Plus or Pro subscription unlocks Qwen Code per docs; price/limits not retrieved",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "qwencode"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "qwen4-max",
+      "component": "input",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "1.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; Singapore/US"
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen4-max",
+      "component": "output",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "4.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; Singapore/US"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "component": "input",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "component": "output",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-plus",
+      "component": "input",
+      "quality_tier": "0-256K",
+      "price": {
+        "amount": "0.4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-plus",
+      "component": "output",
+      "quality_tier": "0-256K",
+      "price": {
+        "amount": "1.6",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-plus",
+      "component": "input",
+      "quality_tier": "256K-1M",
+      "price": {
+        "amount": "1.2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-plus",
+      "component": "output",
+      "quality_tier": "256K-1M",
+      "price": {
+        "amount": "4.8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen-plus",
+      "component": "input",
+      "quality_tier": "0-256K",
+      "price": {
+        "amount": "0.4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; non-thinking; thinking output 4.0"
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen-plus",
+      "component": "output",
+      "quality_tier": "0-256K",
+      "price": {
+        "amount": "1.2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; non-thinking; thinking output 4.0"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen-flash",
+      "component": "input",
+      "quality_tier": "0-256K",
+      "price": {
+        "amount": "0.05",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen-flash",
+      "component": "output",
+      "quality_tier": "0-256K",
+      "price": {
+        "amount": "0.4",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-flash",
+      "component": "input",
+      "quality_tier": "0-32K",
+      "price": {
+        "amount": "0.03",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.7-flash",
+      "component": "output",
+      "quality_tier": "0-32K",
+      "price": {
+        "amount": "0.13",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-flash",
+      "component": "input",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "0.15",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3.8-flash",
+      "component": "output",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "0.47",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region singapore; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen4-max",
+      "component": "input",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "1.413",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region china_beijing; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen4-max",
+      "component": "output",
+      "quality_tier": "0-1M",
+      "price": {
+        "amount": "4.24",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region china_beijing; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3-coder-flash",
+      "component": "input",
+      "quality_tier": "0-32K",
+      "price": {
+        "amount": "0.144",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region china_beijing; "
+      },
+      "min_topup": null,
+      "credit_expiry": "Singapore free quota valid 90 days",
+      "tax_note": null,
+      "discounts": "Batch 50% where supported (not combinable with cache discount); cache hit ~10% of input, explicit cache creation 125%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "qwen3-coder-flash",
+      "component": "output",
+      "quality_tier": "0-32K",
+      "price": {
+        "amount": "0.574",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "region china_beijing; "
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "other",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "credit",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Free quota 1M tokens on selected Singapore models for 90 days; image/video/voice/embedding/web search prices not retrieved (page text read only to char 100000 of 156373)",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "scope": "model",
+      "scope_id": "qwen3.7-plus",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 15000,
+      "reset_rule": "usually recovers within one minute; Singapore",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen3.7-plus",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": 5000000,
+      "reset_rule": "see above",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen-plus",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 600,
+      "reset_rule": "see above",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen-plus",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": 1000000,
+      "reset_rule": "see above",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen-flash",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 600,
+      "reset_rule": "see above",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen-flash",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": 5000000,
+      "reset_rule": "see above",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen3.7-max",
+      "metric": "requests",
+      "window": "PT1M",
+      "value": 600,
+      "reset_rule": "see above",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "qwen3.8-max|qwen3.8-flash|qwen4-max",
+      "metric": "tokens",
+      "window": "PT1M",
+      "value": null,
+      "reset_rule": "dynamic soft TPM by monthly spend tier; value not stated",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "metric": "concurrency",
+      "window": null,
+      "value": null,
+      "reset_rule": "no concurrency limit stated for text models; limits per primary account across RAM users/workspaces/keys; Singapore examples only, other regions vary",
+      "hard_budget_support": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "dashboard_only",
+      "endpoint": "Model Studio console Monitoring page (minute granularity, not used for billing); spend alerts, monthly consumption limits, Free Quota Only option",
+      "freshness": "minute granularity (display only)",
+      "reliability": "no usage/balance API or rate-limit headers documented on fetched pages; a qwencloud-usage tool/skill exists, not verified",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "ratelimit"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": null,
+      "training_use": null,
+      "regions": [
+        "singapore (international)",
+        "us-virginia",
+        "china-beijing"
+      ],
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "pricing",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "docs page; no machine-readable list found"
+    },
+    {
+      "id": "ratelimit",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    },
+    {
+      "id": "qwencode",
+      "url": "https://qwenlm.github.io/qwen-code-docs/en/users/overview/",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Qwen Code docs/repo releases (not fetched)"
+    },
+    {
+      "id": "tokenplan",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/token-plan-overview",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": null
+    }
+  ]
+}

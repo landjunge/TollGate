@@ -1,0 +1,1607 @@
+{
+  "access": [
+    {
+      "kind": "cli",
+      "name": "Codex CLI (codex, codex exec)",
+      "auth": "subscription_login",
+      "automation_terms": "Sign in with ChatGPT or API key. codex exec for scripts/pipelines. CLI docs state no terms on automation/CI/parallel sessions. ChatGPT consumer terms prohibit programmatically extracting data/Output, sharing account credentials and circumventing rate limits; business/API use falls under Business Terms. Cloud tasks and local messages share one allowance.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexcli",
+          "o_terms"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli",
+      "name": "Codex CLI/SDK/IDE with API key",
+      "auth": "api_key",
+      "automation_terms": "Billed at standard API rates; no cloud features; Business Terms govern API use.",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing",
+          "o_terms"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "api",
+      "name": "OpenAI API",
+      "auth": "api_key",
+      "automation_terms": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing",
+          "o_terms"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "web",
+      "name": "ChatGPT (Codex cloud, desktop app)",
+      "auth": "subscription_login",
+      "automation_terms": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "gpt-6.2-astra",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "note": "no retirement date listed on flagship section; see /api/docs/deprecations"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "note": "no retirement date listed on flagship section; see /api/docs/deprecations"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "note": "no retirement date listed on flagship section; see /api/docs/deprecations"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "lifecycle": {
+        "state": "ga",
+        "retire_on": null,
+        "successor": null,
+        "note": "no retirement date listed on flagship section; see /api/docs/deprecations"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_models"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-sol",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.3-codex",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4-mini",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.5",
+      "capabilities": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-realtime-2.1",
+      "capabilities": [
+        "realtime",
+        "stt",
+        "tts"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-image-2",
+      "capabilities": [
+        "image_gen"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "text-embedding-3-small",
+      "capabilities": [
+        "embedding"
+      ],
+      "context_tokens": null,
+      "max_output_tokens": null,
+      "lifecycle": {
+        "state": "unknown",
+        "retire_on": null,
+        "successor": null
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "free",
+      "price": {
+        "amount": "0",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Quick coding tasks; GPT-6 Luna Standard speed in desktop app, subject to rollout",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "go",
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Lightweight coding tasks; same model access as Free",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "plus",
+      "price": {
+        "amount": "20",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": null
+      },
+      "included": "Codex web, CLI, IDE, iOS; cloud integrations; GPT-6.1 Sol and GPT-6 Luna (GPT-6.2 models per models list); extra usage via credits. Local msgs/5h: GPT-6.2 Sol 17-180, GPT-6.2 Astra 6-50, GPT-6.1 Sol 15-160, GPT-6.1 Terra 35-285, GPT-6 Luna 350-3000 (estimates, weekly limits may apply)",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "pro",
+      "price": {
+        "amount": "100",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "From $100; tiers $100, $200, $500; Ultrafast on $500 plan"
+      },
+      "included": "No five-hour limit (weekly may apply); credits purchasable",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "business",
+      "price": {
+        "amount": "20",
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "per user, billed annually, 2+ users; $25 monthly"
+      },
+      "included": "Desktop+mobile, larger cloud VMs, workspace credits, SAML SSO, MFA",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "enterprise_edu",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "contact sales"
+      },
+      "included": "Priority processing, SCIM, EKM, Compliance API, data residency; flexible pricing has no fixed rate limits (usage scales with credits)",
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "plan_id": "api_key",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "month",
+        "conditions": "pay per API pricing"
+      },
+      "included": "CLI, SDK, IDE only; no cloud features",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "model_id": "gpt-6.2-astra",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard, short context <=272K tokens; long context higher (not captured)"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-astra",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-astra",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "40",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-sol",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-sol",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-sol",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "1",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.05",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.10",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.01",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.5",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.5",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.50",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.5",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "30",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "2.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.25",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "15",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4-mini",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.75",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4-mini",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.075",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.4-mini",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "4.5",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.3-codex",
+      "component": "input",
+      "quality_tier": null,
+      "price": {
+        "amount": "1.75",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": "Batch ~50%; Flex=Batch rates (being wound down); Fast ~2x; regional/data-residency +10%",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.3-codex",
+      "component": "cache_read",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.175",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-5.3-codex",
+      "component": "output",
+      "quality_tier": null,
+      "price": {
+        "amount": "14",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-image-2",
+      "component": "image",
+      "quality_tier": null,
+      "price": {
+        "amount": "8",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "image input per 1M tokens; image output $30/1M, cached $2; text in $5, cached $1.25; batch 50%"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-realtime-2.1",
+      "component": "realtime_in",
+      "quality_tier": null,
+      "price": {
+        "amount": "32",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "audio input per 1M tokens; text $4"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-realtime-2.1",
+      "component": "realtime_out",
+      "quality_tier": null,
+      "price": {
+        "amount": "64",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "audio output per 1M tokens; text $24"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "gpt-4o-transcribe",
+      "component": "stt",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.006",
+        "currency": "USD",
+        "unit": "minute",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "tts-1",
+      "component": "tts",
+      "quality_tier": null,
+      "price": {
+        "amount": "15",
+        "currency": "USD",
+        "unit": "character",
+        "conditions": "$15 per 1M characters (tts-1); schema unit 'character' used, amount is per 1M characters"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "text-embedding-3-small",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.02",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "text-embedding-3-large",
+      "component": "embedding",
+      "quality_tier": null,
+      "price": {
+        "amount": "0.13",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": null
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "websearch",
+      "quality_tier": null,
+      "price": {
+        "amount": "10",
+        "currency": "USD",
+        "unit": "1k_searches",
+        "conditions": "per 1K calls plus content tokens; preview tool for non-reasoning models $25/1K calls"
+      },
+      "min_topup": null,
+      "credit_expiry": null,
+      "tax_note": null,
+      "discounts": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "model_id": "*",
+      "component": "video",
+      "quality_tier": null,
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "no first-party video generation price found in fetched pricing summary"
+      },
+      "min_topup": "5 USD for Build tier qualification (tier threshold, not a stated minimum top-up)",
+      "credit_expiry": null,
+      "tax_note": "Not stated on fetched pages",
+      "discounts": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "scope": "plan",
+      "scope_id": "plus",
+      "metric": "requests",
+      "window": "PT5H",
+      "value": null,
+      "reset_rule": "Local messages per 5h are model-dependent ranges (e.g. GPT-6.2 Sol 17-180); estimates not fixed; weekly limits may also apply but no figures published; cloud tasks share the allowance",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "pro",
+      "metric": "requests",
+      "window": "PT5H",
+      "value": null,
+      "reset_rule": "Pro currently has no five-hour limit",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "credits",
+      "metric": "credits",
+      "window": null,
+      "value": null,
+      "reset_rule": "Credits extend usage beyond included limits; rates per 1M tokens in/cached/out: GPT-6.2 Sol 50/2.5/250; GPT-6.2 Astra 200/10/1000; GPT-6.1 Terra 25/1.25/125; GPT-6 Luna 2.5/0.25/12.5. Credit USD price and expiry not listed",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "free",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 100,
+      "reset_rule": "Monthly usage limit by tier: Free $100",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "build",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 500,
+      "reset_rule": "after $5 total credit purchases",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "launch",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 5000,
+      "reset_rule": "after $100 total credit purchases",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "org",
+      "scope_id": "grow",
+      "metric": "cost",
+      "window": "calendar",
+      "value": 200000,
+      "reset_rule": "after $500 total credit purchases",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "model",
+      "scope_id": "*",
+      "metric": "requests",
+      "window": null,
+      "value": null,
+      "reset_rule": "Per-model RPM/TPM per tier not captured in this run (page lists headers only)",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "scope": "plan",
+      "scope_id": "codex",
+      "metric": "concurrency",
+      "window": null,
+      "value": null,
+      "reset_rule": "No parallel session limit published",
+      "hard_budget_support": null,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_codexcli"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "usage_interfaces": [
+    {
+      "kind": "response_usage",
+      "endpoint": "usage object in API responses; x-ratelimit-{limit,remaining,reset}-{requests,tokens} headers",
+      "freshness": "real time per request",
+      "reliability": "high",
+      "own_measurement_needed": false,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "cli_rpc",
+      "endpoint": "Codex CLI /status (session config, context left; docs say check /status or usage dashboard for limits)",
+      "freshness": "on demand",
+      "reliability": "not verified; CLI doc page describes /status only as session config and context",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_codexcli",
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "dashboard_only",
+      "endpoint": "Codex usage dashboard in ChatGPT settings",
+      "freshness": "unknown",
+      "reliability": "No public API for subscription remaining quota found",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_codexpricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    {
+      "kind": "api",
+      "endpoint": "OpenAI organization Usage/Costs API",
+      "freshness": "unknown",
+      "reliability": "Not verified in this run (rate-limits page does not cover it)",
+      "own_measurement_needed": true,
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "o_ratelimits"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    }
+  ],
+  "operations": {
+    "privacy": {
+      "retention": "API inputs/outputs may be kept up to 30 days for service and abuse detection; ZDR for eligible endpoints with qualifying use case",
+      "training_use": "API data not used for training by default; only with explicit opt-in. ChatGPT consumer/Codex-subscription training policy not verified in this run.",
+      "regions": [
+        "Data residency/regional endpoints available (+10% uplift per pricing page); region list not captured"
+      ],
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "o_privacy",
+          "o_pricing"
+        ],
+        "valid_from": null,
+        "checked_at": "2026-12-03T12:00:00Z"
+      }
+    },
+    "measured": []
+  },
+  "sources": [
+    {
+      "id": "o_pricing",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML pricing page; re-fetch; no JSON feed found"
+    },
+    {
+      "id": "o_models",
+      "url": "https://developers.openai.com/api/docs/models",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Models API GET /v1/models (not verified here); docs page; deprecations at /api/docs/deprecations"
+    },
+    {
+      "id": "o_codexpricing",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "Redirect from developers.openai.com/codex/pricing; HTML page"
+    },
+    {
+      "id": "o_codexcli",
+      "url": "https://learn.chatgpt.com/docs/codex/cli",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML docs"
+    },
+    {
+      "id": "o_ratelimits",
+      "url": "https://developers.openai.com/api/docs/guides/rate-limits",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "x-ratelimit-* response headers"
+    },
+    {
+      "id": "o_terms",
+      "url": "https://openai.com/policies/row-terms-of-use/",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML terms page"
+    },
+    {
+      "id": "o_privacy",
+      "url": "https://openai.com/enterprise-privacy/",
+      "kind": "official_page",
+      "retrieved_at": "2026-12-03T12:00:00Z",
+      "content_sha256": null,
+      "update_mechanism": "HTML page"
+    }
+  ],
+  "schema": "tollgate-provider-data-v1",
+  "provider_id": "codex"
+}
