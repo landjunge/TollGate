@@ -74,6 +74,7 @@ def client_apply(db: sqlite3.Connection, b: dict, *, fail_after_table: str | Non
         raise SyncError(f"not_contiguous: have {st['rev']}, bundle from {b['from_rev']}")
     db.execute("BEGIN IMMEDIATE")
     try:
+        db.execute("PRAGMA defer_foreign_keys=ON")        # change_log may reference a source_fetch that arrives later in the same bundle
         for t, rs in b["tables"].items():
             verb = "INSERT OR IGNORE" if t == "update_event" else "INSERT OR REPLACE"
             for r in rs:
