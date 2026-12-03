@@ -12,8 +12,9 @@
 - **Workflow-Ebene**: `workflow_control` budgetiert je Actor mit `bounded`/`stop_only`; `workflow_guard`, `workflow_observations`.
 
 ## Befunde / Lücken
-1. **Reservierung nur für Calls**, nicht für USD/Tokens; Kostenlimits prüfen den Stand *vor* dem Aufruf (Ledger-Summe + Schätzung) ohne Reservierung → bei N parallelen Agenten kann `max_usd_day`/`max_usd_request` gemeinsam überschritten werden (Check-then-act; Lock schützt nur den Zähler). Keine Abrechnung gegen Reservierung, keine Freigabe ungenutzter Reservierungen.
-2. **Verbrauch unbekannt wird nicht modelliert**: fehlt `usage` in der Antwort, ist `usd` 0 oder geschätzt – ohne Kennzeichnung „unbekannt/geschätzt“ im Ledger (Plan 81 G03 fordert Tests für unbekannte Verbrauchsdaten).
+**Korrektur nach B05:** `workflow_control` reserviert bereits atomar USD (Micro-USD, Maximum der Quote), bucht per `settle` ab und gibt den Rest frei; die Lücke gilt für den allgemeinen Gateway-/Ledger-Pfad und für nicht angeschlossene Wege (siehe B05).
+1. **Gateway-/Ledger-Pfad: Reservierung nur für Calls**, nicht für USD/Tokens; Kostenlimits prüfen den Stand *vor* dem Aufruf (Ledger-Summe + Schätzung) ohne Reservierung → bei N parallelen Agenten kann `max_usd_day`/`max_usd_request` gemeinsam überschritten werden (Check-then-act; Lock schützt nur den Zähler). Keine Abrechnung gegen Reservierung, keine Freigabe ungenutzter Reservierungen.
+2. **Im Ledger wird unbekannter Verbrauch nicht modelliert** (`agent_events` und `workflow_control` trennen measured/observed/estimated/unknown, das Ledger nicht): fehlt `usage` in der Antwort, ist `usd` 0 oder geschätzt – ohne Kennzeichnung „unbekannt/geschätzt“ im Ledger (Plan 81 G03 fordert Tests für unbekannte Verbrauchsdaten).
 3. **Preise fest und grob**: Kostenlogik kann Qwen/OpenAI/Anthropic-API/xAI nicht bepreisen (keine Distills), und die Recherchedaten (Komponenten, Stufen, Gültigkeit) werden nicht gelesen.
 4. **Plan-Kontingente (Abos) und API-Budgets sind getrennte Welten**; Abo-Fenster werden nur gemeldet. KirOS-Modellwahl braucht eine einheitliche Sicht (Kosten pro Aufgabe, verbleibendes Kontingent, Reset).
 5. **Keine Messung von Erfolg/Wiederholungen** → „Kosten pro erfolgreicher Aufgabe“ (Plan 71) nicht ableitbar; `operations.measured` im Datensatz bleibt leer, bis Erfassung ergänzt wird.

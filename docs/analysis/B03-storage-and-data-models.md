@@ -19,8 +19,8 @@
 
 ## Befunde
 1. **Ledger = Tageszähler, keine Einzelereignisse.** Kein Reservierungs-/Buchungsmodell mit IDs; keine Preis-/Verbrauchshistorie je Aufruf (nur `audit.jsonl` als Spur, ohne Kostenfelder garantiert).
-2. **Budgetreservierung ist nur ein Call-Zähler**: `usage_ledger.try_reserve_day_call` erhöht atomar (unter Lock) `calls` um 1 und prüft `max_calls_day` (Provider + Consumer). Es gibt **keine Reservierung von Tokens/USD, keine Abrechnung gegen Reservierung, keine Freigabe ungenutzter Reservierungen** (`release`/`refund` fehlen). Für parallele Agenten mit Kostenbudget ist das die zentrale Lücke (Plan 81).
-3. **Stop-only-Verträge** existieren im Workflow-Journal (`workflow_control`: `dispatch_mode=stop_only`, Budgets je Actor) – getrennt vom Ledger; Integration offen.
+2. **Tages-Ledger-Reservierung ist nur ein Call-Zähler** (Korrektur nach B05: die eigentliche Kosten-Reservierung liegt in `workflow_control`, siehe B05): `usage_ledger.try_reserve_day_call` erhöht atomar (unter Lock) `calls` um 1 und prüft `max_calls_day` (Provider + Consumer). Es gibt **keine Reservierung von Tokens/USD, keine Abrechnung gegen Reservierung, keine Freigabe ungenutzter Reservierungen** (`release`/`refund` fehlen). Für parallele Agenten mit Kostenbudget ist das die zentrale Lücke (Plan 81).
+3. **`workflow_control` besitzt ein eigenes Journal** (`User/workflow/<hash>.json`, Budgets je Actor in Micro-USD, Reservierung/Versand/Abrechnung/Stopp) – getrennt vom Tages-Ledger.
 4. **Skalierung**: eine Tagesdatei mit Gesamt-Neuschreiben pro Aufruf unter globalem Lock; bei hoher Parallelität Konfliktpunkt (Lock-Timeout 10 s Standard).
 5. **Preis-/Plan-/Anbieterdaten haben keinen Speicher** außer den kleinen Distill-Dateien; keine Historie, keine Quellen, kein Sync-Zustand. Der Recherchedatensatz (Schema v1) hätte keinen Zielort.
 6. **Fail-closed konsequent**: korrupte Ledger/Consumers/Config → Ablehnung statt Weiterlauf (Stärke, beibehalten).
