@@ -64,7 +64,7 @@ def _check_url(url: str) -> str:
     u = urllib.parse.urlparse(url)
     if u.scheme == "https" or (u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost", "::1")):
         return url.rstrip("/")
-    raise SyncConfigError("server_url must be https (plain http only for loopback / SSH tunnel)")
+    raise SyncConfigError("server_url must be https (plain http only for loopback)")
 
 
 def http_fetch(cfg: dict) -> Callable:

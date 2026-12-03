@@ -22,7 +22,7 @@ Ressourcen reichen sehr weit über den Bedarf hinaus (Tarifdatenbank ≈ 1 MB, D
 ## Vorbereitung (geplant, noch **nicht** ausgeführt – braucht Freigabe)
 1. Verzeichnis `~/.local/share/tollgate-server/{releases,data,backups}` (0700), `current` → `releases/<commit>`, eigene venv aus dem gepinnten Commit (kein Ad-hoc-Wrapper-Skript, Fehler W02 des ThreadDesk-Servers nicht wiederholen).
 2. Unit `tollgate-server.service` (Vorlage: `docs/server/tollgate-server.service`, nicht installiert): Benutzer `daniel`, `UMask=0077`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict` mit Schreibrecht nur auf das Datenverzeichnis, `Restart=on-failure`, Bindung 172.18.0.1:8788, Umgebungsdatei mit 0600 nur für Token-Pfade (keine Schlüssel in der Unit).
-3. **Caddy-Route** (öffentlicher Zugang über eine Unterstelle von `…goodsrv.de:8443` oder eigenen Namen): das Caddyfile gehört 4AllPass → Änderung nur nach Abgleich mit dem 4AllPass-Stand, additiver Block, vorher Sicherung und `caddy validate`; bis dahin Test ausschließlich über die Docker-Bridge/SSH-Tunnel.
+3. **Caddy-Route** (öffentlicher Zugang über eine Unterstelle von `…goodsrv.de:8443` oder eigenen Namen): das Caddyfile gehört 4AllPass → Änderung nur nach Abgleich mit dem 4AllPass-Stand, additiver Block, vorher Sicherung und `caddy validate`; bis dahin Test nur auf dem Server selbst (SSH-Portweiterleitung ist dort verboten, später geprüft 2026-12-03).
 4. Sicherung: Python-basiertes `backup()` per systemd-Timer (S06), Ablage außerhalb des Datenverzeichnisses, verschlüsselt für `auth.db` (A05).
 5. Journal-Grenze für den Dienst prüfen (S07), Gesundheitsendpunkt und Alarm.
 

@@ -2,7 +2,7 @@
 
 **Konfiguration** `<TOLLGATE_HOME>/User/provider_sync.json` (Standard: aus):
 `{"enabled": true, "server_url": "https://…", "token_env": "TOLLGATE_SYNC_TOKEN", "token_file": "/pfad/0600", "times_per_day": 3, "sync_on_start": true}`.
-Token nur aus Umgebungsvariable oder **Datei mit Modus 0600** (andernfalls Konfigurationsfehler, kein Abruf); er steht nie in der Konfiguration, der lokalen Datenbank oder im Log. `server_url` muss **https** sein (Klartext-http nur für Loopback/SSH-Tunnel). 4AllPass als Token-Quelle: offen (Abgleich).
+Token nur aus Umgebungsvariable oder **Datei mit Modus 0600** (andernfalls Konfigurationsfehler, kein Abruf); er steht nie in der Konfiguration, der lokalen Datenbank oder im Log. `server_url` muss **https** sein (Klartext-http nur für Loopback). 4AllPass als Token-Quelle: offen (Abgleich).
 
 **Lokale Kopie** `<TOLLGATE_HOME>/User/provider.db` – gleiches Schema wie der Server (Client-Variante mit `sync_state`). TollGate liest **nur** diese Kopie; der Server ist optional.
 **Synchronisation:** automatisch beim Start (wenn aktiviert) und `times_per_day`-mal täglich (Standard 3, Daemon-Thread im TollGate-Server) sowie **manuell** (`POST /v1/provider-data/sync`, admin). Immer nur ein Abgleich gleichzeitig. Inkrementell über die Revisionsnummer, seitenweise, atomar; **Wiederherstellung des Servers (neue Epoche) wird erkannt und automatisch durch einen Voll-Neuabgleich geheilt.** Fehler (Netz, Server, Token, Konfiguration) werden **gespeichert und angezeigt, nie geworfen**, und lassen die Kopie unverändert.
@@ -16,4 +16,4 @@ Beim Schreiben der Tests gefunden und behoben: **Wettlauf bei gleichzeitiger Ers
 ## Offen
 - Keine Oberfläche (T07); keine Verwaltung der Konfiguration in der UI.
 - Token-Bezug aus 4AllPass (T03); bis dahin Datei/Umgebungsvariable.
-- Kein Test gegen den echten vServer-Zugang (Loopback/Tunnel); öffentlicher https-Zugang folgt, sobald die Caddy-Route abgestimmt ist.
+- Kein Test gegen den echten vServer-Zugang (nur Loopback auf dem Server selbst möglich; ein Tunnel ist verboten); öffentlicher https-Zugang folgt, sobald die Caddy-Route abgestimmt ist.

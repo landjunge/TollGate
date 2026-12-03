@@ -1,6 +1,6 @@
 # S08 – Abnahme Serverdatenbank/API (Stand 2026-12-03)
 
-**Betriebsstand:** `tollgate-server` läuft auf dem vServer als **Benutzerdienst** (`systemctl --user`, Benutzer `daniel`), gebunden an **127.0.0.1:8788** (nicht öffentlich; kein Eingriff in Caddy/root/andere Dienste), Release `b7b25c1` (`~/.local/share/tollgate-server/{releases,current,data,backups}`), Neustart bei Fehler, Start nach Reboot (linger + `enable`), täglich 03:30 Sicherung per Timer. Erster Admin-Token liegt nur als 0600-Datei `admin.token` auf dem Server. Öffentlicher Zugang (Caddy-Route, TLS) ist **noch nicht eingerichtet** (Abgleich mit 4AllPass offen) – Clients können bis dahin per SSH-Tunnel zugreifen.
+**Betriebsstand:** `tollgate-server` läuft auf dem vServer als **Benutzerdienst** (`systemctl --user`, Benutzer `daniel`), gebunden an **127.0.0.1:8788** (nicht öffentlich; kein Eingriff in Caddy/root/andere Dienste), Release `b7b25c1` (`~/.local/share/tollgate-server/{releases,current,data,backups}`), Neustart bei Fehler, Start nach Reboot (linger + `enable`), täglich 03:30 Sicherung per Timer. Erster Admin-Token liegt nur als 0600-Datei `admin.token` auf dem Server. Öffentlicher Zugang (Caddy-Route, TLS) ist **noch nicht eingerichtet** (Abgleich mit 4AllPass offen) – Ein Zugang von außen besteht noch nicht (SSH-Portweiterleitung ist auf dem vServer verboten).
 
 **Abnahmeskript** `scripts/provider_server_acceptance.py` (auf dem Server ausgeführt, 12/12 PASS): Health offen und minimal; ohne Token 401 / falsches Token 403 auf allen Datenrouten; kein Schema-Browser; **451 Preiszeilen der API = Datensatz (Inhalt, nicht nur Anzahl)**; Unbekannt bleibt NULL; Sync Server → frische Client-Kopie identisch; Offline: Kopie lesbar, Fehler vermerkt; Status ohne Warnungen mit Ressourcenwerten; Sicherung geprüft und einzelne Datei; Wiederherstellung in Testdatei = Datensatz mit neuer Epoche; Token nicht in Daten/Paket.
 
@@ -11,7 +11,7 @@
 **Gesamttests:** 583 + neue (Backup/Ops/Migration, Server, Sync, Import) in CI 3.11/3.12 grün.
 
 ## Offene Punkte (nicht bestanden / nicht geprüft)
-1. **TLS und öffentlicher Zugang** nicht geprüft/eingerichtet (Caddy gehört 4AllPass). Bis dahin nur Loopback/SSH-Tunnel.
+1. **TLS und öffentlicher Zugang** nicht geprüft/eingerichtet (Caddy gehört 4AllPass). **Bis dahin gibt es keinen Clientzugang von außen:** SSH-Portweiterleitung ist auf dem vServer verboten (`administratively prohibited`, am 2026-12-03 geprüft); der Dienst ist nur auf dem Server selbst erreichbar.
 2. `auth.db` nicht verschlüsselt gesichert; Timer sichert nur `provider.db` (S06).
 3. Migrationen nur mechanisch getestet (keine echte Version 2 vorhanden).
 4. Keine Last-/Dauerprüfung; Firewall/fail2ban-Konfiguration nicht gelesen (kein root).
