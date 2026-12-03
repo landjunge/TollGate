@@ -1,0 +1,9 @@
+# TEMPLATE – nicht installiert. Tägliche Sicherung der Tarifdatenbank (Online-Backup, danach geprüft).
+[Unit]
+Description=TollGate provider DB backup
+
+[Service]
+Type=oneshot
+User=daniel
+UMask=0077
+ExecStart=/home/daniel/.local/share/tollgate-server/current/venv/bin/python -m tollgate.providerdb.backup backup /home/daniel/.local/share/tollgate-server/data/provider.db /home/daniel/.local/share/tollgate-server/backups --keep 14

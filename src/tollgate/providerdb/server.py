@@ -6,17 +6,18 @@ Files in DIR: provider.db (tariff data, synced) and auth.db (principals + audit,
 from __future__ import annotations
 
 import argparse
+import os
 import sqlite3
 import threading
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 
-from tollgate.providerdb import held, security, store, sync
+from tollgate.providerdb import held, ops, security, store, sync
 from tollgate.redact import redact_secrets
 
 
-def create_app(data_dir: str | Path) -> FastAPI:
+def create_app(data_dir: str | Path, backup_dir: str | Path | None = None) -> FastAPI:
     d = Path(data_dir)
     d.mkdir(parents=True, exist_ok=True)
     path = d / "provider.db"
@@ -46,6 +47,10 @@ def create_app(data_dir: str | Path) -> FastAPI:
     @app.get("/v1/health")
     def health(c=Depends(db)):
         return {"ok": True, "schema": store.schema_version(c)}
+
+    @app.get("/v1/admin/status")
+    def status(_p=Depends(need("status.read")), c=Depends(db)):
+        return ops.snapshot(d, c, backup_dir)
 
     @app.get("/v1/sync/bundle")
     def bundle(since: int = Query(0, ge=0), fetch_since: int = Query(0, ge=0), event_since: int = Query(0, ge=0),
@@ -122,11 +127,22 @@ def main(argv=None) -> None:
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8788)
-    ap.add_argument("--bootstrap-admin", metavar="ID", help="create the first admin principal if none exists and print its token once")
+    ap.add_argument("--backup-dir", default=None, help="where backups live (default: <data-dir>/../backups); used for the status warnings")
+    ap.add_argument("--bootstrap-admin", metavar="ID", help="create the first admin principal if none exists")
+    ap.add_argument("--token-file", default=None, help="write the bootstrap token to this 0600 file instead of stdout")
     a = ap.parse_args(argv)
-    app = create_app(a.data_dir)
+    import logging
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    ops.install_log_redaction()
+    app = create_app(a.data_dir, a.backup_dir)
     if a.bootstrap_admin and not app.state.auth.execute("SELECT 1 FROM principal LIMIT 1").fetchone():
-        print("admin token (shown once):", security.add_principal(app.state.auth, a.bootstrap_admin, "admin"))
+        tok = security.add_principal(app.state.auth, a.bootstrap_admin, "admin")
+        if a.token_file:
+            fd = os.open(a.token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(tok + "\n")
+        else:
+            print("admin token (shown once):", tok)
     uvicorn.run(app, host=a.host, port=a.port, log_level="info")
 
 
