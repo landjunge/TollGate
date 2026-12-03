@@ -45,18 +45,18 @@ CREATE TABLE source_fetch (                                              -- raw 
 CREATE TABLE access (
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   kind TEXT NOT NULL, name TEXT, auth TEXT NOT NULL, automation_terms TEXT,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
 
 CREATE TABLE model (
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   model_id TEXT NOT NULL, capabilities TEXT, context_tokens INTEGER, max_output_tokens INTEGER,
   lifecycle_state TEXT, retire_on TEXT, successor TEXT,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
 
 CREATE TABLE plan (
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   plan_id TEXT NOT NULL, price_amount TEXT, currency TEXT, price_unit TEXT, included TEXT,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
 
 CREATE TABLE price (                                                     -- one row per model x component x tier
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
@@ -64,23 +64,24 @@ CREATE TABLE price (                                                     -- one 
   variant TEXT NOT NULL DEFAULT '',                                      -- stable key slug for price variants (fast mode, 1h cache, batch); '' = base price. conditions = free text only
   amount TEXT,                                                           -- decimal string, NULL = unknown
   currency TEXT, unit TEXT, conditions TEXT, min_topup TEXT, credit_expiry TEXT, tax_note TEXT, discounts TEXT,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL,
+  CHECK ((amount IS NULL) = (status = 'unknown')));
 
 CREATE TABLE limit_rule (
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   scope TEXT NOT NULL, scope_id TEXT NOT NULL DEFAULT '', metric TEXT NOT NULL, win TEXT, value REAL, reset_rule TEXT, hard_budget_support INTEGER,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
 
 CREATE TABLE usage_interface (
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   kind TEXT NOT NULL, endpoint TEXT, freshness TEXT, reliability TEXT, own_measurement_needed INTEGER,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
 
 CREATE TABLE operations_fact (                                           -- privacy/region + MEASURED quality; official and measured stay apart
   row_id INTEGER PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES provider(provider_id),
   topic TEXT NOT NULL,                                                   -- privacy | measured
   model_id TEXT, task_class TEXT,
-  status TEXT NOT NULL, source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
+  status TEXT NOT NULL CHECK (status IN ('official','measured','derived','unknown')), source_ids TEXT NOT NULL, checked_at TEXT, rev_from INTEGER NOT NULL, rev_to INTEGER, data TEXT NOT NULL);
 
 CREATE TABLE change_log (                                                -- append-only history; delta feed
   change_id   INTEGER PRIMARY KEY,
