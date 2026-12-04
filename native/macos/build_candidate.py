@@ -75,7 +75,10 @@ def main():
     )
     source_files = [
         str(native / name)
-        for name in ("FamilySwitch.swift", "NativeBackend.swift", "main.swift")
+        for name in (
+            "FamilySwitch.swift", "FamilyWindowMagnet.swift", "FamilyMagnetToolbar.swift",
+            "NativeBackend.swift", "main.swift",
+        )
     ]
     with tempfile.TemporaryDirectory(prefix="tollgate-candidate-") as temporary:
         app = Path(temporary) / "TollGate.app"

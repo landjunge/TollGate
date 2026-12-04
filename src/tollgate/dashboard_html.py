@@ -89,12 +89,12 @@ _TEMPLATE = r"""<!DOCTYPE html>
     }
   }
 
-  /* Header: 64-px host bar, three balanced zones; the appbar is the center. */
+  /* Shared 100-px product header. */
   header {
     display: grid;
     grid-template-columns: minmax(190px, 1fr) auto minmax(190px, 1fr);
     align-items: center; gap: 1rem;
-    height: 64px; padding: 0 1.5rem;
+    height: 100px; padding: 0 1.5rem;
     border-bottom: 1px solid var(--line);
     background: rgba(18,19,22,.85);
     backdrop-filter: blur(16px) saturate(1.2);
@@ -471,6 +471,12 @@ _TEMPLATE = r"""<!DOCTYPE html>
     .brand-mark { height: 24px; }
     .more-panel { right: -.75rem; min-width: 260px; }
     .auth-bar input { width: 5rem; }
+  }
+  @media (max-width: 580px) {
+    header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 44px 44px; row-gap: 3px; align-content: center; }
+    header .brand { grid-area: 1 / 1; }
+    .header-right { grid-area: 1 / 2; }
+    header .np-appbar-host { grid-area: 2 / 1 / 3 / 3; }
   }
 </style>
 </head>
@@ -1430,9 +1436,7 @@ _DASHBOARD_NAV = r"""<nav>
 </nav>"""
 
 _FAMILY_BRIDGE = r"""<script>
-// Native family-switch bridge: only the catalog id crosses to the host. The
-// host supplies its own PID and the fixed argv; the web never sends a URL,
-// PID or argv.
+// Only the fixed product ID crosses to the native host.
 window.__tgFamilySwitchResolvers = {};
 window.__tgFamilySwitchResolve = function(requestId, outcome) {
   var resolve = window.__tgFamilySwitchResolvers[requestId];
@@ -1444,7 +1448,8 @@ window.__tgFamilySwitch = function(appId) {
   if (!handler) return Promise.resolve("missing");
   return new Promise(function(resolve) {
     var requestId = "fs-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-    window.__tgFamilySwitchResolvers[requestId] = resolve;
+    const timer = setTimeout(() => window.__tgFamilySwitchResolve(requestId, "uncertain"), 30000);
+    window.__tgFamilySwitchResolvers[requestId] = outcome => { clearTimeout(timer); resolve(outcome); };
     handler.postMessage({requestId: requestId, appId: appId});
   });
 };
@@ -1452,7 +1457,8 @@ window.__tgFamilySwitch = function(appId) {
 
 _FAMILY_MODULE = r"""<script type="module">
 import {mountProductHeader} from "/static/np/networkpunkt-product-header.js";
-mountProductHeader(document.querySelector("[data-product-header]"), {selfId:"tollgate", locale:document.documentElement.lang,
+const slot = document.querySelector("[data-product-header]");
+mountProductHeader(slot, {selfId:"tollgate", locale:document.documentElement.lang,
   openTarget: (appId) => window.__tgFamilySwitch(appId),
   readSelf:async ({signal}) => {
     const r = await fetch("/v1/health", {signal, cache:"no-store"});
@@ -1460,6 +1466,44 @@ mountProductHeader(document.querySelector("[data-product-header]"), {selfId:"tol
     const h = await r.json();
     return {state:h.ok ? "confirmed" : "error", version:h.version};
   }});
+const english = document.documentElement.lang === "en";
+const kirOS = document.createElement("button");
+kirOS.className = "np-appbar-button";
+kirOS.type = "button";
+kirOS.dataset.appId = "kiros";
+kirOS.setAttribute("aria-label", "KirOS");
+kirOS.title = "KirOS";
+const icon = document.createElement("img");
+icon.src = "/static/np/kiros-product-icon.svg";
+icon.width = icon.height = 32;
+icon.alt = "";
+kirOS.append(icon);
+slot.append(kirOS);
+const dialog = document.createElement("dialog");
+dialog.className = "np-appbar-dialog";
+const title = document.createElement("h2");
+title.id = "kiros-title";
+title.textContent = "KirOS";
+const message = document.createElement("p");
+const close = document.createElement("button");
+close.type = "button";
+close.textContent = english ? "Close" : "Schließen";
+close.onclick = () => dialog.close();
+dialog.setAttribute("aria-labelledby", title.id);
+dialog.append(title, message, close);
+document.body.append(dialog);
+kirOS.onclick = async () => {
+  kirOS.disabled = true;
+  let outcome;
+  try { outcome = await window.__tgFamilySwitch("kiros"); }
+  catch (_) { outcome = "uncertain"; }
+  finally { kirOS.disabled = false; }
+  if (outcome === "focused") return;
+  message.textContent = outcome === "missing"
+    ? (english ? "Open KirOS from the KiraBridge Mac app." : "Öffne KirOS über die KiraBridge-Mac-App.")
+    : (english ? "KirOS could not be brought to the front." : "KirOS konnte nicht in den Vordergrund gebracht werden.");
+  if (!dialog.open) dialog.showModal();
+};
 </script>"""
 
 

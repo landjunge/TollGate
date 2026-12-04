@@ -61,16 +61,17 @@ __FAMILY_CSS__
 __NP_CSS__
 :root { --brand:#e77745; --bg:var(--np-canvas); --panel:var(--np-surface); --hover:var(--np-hover); --line:var(--np-divider); --line2:var(--np-control-border);
   --fg:var(--np-text); --muted:var(--np-muted); --ok:var(--np-success); --warn:var(--np-warning); --bad:var(--np-danger); --np-focus:var(--brand);
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --lw:280px; --rw:320px; color-scheme:dark; }
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --lw:240px; --rw:240px; color-scheme:dark; }
 * { box-sizing:border-box; }
 html,body { height:100%; }
 body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font-family:var(--np-font); font-size:var(--np-body); line-height:1.4; overflow:hidden; }
 :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-header { display:grid; grid-template-columns:minmax(190px,1fr) auto minmax(190px,1fr); align-items:center; gap:1rem; height:64px; padding:0 1.25rem; border-bottom:1px solid var(--line); background:rgba(18,19,22,.85); flex:none; }
+header { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:1rem; height:100px; padding:0 1.25rem; border-bottom:1px solid var(--line); background:rgba(18,19,22,.85); flex:none; }
 .brand { display:flex; align-items:center; gap:.55rem; min-width:0; } .brand-mark { display:block; height:28px; width:auto; } .brand em { font-style:normal; color:var(--muted); }
 .np-appbar-host { grid-column:2; justify-self:center; display:flex; align-items:center; }
 .titlebar { display:flex; align-items:center; gap:.5rem; padding:.35rem .75rem; border-bottom:1px solid var(--line); background:var(--panel); flex:none; min-height:44px; }
 .titlebar h1 { font-size:var(--np-heading); margin:0 auto 0 .35rem; font-weight:600; }
+.dashboard-link { justify-self:end; color:var(--fg); white-space:nowrap; }
 button,.btn { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line2); border-radius:0; min-height:32px; padding:.2rem .7rem; cursor:pointer; }
 button:hover { background:var(--hover); } button[aria-pressed="true"] { border-color:var(--brand); }
 .icon { width:36px; min-height:36px; padding:0; font-size:16px; line-height:1; }
@@ -102,7 +103,12 @@ table { width:100%; border-collapse:collapse; font-size:var(--np-meta); } th,td 
 .card { border:1px solid var(--line); background:var(--panel); padding:.6rem .75rem; margin:.5rem 0; }
 .statusbar { flex:none; display:flex; gap:1rem; align-items:center; padding:.3rem .75rem; border-top:1px solid var(--line); background:var(--panel); font-size:var(--np-meta); color:var(--muted); flex-wrap:wrap; }
 .statusbar .warn { color:var(--warn); } .statusbar .bad { color:var(--bad); } .statusbar .grow { margin-left:auto; }
-@media (max-width:900px) { .body { grid-template-columns:0 0 minmax(0,1fr) 0 0; } #left,#right,.resizer { display:none; } .body.over-left #left,.body.over-right #right { display:block; position:fixed; z-index:30; top:110px; bottom:34px; width:min(86vw,360px); } .body.over-left #left { left:0; } .body.over-right #right { right:0; } }
+@media (max-width:900px) { .body { grid-template-columns:0 0 minmax(0,1fr) 0 0; position:relative; } #left,#right,.resizer { display:none; } .body.over-left #left,.body.over-right #right { display:block; position:absolute; z-index:30; top:0; bottom:0; width:min(86vw,240px); } .body.over-left #left { left:0; } .body.over-right #right { right:0; } }
+@media (max-width:580px) {
+  header { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:44px 44px; row-gap:3px; align-content:center; }
+  header .brand { grid-area:1 / 1; } .dashboard-link { grid-area:1 / 2; }
+  header .np-appbar-host { grid-area:2 / 1 / 3 / 3; }
+}
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -142,7 +148,7 @@ __LOGIC__
 # Pure logic: layout state + formatting. Kept free of DOM access so node can test it (tests/test_workspace_ui.py).
 LOGIC_PURE = r"""
 const LS_KEY = "tollgate.workspace.v1";
-const LAYOUT_DEFAULT = {leftVisible:true, rightVisible:true, leftW:280, rightW:320, tab:"cost", selected:null, group:"day"};
+const LAYOUT_DEFAULT = {leftVisible:true, rightVisible:true, leftW:240, rightW:240, tab:"cost", selected:null, group:"day"};
 const W_MIN = 180, W_MAX = 520;
 function clampW(v){ v = Number(v); if (!isFinite(v)) return null; return Math.min(W_MAX, Math.max(W_MIN, Math.round(v))); }
 function normLayout(raw){
@@ -312,7 +318,10 @@ def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = Fa
     code = i18n.normalise(language)
     t = LABELS.get(code, LABELS["de"])
     # Embedded in the KiraBridge window: the native host already shows the family header (as with the dashboard's embed=1).
-    header = "" if embedded else _FAMILY_HEADER.replace("{{ui.brand}}", i18n.translate("ui.brand", code, i18n.PLAIN)) + "</header>"
+    header = "" if embedded else (
+        _FAMILY_HEADER.replace("{{ui.brand}}", i18n.translate("ui.brand", code, i18n.PLAIN))
+        + f'<a class="dashboard-link" href="/dashboard?lang={code}">Dashboard</a></header>'
+    )
     tabs = "".join(
         f'<button type="button" role="tab" id="tab-{x}" data-tab="{x}" aria-controls="panel" aria-selected="false" tabindex="-1">'
         f'{t["tab_" + x]}<span class="kbadge" title="Alt+{i + 1}" aria-hidden="true">K{i + 1}</span></button>'

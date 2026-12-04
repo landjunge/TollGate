@@ -12,6 +12,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     var documentGeneration = 0
     var terminating = false
     let familyGate = FamilySwitchGate()
+    private var magnetToolbar: FamilyMagnetToolbar?
     let contentController = WKUserContentController()
     var english: Bool { Locale.preferredLanguages.first?.hasPrefix("de") != true }
     func text(_ de: String, _ en: String) -> String { english ? en : de }
@@ -31,10 +32,11 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         webView.uiDelegate = self; webView.navigationDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.setFrame(NSRect(x: 0, y: 0, width: 1360, height: 780), display: false)
-        window.title = "TollGate"; window.minSize = NSSize(width: 820, height: 620)
+        window.title = "TollGate"
         window.contentView = webView; window.isReleasedWhenClosed = false; window.delegate = self
-        window.center(); window.makeKeyAndOrderFront(nil)
+        window.tabbingMode = .disallowed
+        magnetToolbar = FamilyMagnetToolbar(window: window)
+        window.makeKeyAndOrderFront(nil)
         Task { await startBackendAndLoad() }
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -52,7 +54,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
             backend = process
             if await owned.confirm(whileWanted: { !self.terminating }) {
                 origin = DashboardOrigin(port: owned.port)
-                webView.load(URLRequest(url: URL(string: owned.origin + "/dashboard")!))
+                webView.load(URLRequest(url: URL(string: owned.origin + "/workspace")!))
             } else if owned.dataInUse {
                 loadErrorPage(text("Eine andere native TollGate-Instanz verwendet diesen Datenordner.",
                                    "Another native TollGate instance is using this data folder."))
@@ -72,6 +74,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard controller === contentController, message.webView === webView, message.name == "familySwitch",
+              NSApp.isActive, NSApp.keyWindow === window, window.isVisible,
               backend?.isRunning == true, let origin,
               origin.permitsMessage(mainFrame: message.frameInfo.isMainFrame,
                 scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
@@ -79,7 +82,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
               let body = message.body as? [String: Any], Set(body.keys) == ["requestId", "appId"],
               let requestId = body["requestId"] as? String,
               requestId.range(of: "^[A-Za-z0-9_-]{1,128}$", options: .regularExpression) != nil,
-              let appId = body["appId"] as? String, FamilySwitch.isValidTarget(appId) else { return }
+              let appId = body["appId"] as? String, FamilyWindowMagnet.bundleIDs[appId] != nil else { return }
         switch familyGate.begin(requestId) {
         case .duplicate: return // do not resolve/overwrite the original in-flight request
         case .busy: resolve(requestId, outcome: .failed); return
@@ -88,7 +91,8 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         }
         let generation = documentGeneration
         Task {
-            let result = await NativeIPC.switchTarget(appId, sourcePid: ProcessInfo.processInfo.processIdentifier)
+            let focus = await focusFamilyProduct(appId)
+            let result = FamilySwitch.Outcome(rawValue: focus.rawValue) ?? .uncertain
             familyGate.finish(result)
             // Never deliver a former document's receipt into its replacement.
             guard generation == documentGeneration, backend?.isRunning == true,

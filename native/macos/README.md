@@ -1,8 +1,7 @@
 # TollGate macOS candidate / macOS-Kandidat
 
-DE: Entwicklungsstand, keine produktive Installation oder native Fünf-App-Abnahme.
-Der Host zeigt das bestehende Dashboard; bestehende Budget-, Stop-, Provider- und
-Auth-Verträge bleiben maßgeblich. Er vergibt keine zusätzlichen Rechte.
+DE: Entwicklungsstand. Der Host öffnet „Kosten & Anbieter“. Die vorhandene
+Steuerungsansicht ist über „Dashboard“ erreichbar.
 
 Der Host reserviert einen Listener ausschließlich auf `127.0.0.1` und übergibt ihn
 seinem eigenen Python-Kind über fd 0. Er lädt erst nach bestätigtem Kind-PID und
@@ -30,16 +29,15 @@ TollGate-Executable und zwei geerbte Pipes. Ein belegter Datenordner bleibt in
 der bestehenden Instanz. Der KiraBridge-Host und die sichere Anbindung einer
 bereits gestarteten Instanz sind eigenständige Integrationsschritte.
 
-Ein Familienwechsel verwendet die feste installierte KiraBridge-CLI. Das IPC
-läuft außerhalb des MainActor, leert beide Pipes mit je 64 KiB Grenze und wartet
-höchstens 30,5 Sekunden plus kurzer Kindbereinigung. Nur ein Versuch ist aktiv;
-UNKNOWN bleibt gesperrt, ohne automatischen Retry oder neuen Brokerstart. Ein
-Erfolg benötigt Exit 0, echtes JSON-Bool, passendes Ziel, genau ein sichtbares
-Familienfenster und endliche positive äußere Maße. Bekannte Ablehnungen benötigen
-Exit 2, Fehlercode und explizit `execution_outcome_unknown: false`. Andere oder
-widersprüchliche Ergebnisse bleiben UNKNOWN. Dokumentwechsel erhalten keine
-veralteten Callbacks. Das kanonische Modul 1.2.2 erhält 31 Sekunden für das native
-Resultat; seine Peer-Prüfung bleibt davon getrennt.
+Ein Klick auf ein Produkt-Icon bringt die zugehörige macOS-App über Launch
+Services nach vorn. Der Tagesstand und die Fenster verwenden weiterhin die
+bestehende Prozess- und Origin-Bindung. Der Host prüft die feste Paketkennung
+sowie bei Erfolg die vorderste App. Alte Dokumente erhalten keine Antworten.
+
+Der Entwicklungsstand öffnet „Kosten & Anbieter“ mit Seitenleisten von je 240 px.
+„Dashboard“ öffnet die Steuerungsansicht. Der mittige grüne Magnet in der
+Titelleiste schaltet die gemeinsame Fenstergeometrie ein und aus. Die sechs
+Produkt-Icons holen die jeweilige App nach vorn.
 
 ## Voraussetzungen und Build
 
@@ -72,6 +70,10 @@ externe Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
 Installer oder produktiver Schreibpfad gehört zum Build.
 
 ## EN
+
+The development app opens Costs & providers with two 240 px sidebars. Dashboard
+opens the control plane. The centered green magnet toggles shared window size
+and position. The six product icons bring their apps forward.
 
 Development candidate only; installation and real five-app acceptance are separate.
 The display host preserves existing dashboard authorization and budget/stop/provider
@@ -130,15 +132,10 @@ authorization stay on that origin. The private bootstrap flags above are used by
 the bundled TollGate host. Directly calling those files from another installed
 product or attaching to a port discovered by scanning has no supported contract.
 
-Native messages require the owned WebView, main frame and exact current loopback
-origin/port. Navigation uses the same binding. The page supplies only request ID
-and catalog ID; the native host owns all CLI arguments and its caller PID. IPC
-runs off the main thread, drains both bounded pipes, permits one in-flight switch
-and has a 30.5-second deadline plus short child cleanup. UNKNOWN never retries and
-blocks later requests. Strict receipts require real booleans, matching target,
-exit status, one visible window and finite positive outer bounds. Navigation
-invalidates callbacks to the former document. Shared module 1.2.2 allows 31 seconds
-for native completion, separately from peer checks.
+Native messages require the owned webview, main frame, current loopback origin
+and foreground TollGate window. The page supplies the request ID and a fixed
+product ID. Launch Services brings the matching bundle to the front. Document
+navigation discards replies from the former main frame.
 
 The bundle ships backend **sources**, not a self-contained Python runtime. Supply
 an existing Python 3.11+ environment with the `pyproject.toml` dependencies and the

@@ -35,7 +35,7 @@ async def embedded_checks(browser):
             assert response.headers["content-security-policy"] == "frame-ancestors 'none'"
             await dismiss_onboarding(page)
             assert await page.locator("header, [data-product-header]").count() == 0
-            links = page.locator(".embedded-toolbar nav a")
+            links = page.locator(".embedded-toolbar nav a[data-view]")
             assert await links.count() == 5
             if width <= 720:
                 assert await links.evaluate_all("""items => {
@@ -55,7 +55,7 @@ async def embedded_checks(browser):
                 await links.first.focus()
             assert await page.locator("#view-agents.active").is_visible()
             await page.locator('nav [data-view="providers"]').click()
-            assert await page.locator("#view-providers.active").is_visible()
+            await page.locator("#view-providers.active").wait_for(state="visible")
             controls = page.locator("#headerMore")
             summary = controls.locator("summary")
             await summary.focus()
@@ -77,7 +77,7 @@ async def embedded_checks(browser):
             await page.keyboard.press("Escape")
             assert await summary.evaluate("e => !e.parentElement.open && document.activeElement === e")
             await page.locator('nav [data-view="overview"]').click()
-            assert await page.locator("#view-overview.active h1").is_visible()
+            await page.locator("#view-overview.active h1").wait_for(state="visible")
             assert not await page.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
             await page.screenshot(
                 path=str(out / f"dashboard-embedded-{lang}-{width}.png"), animations="disabled"
@@ -110,7 +110,7 @@ async def embedded_checks(browser):
     return checks
 
 async def main():
-    res = []
+    res, workspace = [], []
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CH)
         for lang in ["de", "en"]:
@@ -200,9 +200,9 @@ async def main():
                            disclosure_closed=closed, focus_returned=returned,
                            setup_opens=setup_open, errors=list(errs))
                 res.append(row)
-                assert abs(header - 64) <= 0.6, row
+                assert abs(header - 100) <= 0.6, row
                 assert center <= 1, row
-                assert buttons == 5 and target["w"] >= 43.5 and target["h"] >= 43.5, row
+                assert buttons == 6 and target["w"] >= 43.5 and target["h"] >= 43.5, row
                 assert not over and wordmark, row
                 assert card == "rgb(53, 57, 64)", row
                 assert focused and focus_width == "2px", row
@@ -229,12 +229,31 @@ async def main():
                 "e => e === document.activeElement && getComputedStyle(e).outlineWidth === '2px'")
             assert focus_ok, lang
             await ctx.close()
+            for width in (1360, 820):
+                ctx = await fixture_context(b, color_scheme="dark", viewport={"width": width, "height": 900})
+                pg = await ctx.new_page()
+                await pg.goto(f"http://127.0.0.1:48931/workspace?lang={lang}")
+                await pg.wait_for_selector('[data-app-id="kiros"]')
+                assert await pg.locator("header").evaluate("e => e.offsetHeight") == 100
+                assert await pg.locator(".np-appbar-button").count() == 6
+                assert await pg.locator(".dashboard-link").get_attribute("href") == f"/dashboard?lang={lang}"
+                if width <= 900:
+                    await pg.locator("#toggleLeft").click()
+                assert await pg.locator("#left").evaluate("e => e.offsetWidth") == 240
+                if width <= 900:
+                    await pg.locator("#toggleRight").click()
+                assert await pg.locator("#right").evaluate("e => e.offsetWidth") == 240
+                await pg.get_by_role("button", name="KirOS", exact=True).click()
+                assert await pg.get_by_role("dialog", name="KirOS").is_visible()
+                await pg.get_by_role("dialog", name="KirOS").locator("button").click()
+                workspace.append({"lang": lang, "width": width, "header": 100, "sidebar": 240, "icons": 6})
+                await ctx.close()
         embedded = await embedded_checks(b)
         await b.close()
     (out / "browser-checks.json").write_text(
-        json.dumps({"status": "passed", "checks": res, "embedded": embedded,
+        json.dumps({"status": "passed", "checks": res, "workspace": workspace, "embedded": embedded,
                     "embedded_browser_frame_blocked": True}, indent=1))
-    print("passed", len(res), "standalone and", len(embedded), "embedded layouts")
+    print("passed", len(res), "dashboard,", len(workspace), "workspace and", len(embedded), "embedded layouts")
 
 asyncio.run(main())
 srv.should_exit = True

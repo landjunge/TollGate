@@ -51,6 +51,8 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 | Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Eine Anbieter-Tarifdatenbank mit Server, täglichen Aktualisierungen, Offline-Abgleich, Kosten- und Budgetbuchhaltung und einem Kostenbereich (`/workspace`) ist in Entwicklung und läuft nur, wenn sie eingerichtet ist. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
 
+Der macOS-Entwicklungsstand öffnet „Kosten & Anbieter“. Der mittige Magnet in der Titelleiste hält kompatible Fenster der Werkzeugfamilie deckungsgleich. Die Produkt-Icons holen die jeweilige App nach vorn. [Oberfläche](docs/UI-SCHEMA.md)
+
 ## Downloads
 
 Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.

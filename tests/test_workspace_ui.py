@@ -96,19 +96,19 @@ def _logic(js_expr: str):
 @pytest.mark.skipif(not NODE, reason="node not installed")
 def test_layout_state_is_normalised_clamped_and_survives_garbage():
     d = _logic("normLayout(null)")
-    assert d["leftW"] == 280 and d["rightW"] == 320 and d["tab"] == "cost" and d["leftVisible"] and d["rightVisible"] and d["selected"] is None
+    assert d["leftW"] == 240 and d["rightW"] == 240 and d["tab"] == "cost" and d["leftVisible"] and d["rightVisible"] and d["selected"] is None
     r = _logic('normLayout({leftW: 99999, rightW: -5, tab: "evil", leftVisible: false, selected: {type: "provider", id: "x"}, group: "month"})')
     assert r["leftW"] == 520 and r["rightW"] == 180 and r["tab"] == "cost" and r["leftVisible"] is False and r["selected"] == {"type": "provider", "id": "x"} and r["group"] == "month"
     bad = _logic('normLayout({leftW: "abc", selected: {type: "<script>", id: "x"}, group: "year", rightVisible: "yes"})')
-    assert bad["leftW"] == 280 and bad["selected"] is None and bad["group"] == "day" and bad["rightVisible"] is True
+    assert bad["leftW"] == 240 and bad["selected"] is None and bad["group"] == "day" and bad["rightVisible"] is True
     assert _logic('loadLayout({getItem: () => "{not json"})')["tab"] == "cost"
-    assert _logic('loadLayout({getItem: () => { throw new Error("denied") }})')["leftW"] == 280        # storage blocked: defaults, no crash
+    assert _logic('loadLayout({getItem: () => { throw new Error("denied") }})')["leftW"] == 240        # storage blocked: defaults, no crash
     assert _logic('saveLayout({setItem: () => { throw new Error("quota") }}, normLayout(null))') is False
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")
 def test_resize_clamps_and_tabs_wrap_and_money_never_guesses():
-    assert _logic('resizeBy(normLayout(null), "left", 5000).leftW') == 520 and _logic('resizeBy(normLayout(null), "left", -5000).leftW') == 180 and _logic('resizeBy(normLayout(null), "right", 16).rightW') == 336
+    assert _logic('resizeBy(normLayout(null), "left", 5000).leftW') == 520 and _logic('resizeBy(normLayout(null), "left", -5000).leftW') == 180 and _logic('resizeBy(normLayout(null), "right", 16).rightW') == 256
     assert _logic('[nextTab("cost", -1), nextTab("compare", 1), nextTab("usage", 1)]') == ["compare", "cost", "budget"]
     assert _logic("[fmtUsd(null), fmtUsd(undefined), fmtUsd(0), fmtUsd(1500000), fmtUsd(-5500000), fmtUsd(12345)]") == ["unbekannt", "unbekannt", "$0.00", "$1.50", "-$5.50", "$0.012345"]
     assert _logic("[ageText(null), ageText(30), ageText(600), ageText(7200), ageText(400000)]") == ["noch nie abgeglichen", "30 s", "10 min", "2 h", "5 d"]
