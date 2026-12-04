@@ -688,6 +688,25 @@ def workspace_page(request: Request) -> HTMLResponse:
     return response
 
 
+@app.get("/static/showbox/{name}")
+def showbox_static(name: str):
+    """Serve the versioned player bundled with this TollGate installation."""
+    from importlib.resources import files
+
+    from fastapi.responses import Response
+
+    content_types = {
+        "showbox.mjs": "text/javascript",
+        "showbox.css": "text/css",
+        "workspace.js": "text/javascript",
+        "workspace.css": "text/css",
+    }
+    if name not in content_types:
+        raise HTTPException(status_code=404, detail="not found")
+    asset = files("tollgate").joinpath("static/showbox", name)
+    return Response(asset.read_bytes(), media_type=content_types[name])
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request) -> HTMLResponse:
     """Human-readable control plane (no SPA build).

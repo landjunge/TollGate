@@ -48,7 +48,7 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 | Status | Scope |
 | --- | --- |
 | Available from source | **Protect** limits and freezes new calls, **Route** uses configured provider health and failover, and **Prove** simulates outages and recovery. The local dashboard, OpenAI-compatible gateway, MCP and n8n are documented. |
-| Experimental | The workflow guard records reservations, stops and usage for connected adapters. Its synthetic demo runs without provider keys. A provider tariff database with a server, daily updates, offline sync, cost and budget accounting and a cost workspace (`/workspace`) is in development and runs only when configured. The macOS AppKit host and Family embedding are development work. |
+| Experimental | The workflow guard records reservations, stops and usage for connected adapters. Its synthetic demo runs without provider keys. A provider tariff database with a server, daily updates, offline sync, cost and budget accounting and a cost workspace (`/workspace`) is in development and runs only when configured. The workspace includes optional left and right Showboxes in app and browser. The macOS AppKit host and Family embedding are development work. |
 | Planned | A live, coordinated workflow with KiraBridge and 4AllPass, plus verified usage visibility for additional provider plans. |
 
 ## Downloads

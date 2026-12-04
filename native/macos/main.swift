@@ -4,7 +4,7 @@ import Cocoa
 import Darwin
 
 @MainActor
-final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, NSWindowDelegate {
+final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply, NSWindowDelegate {
     var window: NSWindow!
     var webView: WKWebView!
     var backend: Process?
@@ -13,6 +13,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     var terminating = false
     let familyGate = FamilySwitchGate()
     let contentController = WKUserContentController()
+    let showboxStore = ShowboxStore()
     var english: Bool { Locale.preferredLanguages.first?.hasPrefix("de") != true }
     func text(_ de: String, _ en: String) -> String { english ? en : de }
 
@@ -25,6 +26,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = contentController
         contentController.add(self, name: "familySwitch")
+        contentController.addScriptMessageHandler(self, contentWorld: .page, name: "showboxStore")
         configuration.websiteDataStore = .nonPersistent()
         configuration.applicationNameForUserAgent = "TollGateDesktop"
         webView = WKWebView(frame: .zero, configuration: configuration)
@@ -96,6 +98,32 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
             resolve(requestId, outcome: result)
         }
     }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard controller === contentController, message.webView === webView, message.name == "showboxStore",
+              backend?.isRunning == true, let origin, webView.url?.path == "/workspace",
+              origin.permitsMessage(mainFrame: message.frameInfo.isMainFrame,
+                scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
+                port: message.frameInfo.securityOrigin.port, frameURL: message.frameInfo.request.url,
+                documentURL: webView.url), let body = message.body as? String else {
+            replyHandler(nil, "Showbox storage is unavailable")
+            return
+        }
+        let generation = documentGeneration
+        Task {
+            do {
+                let result = try await showboxStore.run(body)
+                guard generation == documentGeneration, backend?.isRunning == true else {
+                    replyHandler(nil, "Showbox storage is unavailable")
+                    return
+                }
+                replyHandler(result, nil)
+            } catch {
+                replyHandler(nil, "Showbox storage operation failed")
+            }
+        }
+    }
+
     func resolve(_ requestId: String, outcome: FamilySwitch.Outcome) {
         guard let id = FamilySwitch.jsonString(requestId), let result = FamilySwitch.jsonString(outcome.rawValue) else { return }
         webView.evaluateJavaScript("window.__tgFamilySwitchResolve && window.__tgFamilySwitchResolve(\(id), \(result));", completionHandler: nil)

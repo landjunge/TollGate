@@ -53,9 +53,13 @@ def test_window_structure_matches_the_kirabridge_layout():
     assert c.ids["left"][0] == "aside" and c.ids["right"][0] == "aside" and c.ids["center"][0] == "main"
     seps = [a for r, a in c.roles if r == "separator"]
     assert [a["data-side"] for a in seps] == ["left", "right"] and all(a.get("tabindex") == "0" and a.get("aria-orientation") == "vertical" for a in seps)
-    tabs = [a for r, a in c.roles if r == "tab"]
+    tabs = [a for r, a in c.roles if r == "tab" and "data-tab" in a]
     assert [a["data-tab"] for a in tabs] == ["cost", "usage", "budget", "compare"] and all(a.get("aria-controls") == "panel" for a in tabs)
-    assert [r for r, _ in c.roles].count("tablist") == 1 and "tabpanel" in [r for r, _ in c.roles] and "status" in [r for r, _ in c.roles] and "toolbar" in [r for r, _ in c.roles]
+    tab_lists = [a for role, a in c.roles if role == "tablist"]
+    assert len(tab_lists) == 3 and any(a.get("id") == "tabs" for a in tab_lists)
+    showbox_tabs = [a for role, a in c.roles if role == "tab" and a.get("id", "").endswith("-campaign-tab")]
+    assert [a["aria-controls"] for a in showbox_tabs] == ["left-campaign", "right-campaign"]
+    assert {"tabpanel", "status", "toolbar"} <= {role for role, _ in c.roles}
     for k in ("K1", "K2", "K3", "K4"):
         assert k in c.text                                                                                  # selectable-tab markers
     assert c.ids["toggleLeft"][1]["aria-pressed"] == "true" and c.ids["toggleLeft"][1].get("aria-label")

@@ -1426,7 +1426,7 @@ _DASHBOARD_NAV = r"""<nav>
   <a href="#providers" data-view="providers">{{ui.tab.providers}}</a>
   <a href="#prove" data-view="prove">{{ui.tab.prove}}</a>
   <a href="#audit" data-view="audit">{{ui.tab.audit}}</a>
-  <a href="/workspace" class="to-workspace">{{ui.tab.workspace}}</a>
+  <a href="{{ui.workspace_href}}" class="to-workspace">{{ui.tab.workspace}}</a>
 </nav>"""
 
 _FAMILY_BRIDGE = r"""<script>
@@ -1504,6 +1504,7 @@ def dashboard_html(
     layout_query = "&amp;embed=1" if embedded else ""
     extra = {
         "ui.html_lang": code,
+        "ui.workspace_href": f"/workspace?lang={code}{layout_query}",
         "ui.lang_label": i18n.translate("ui.lang_label_text", code, level),
         "ui.lang_de_class": "on" if code == "de" else "",
         "ui.lang_en_class": "on" if code == "en" else "",

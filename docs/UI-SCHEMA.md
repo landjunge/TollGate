@@ -31,6 +31,20 @@ standalone dashboard. The embedded response denies browser frames
 (`frame-ancestors 'none'` and `X-Frame-Options: DENY`). The standalone AppKit
 host continues to load `/dashboard`. [Native lifecycle](../native/macos/README.md)
 
+## Showboxes in Workspace
+
+The existing Workspace link opens `/workspace` in the same browser or macOS
+WebKit view. The sidebars can each show their regular tab or a separate Showbox.
+The Showbox uses a 280 px sidebar on wide screens and the existing narrow overlay
+with a viewport cap. Removing it in Workspace Settings returns to the regular tab.
+Settings manage the enabled state, saved selection and verified ZIP imports
+separately for the left and right channel. Both views use the same bundled player
+and fetch only the public TollGate/side campaign over HTTPS.
+
+Standalone macOS keeps its nonpersistent WebKit session for product credentials.
+The Showbox uses a separate, origin-bound native message handler for campaign
+storage under the personal TollGate data directory, across port changes.
+
 ## Agent Authority alignment
 
 The [Agent Authority reference](https://github.com/landjunge/AgentAuthority/blob/0b27b01df5a6f0da19e5ad4424449a8134b26aac/docs/native-macos-20261012/native-dark.png) and [its native controls](https://github.com/landjunge/AgentAuthority/blob/0b27b01df5a6f0da19e5ad4424449a8134b26aac/native/macos/Sources/AgentAuthorityMac/Theme.swift) set the family target. ThreadDesk decisions are Big Plan `cd7aae5362cd`, `eb87628ca009` and TollGate Arbeiten `0c094afbe3dc`, `3c200d6c4c69`.

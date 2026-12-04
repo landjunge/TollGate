@@ -57,6 +57,8 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>TollGate · __TITLE__</title>
 __FAMILY_CSS__
+<link rel="stylesheet" href="/static/showbox/showbox.css"/>
+<link rel="stylesheet" href="/static/showbox/workspace.css"/>
 <style>
 __NP_CSS__
 :root { --brand:#e77745; --bg:var(--np-canvas); --panel:var(--np-surface); --hover:var(--np-hover); --line:var(--np-divider); --line2:var(--np-control-border);
@@ -114,23 +116,34 @@ __HEADER__
   <nav class="lang" aria-label="Language"><a href="?lang=de__EMB__" class="__DE_ON__" hreflang="de">DE</a> <a href="?lang=en__EMB__" class="__EN_ON__" hreflang="en">EN</a></nav>
   <details class="settings" id="settings"><summary aria-label="__SETTINGS__" title="__SETTINGS__">&#9881;</summary>
     <div class="settings-panel"><button type="button" id="resetLayout">__RESET_LAYOUT__</button>
-      <label>__KEY__ <input id="apiKey" type="password" autocomplete="off" placeholder="desk"/></label><p class="note">__AUTH_HINT__</p></div></details>
+      <label>__KEY__ <input id="apiKey" type="password" autocomplete="off" placeholder="desk"/></label><p class="note">__AUTH_HINT__</p>
+      __SHOWBOX_SETTINGS__
+    </div></details>
   <button type="button" class="icon" id="toggleRight" aria-pressed="true" aria-controls="right" title="__TOGGLE_RIGHT__" aria-label="__TOGGLE_RIGHT__">&#9704;</button>
 </div>
 <div class="body" id="body">
-  <aside id="left" aria-label="__LEFT__"><input type="search" id="filter" placeholder="__SEARCH__" aria-label="__SEARCH__"/><div id="tree"><p class="note">__LOADING__</p></div></aside>
+  <aside id="left" aria-label="__LEFT__">
+    __SHOWBOX_LEFT_TABS__
+    <div id="left-tools"><input type="search" id="filter" placeholder="__SEARCH__" aria-label="__SEARCH__"/><div id="tree"><p class="note">__LOADING__</p></div></div>
+    <div id="left-campaign" hidden></div>
+  </aside>
   <div class="resizer" role="separator" aria-orientation="vertical" aria-label="__LEFT__" tabindex="0" data-side="left"></div>
   <main id="center" aria-label="__CENTER__">
     <div role="tablist" aria-label="__CENTER__" id="tabs">__TABS__</div>
     <section id="panel" role="tabpanel" tabindex="0"><p class="note">__LOADING__</p></section>
   </main>
   <div class="resizer" role="separator" aria-orientation="vertical" aria-label="__RIGHT__" tabindex="0" data-side="right"></div>
-  <aside id="right" aria-label="__RIGHT__"><div id="detail"><p class="note">__SELECT_HINT__</p></div></aside>
+  <aside id="right" aria-label="__RIGHT__">
+    __SHOWBOX_RIGHT_TABS__
+    <div id="right-tools"><div id="detail"><p class="note">__SELECT_HINT__</p></div></div>
+    <div id="right-campaign" hidden></div>
+  </aside>
 </div>
 <footer class="statusbar" role="status" aria-live="polite"><span id="stSync">__LOADING__</span><span id="stCounts"></span><span id="stWarn"></span>
   <span class="grow"></span><button type="button" id="syncNow">__SYNC_NOW__</button></footer>
 __BRIDGE__
 __MODULE__
+<script type="module" src="/static/showbox/workspace.js"></script>
 <script>
 const T = __T__;
 const TABS = __TAB_IDS__;
@@ -277,7 +290,7 @@ const PANELS = {
 };
 async function renderPanel(){
   const p = $("panel"); p.setAttribute("aria-labelledby", "tab-" + st.tab);
-  document.querySelectorAll("[role=tab]").forEach(t => { const on = t.dataset.tab === st.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll("#tabs [role=tab]").forEach(t => { const on = t.dataset.tab === st.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
   p.replaceChildren(h("p", {class:"note"}, T.loading));
   try { p.replaceChildren(...await PANELS[st.tab]()); } catch (e) { p.replaceChildren(h("p", {class:"err"}, e.message), e.status === 401 ? h("p", {class:"note"}, T.auth_hint) : null); }
 }
@@ -298,7 +311,7 @@ async function loadData(){
 }
 async function renderAll(){ await loadData(); renderTree(); await Promise.all([renderStatus(), renderDetail(), renderPanel()]); }
 function wireTabs(){
-  document.querySelectorAll("[role=tab]").forEach(t => { t.addEventListener("click", () => { st.tab = t.dataset.tab; persist(); renderPanel(); });
+  document.querySelectorAll("#tabs [role=tab]").forEach(t => { t.addEventListener("click", () => { st.tab = t.dataset.tab; persist(); renderPanel(); });
     t.addEventListener("keydown", ev => { const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0; if (!d) return; ev.preventDefault(); st.tab = nextTab(st.tab, d); persist(); renderPanel(); document.querySelector('[data-tab="' + st.tab + '"]').focus(); }); });
   document.addEventListener("keydown", ev => { if (!ev.altKey || ev.ctrlKey || ev.metaKey) return; const i = parseInt(ev.key, 10); if (i >= 1 && i <= TABS.length) { ev.preventDefault(); st.tab = TABS[i - 1]; persist(); renderPanel(); } });
   $("filter").addEventListener("input", renderTree);
@@ -306,6 +319,34 @@ function wireTabs(){
 }
 window.addEventListener("DOMContentLoaded", () => { wireLayout(); wireTabs(); applyLayout(); renderAll(); setInterval(renderStatus, 60000); });
 """
+
+
+def _showbox_markup(code: str) -> dict[str, str]:
+    is_en = code == "en"
+    parts = {}
+    settings = []
+    for side, normal, label in (
+        ("left", "Models" if is_en else "Modelle", "Left showbox" if is_en else "Showbox links"),
+        ("right", "Details", "Right showbox" if is_en else "Showbox rechts"),
+    ):
+        parts[f"__SHOWBOX_{side.upper()}_TABS__"] = (
+            f'<div role="tablist" class="tollgate-showbox-tabs" aria-label="{label}" hidden>'
+            f'<button type="button" role="tab" id="{side}-tools-tab" aria-controls="{side}-tools" '
+            f'aria-selected="true">{normal}</button>'
+            f'<button type="button" role="tab" id="{side}-campaign-tab" aria-controls="{side}-campaign" '
+            f'aria-selected="false" tabindex="-1">{label}</button></div>'
+        )
+        import_label = "Import ZIP" if is_en else "ZIP importieren"
+        selection_label = "Campaign" if is_en else "Kampagne"
+        settings.append(
+            f'<div class="tollgate-showbox-settings" data-showbox-side="{side}" hidden>'
+            f'<label><input type="checkbox" checked/> {label}</label>'
+            f'<div data-showbox-import><label>{selection_label} <select></select></label>'
+            f'<label>{import_label} <input type="file" accept=".zip,application/zip"/></label>'
+            '<p class="note" role="status" hidden></p></div></div>'
+        )
+    parts["__SHOWBOX_SETTINGS__"] = "".join(settings)
+    return parts
 
 
 def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = False) -> str:
@@ -326,6 +367,7 @@ def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = Fa
         "__SETTINGS__": t["settings"], "__RESET_LAYOUT__": t["reset_layout"], "__SEARCH__": t["search"], "__LOADING__": t["loading"], "__SELECT_HINT__": t["select_hint"],
         "__SYNC_NOW__": t["sync_now"], "__AUTH_HINT__": t["auth_hint"], "__KEY__": "Key" if code == "en" else "Schlüssel",
         "__TAB_IDS__": json.dumps(list(TABS)), "__LOGIC__": LOGIC_PURE + LOGIC_DOM,
+        **_showbox_markup(code),
     }
     for k, v in repl.items():
         out = out.replace(k, v)
