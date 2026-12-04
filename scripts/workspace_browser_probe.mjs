@@ -13,7 +13,7 @@ async function load(state, w=1500, h=900){ await send("Emulation.setDeviceMetric
   await send("Page.navigate",{url:URL_}); await sleep(300); await ev(`localStorage.clear(); ${state?`localStorage.setItem('tollgate.workspace.v1', ${JSON.stringify(JSON.stringify(state))});`:""} 1`); await send("Page.navigate",{url:URL_}); await sleep(2500); }
 await send("Page.enable"); await send("Runtime.enable");
 const R = {};
-await load(null); R.defaultLayout = await ev(`JSON.stringify({left:document.getElementById('left').offsetWidth, right:document.getElementById('right').offsetWidth, tabs:[...document.querySelectorAll('[role=tab]')].map(t=>t.dataset.tab+':'+t.getAttribute('aria-selected')), header: !!document.querySelector('[data-product-header] *')})`);
+await load(null); R.defaultLayout = await ev(`JSON.stringify({left:document.getElementById('left').offsetWidth, right:document.getElementById('right').offsetWidth, tabs:[...document.querySelectorAll('#tabs [role=tab]')].map(t=>t.dataset.tab+':'+t.getAttribute('aria-selected')), header: !!document.querySelector('[data-product-header] *')})`);
 // collapse left via button, persisted?
 await ev(`document.getElementById('toggleLeft').click(); 1`); await sleep(200);
 R.afterCollapse = await ev(`JSON.stringify({leftHidden: getComputedStyle(document.getElementById('left')).display, stored: JSON.parse(localStorage.getItem('tollgate.workspace.v1')).leftVisible, pressed: document.getElementById('toggleLeft').getAttribute('aria-pressed'), centerW: document.getElementById('center').offsetWidth})`);
@@ -24,7 +24,7 @@ await ev(`document.getElementById('toggleLeft').click(); 1`);
 R.resize = await ev(`(()=>{ const r=document.querySelector('.resizer[data-side=left]'); const w0=document.getElementById('left').offsetWidth; r.focus(); for (let i=0;i<5;i++) r.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})); const w1=document.getElementById('left').offsetWidth; for (let i=0;i<100;i++) r.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',shiftKey:true,bubbles:true})); const w2=document.getElementById('left').offsetWidth; for (let i=0;i<100;i++) r.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',shiftKey:true,bubbles:true})); return JSON.stringify({w0,w1,w2,wmin:document.getElementById('left').offsetWidth, stored:JSON.parse(localStorage.getItem('tollgate.workspace.v1')).leftW}); })()`);
 // tabs by Alt+3 and arrow keys, selection of account
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'3',altKey:true,bubbles:true})); 1`); await sleep(1200);
-R.altTab = await ev(`document.querySelector('[role=tab][aria-selected=true]').dataset.tab`);
+R.altTab = await ev(`document.querySelector('#tabs [role=tab][aria-selected=true]').dataset.tab`);
 await shot("budget");
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'4',altKey:true,bubbles:true})); 1`); await sleep(1200); await shot("compare");
 await ev(`document.querySelector('#tree button.node').click(); 1`); await sleep(100);
@@ -39,7 +39,7 @@ await ev(`document.getElementById('toggleLeft').click(); 1`); await sleep(200);
 R.narrowClosed = await ev(`getComputedStyle(document.getElementById('left')).display`);
 // corrupted storage falls back to defaults
 await load(null); await ev(`localStorage.setItem('tollgate.workspace.v1','{not json'); 1`); await send("Page.reload"); await sleep(2000);
-R.corruptStorage = await ev(`JSON.stringify({left:document.getElementById('left').offsetWidth, tab:document.querySelector('[role=tab][aria-selected=true]').dataset.tab})`);
+R.corruptStorage = await ev(`JSON.stringify({left:document.getElementById('left').offsetWidth, tab:document.querySelector('#tabs [role=tab][aria-selected=true]').dataset.tab})`);
 // XSS: a model/account id with markup must render as text
 R.noInnerHtml = await ev(`document.documentElement.outerHTML.includes('innerHTML')`);
 const J = k => JSON.parse(R[k]);
