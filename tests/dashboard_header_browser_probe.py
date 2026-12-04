@@ -35,7 +35,7 @@ async def embedded_checks(browser):
             assert response.headers["content-security-policy"] == "frame-ancestors 'none'"
             await dismiss_onboarding(page)
             assert await page.locator("header, [data-product-header]").count() == 0
-            links = page.locator(".embedded-toolbar nav a")
+            links = page.locator(".embedded-toolbar nav a[data-view]")
             assert await links.count() == 5
             if width <= 720:
                 assert await links.evaluate_all("""items => {
