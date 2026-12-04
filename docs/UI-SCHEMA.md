@@ -31,6 +31,36 @@ standalone dashboard. The embedded response denies browser frames
 (`frame-ancestors 'none'` and `X-Frame-Options: DENY`). The standalone AppKit
 host continues to load `/dashboard`. [Native lifecycle](../native/macos/README.md)
 
+## Accounts shown in the Family workspace
+
+In the standalone dashboard, **Agents → Show in KiraBridge** lets an authenticated
+TollGate consumer select K1, K2 or K3 on each visible account. The controls are
+independent. TollGate stores the selections in its own data workspace. A
+consumer sees and edits their current enrolled account. A TollGate administrator
+can select active enrolled accounts in that same workspace. Account permissions
+and budget policy retain their existing controls.
+
+The Family read contract uses the existing TollGate Consumer authentication.
+The host must use an authenticated connection to the exact TollGate owner.
+
+| Route | Contract |
+| --- | --- |
+| `GET /v1/family/markers` | `tollgate.family-markers.v1` with authorized account IDs, labels and markers. |
+| `PUT /v1/family/markers/{consumer_id}/{marker}` | Sets one marker with `{"selected": true}` or `{"selected": false}` and returns that account's current markers. |
+| `GET /v1/family/views/{marker}` | `tollgate.family-budget.v1` with the selected marker and matching authorized accounts. Cash balance stays unavailable without a confirmed account-level observation. |
+
+The view reports recorded daily calls, tokens and spend with date and
+observation time. Older day data is stale, absent data is empty, and unreadable
+data is unavailable. The remaining TollGate daily budget has its own field
+separate from provider balance. Applicable providers respect the existing
+consumer policy and its enabled settings. Positive estimates reuse TollGate's
+catalog or its existing budget estimator, with currency, unit and any recorded
+date. The view reads local TollGate data and performs no provider calls.
+
+The existing embedded pilot in a private test home uses the full dashboard.
+The separate Family view requires an attachment contract for the configured
+TollGate owner before existing production data can be displayed there.
+
 ## Agent Authority alignment
 
 The [Agent Authority reference](https://github.com/landjunge/AgentAuthority/blob/0b27b01df5a6f0da19e5ad4424449a8134b26aac/docs/native-macos-20261012/native-dark.png) and [its native controls](https://github.com/landjunge/AgentAuthority/blob/0b27b01df5a6f0da19e5ad4424449a8134b26aac/native/macos/Sources/AgentAuthorityMac/Theme.swift) set the family target. ThreadDesk decisions are Big Plan `cd7aae5362cd`, `eb87628ca009` and TollGate Arbeiten `0c094afbe3dc`, `3c200d6c4c69`.
