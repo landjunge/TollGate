@@ -55,7 +55,7 @@ async def embedded_checks(browser):
                 await links.first.focus()
             assert await page.locator("#view-agents.active").is_visible()
             await page.locator('nav [data-view="providers"]').click()
-            assert await page.locator("#view-providers.active").is_visible()
+            await page.locator("#view-providers.active").wait_for(state="visible")
             controls = page.locator("#headerMore")
             summary = controls.locator("summary")
             await summary.focus()
@@ -77,7 +77,7 @@ async def embedded_checks(browser):
             await page.keyboard.press("Escape")
             assert await summary.evaluate("e => !e.parentElement.open && document.activeElement === e")
             await page.locator('nav [data-view="overview"]').click()
-            assert await page.locator("#view-overview.active h1").is_visible()
+            await page.locator("#view-overview.active h1").wait_for(state="visible")
             assert not await page.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
             await page.screenshot(
                 path=str(out / f"dashboard-embedded-{lang}-{width}.png"), animations="disabled"
