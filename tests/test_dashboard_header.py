@@ -23,12 +23,13 @@ def test_static_header_assets_whitelist():
     assert client.get("/static/np/np-appbar-4allpass-dark-256.png").status_code == 200
     assert client.get("/static/np/..%2Fserver_v1.py").status_code == 404
     assert client.get("/static/np/secret.txt").status_code == 404
+    assert client.get("/static/np/kiros-product-icon.svg").headers["content-type"] == "image/svg+xml"
 
 
-def test_dashboard_header_is_three_zone_64px_with_original_wordmark():
+def test_dashboard_header_is_three_zone_100px_with_original_wordmark():
     html = client.get("/dashboard").text
     assert "grid-template-columns: minmax(190px, 1fr) auto minmax(190px, 1fr)" in html
-    assert "height: 64px" in html
+    assert "height: 100px" in html
     assert '<div class="np-appbar-host" data-product-header></div>' in html
     assert '<details class="header-more" id="headerMore">' in html
     assert 'aria-label="More tools"' in html

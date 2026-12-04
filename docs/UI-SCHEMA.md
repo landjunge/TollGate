@@ -6,11 +6,11 @@ This is the implementation contract for the TollGate dashboard in a browser and 
 
 | Area | Owner and behavior |
 | --- | --- |
-| Native window | AppKit owns a standard titled, resizable window (`800 × 600` requested content, `820 × 620` minimum window size). One `WKWebView` fills the content and loads `/dashboard` on its confirmed Python child's exact `127.0.0.1` origin and port. The native bridge accepts catalog IDs for family switching. Close hides the window and preserves the owned backend and state. [AppKit host](../native/macos/main.swift) · [Native lifecycle](../native/macos/README.md) |
+| Native window | AppKit starts on the usable display area. The centered green magnet is enabled by default and shares the outer window frame with participating Family apps. The foreground window publishes the frame on re-enable. The app opens `/workspace` on its confirmed local backend and the six product icons bring each app forward. Close hides the window. [AppKit host](../native/macos/main.swift) · [Native lifecycle](../native/macos/README.md) |
 | Native startup | If another native TollGate backend holds the selected data directory, the new window shows a localised startup message and keeps its owned dashboard origin unset. The running backend retains its data, port and session. [Native lifecycle](../native/macos/README.md) |
-| Browser entry | FastAPI serves `/dashboard` with the same HTML, CSS and JavaScript as the native host. Language accepts `?lang=` then a cookie then browser preference. Copy mode accepts `?mode=` then a cookie, with plain wording as the default. [Dashboard endpoint](../src/tollgate/server_v1.py#L666) |
+| Browser entry | FastAPI serves `/dashboard` as the control plane and `/workspace` as the costs and providers workspace. Language accepts `?lang=` then a cookie then browser preference. Copy mode accepts `?mode=` then a cookie, with plain wording as the default. [Dashboard endpoint](../src/tollgate/server_v1.py#L666) |
 | Embedded entry | A host with its own origin-bound WebView may load `/dashboard?embed=1` as its main document. The host supplies one family header. TollGate groups its five destinations, status and More tools in a single workspace toolbar. At ≤720 px, the destinations remain on one independently scrollable row, with status and More tools below. Language and wording links carry the opt-in forward. [Dashboard template](../src/tollgate/dashboard_html.py) |
-| Web frame | The DOM owns a 64 px sticky header with the original wordmark, five centered 44 × 44 px family targets, and a 44 × 44 px More tools disclosure. Below it, a horizontal navigation row leads to an independently rendered main view with a `1040px` CSS maximum width. The header compacts at ≤760 px, and navigation scrolls horizontally at ≤720 px. [Dashboard template](../src/tollgate/dashboard_html.py) · [Family app bar](../src/tollgate/static/np/networkpunkt-appbar.css) |
+| Web frame | The DOM owns a 100 px sticky header with the original wordmark, six centered 44 × 44 px family targets, and a 44 × 44 px More tools disclosure. Below it, a horizontal navigation row leads to an independently rendered main view with a `1040px` CSS maximum width. The header compacts at ≤760 px, and navigation scrolls horizontally at ≤720 px. [Dashboard template](../src/tollgate/dashboard_html.py) · [Family app bar](../src/tollgate/static/np/networkpunkt-appbar.css) |
 | Views | `#overview` is the default. `#agents`, `#providers`, `#prove` and `#audit` share the same document. `hashchange` shows the matching section and marks the active link. Agent limits open within the corresponding card, with at most one editor open. Provider detail appears beneath the table. [Navigation](../src/tollgate/dashboard_html.py) · [Limit editor](../src/tollgate/dashboard_html.py) · [Provider detail](../src/tollgate/dashboard_html.py) |
 
 ## Current controls and focus
@@ -29,7 +29,7 @@ needs to preserve the active view and in-progress UI state. TollGate's same-orig
 requests, authentication, storage keys and session behavior are shared with the
 standalone dashboard. The embedded response denies browser frames
 (`frame-ancestors 'none'` and `X-Frame-Options: DENY`). The standalone AppKit
-host continues to load `/dashboard`. [Native lifecycle](../native/macos/README.md)
+host opens `/workspace` after confirming the owned backend. The Dashboard link remains available from the workspace. [Native lifecycle](../native/macos/README.md)
 
 ## Agent Authority alignment
 
@@ -37,7 +37,7 @@ The [Agent Authority reference](https://github.com/landjunge/AgentAuthority/blob
 
 | Target | Current gap |
 | --- | --- |
-| One desktop shell, with left navigation and right context independently collapsible and resizable. A 64-point family row and five 44-point product buttons sit above the workspace. The family-basis widths are 176–220 / ≥670 / 292–370 logical pixels, with the center taking priority when tight. | A shared host can supply the family row through the embedded entry. Standalone TollGate supplies its own family row. TollGate uses a horizontal view menu and in-content provider and agent details. |
+| A 100 px header and 240 px default navigation and detail widths let the three panes align with the Family shell. | The native window opens the three-pane workspace. At 900 px and below, the sidebars open as overlays with the same width when space permits. The Dashboard link opens the full control plane. |
 | Expose the current destination and provider selection to the keyboard and assistive technology. Use a safe default for an invalid route. | Active navigation is CSS-only. Unknown hashes hide every view. The provider table row handles only a click and has no focusable detail action. [Selection and routing](../src/tollgate/dashboard_html.py) |
 | Keep focus, explicit labels and DE/EN consistent with each control's role. Keep the TollGate active contour and compact controls where the shared decision applies. | The consumer-key field is a text input without a linked label. Budget fields have visually separate labels without programmatic association. Opening the limit editor sets its button text to English `Hide`, including in DE. [Field and editor sources](../src/tollgate/dashboard_html.py) |
 

@@ -41,6 +41,11 @@ widersprüchliche Ergebnisse bleiben UNKNOWN. Dokumentwechsel erhalten keine
 veralteten Callbacks. Das kanonische Modul 1.2.2 erhält 31 Sekunden für das native
 Resultat; seine Peer-Prüfung bleibt davon getrennt.
 
+Der Entwicklungsstand öffnet „Kosten & Anbieter“ mit Seitenleisten von je 240 px.
+„Dashboard“ öffnet die Steuerungsansicht. Der mittige grüne Magnet in der
+Titelleiste schaltet die gemeinsame Fenstergeometrie ein und aus. Die sechs
+Produkt-Icons holen die jeweilige App nach vorn.
+
 ## Voraussetzungen und Build
 
 Das Bundle enthält Backend-**Sources**, keinen eigenständigen Python-Runtime.
@@ -72,6 +77,10 @@ externe Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
 Installer oder produktiver Schreibpfad gehört zum Build.
 
 ## EN
+
+The development app opens Costs & providers with two 240 px sidebars. Dashboard
+opens the control plane. The centered green magnet toggles shared window size
+and position. The six product icons bring their apps forward.
 
 Development candidate only; installation and real five-app acceptance are separate.
 The display host preserves existing dashboard authorization and budget/stop/provider

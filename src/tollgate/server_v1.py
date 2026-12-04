@@ -656,7 +656,7 @@ def dashboard_static(name: str):
     from fastapi.responses import Response
 
     if not re.fullmatch(
-        r"(networkpunkt-appbar[a-z-]*\.(js|css)|networkpunkt-product-header\.js|networkpunkt\.css|networkpunkt-appbar-assets\.json|np-appbar-[a-z0-9-]+-256\.png)",
+        r"(networkpunkt-appbar[a-z-]*\.(js|css)|networkpunkt-product-header\.js|networkpunkt\.css|networkpunkt-appbar-assets\.json|np-appbar-[a-z0-9-]+-256\.png|kiros-product-icon\.svg)",
         name,
     ):
         raise HTTPException(status_code=404, detail="not found")
@@ -665,6 +665,7 @@ def dashboard_static(name: str):
         "js": "text/javascript",
         "css": "text/css",
         "png": "image/png",
+        "svg": "image/svg+xml",
         "json": "application/json",
     }
     return Response(path.read_bytes(), media_type=types[name.rsplit(".", 1)[1]])
