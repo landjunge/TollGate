@@ -18,7 +18,9 @@ Cursor mcp.json (no absolute machine paths)::
     }
   }
 
-Protocol: JSON-RPC 2.0 over stdin/stdout (MCP-compatible subset).
+Protocol: MCP stdio with newline-delimited JSON-RPC 2.0 messages. The input
+reader also accepts the historical Content-Length framing; output is always
+standard newline-delimited JSON.
 Methods: initialize, tools/list, tools/call, resources/list, resources/read, ping
 """
 
@@ -38,6 +40,7 @@ from tollgate.mcp_tools import (
 SERVER_NAME = "tollgate"
 SERVER_VERSION = "0.1.1"
 PROTOCOL_VERSION = "2024-11-05"
+CATALOG_ONLY_MODE_VERSION = 1
 
 
 def _ok(req_id: Any, result: Any) -> dict[str, Any]:
@@ -91,14 +94,12 @@ def _read_message() -> dict[str, Any] | None:
 
 
 def _write_message(msg: dict[str, Any]) -> None:
-    raw = json.dumps(msg, ensure_ascii=False).encode("utf-8")
-    sys.stdout.buffer.write(
-        f"Content-Length: {len(raw)}\r\n\r\n".encode("ascii") + raw
-    )
+    raw = json.dumps(msg, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    sys.stdout.buffer.write(raw + b"\n")
     sys.stdout.buffer.flush()
 
 
-def dispatch(msg: dict[str, Any]) -> dict[str, Any] | None:
+def dispatch(msg: dict[str, Any], *, catalog_only: bool = False) -> dict[str, Any] | None:
     method = msg.get("method") or ""
     req_id = msg.get("id")
     params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
@@ -110,7 +111,10 @@ def dispatch(msg: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}, "resources": {}},
-                "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                "serverInfo": {
+                    "name": "tollgate-catalog" if catalog_only else SERVER_NAME,
+                    "version": SERVER_VERSION,
+                },
             },
         )
     if method == "notifications/initialized":
@@ -118,11 +122,29 @@ def dispatch(msg: dict[str, Any]) -> dict[str, Any] | None:
     if method == "ping":
         return _ok(req_id, {})
     if method == "tools/list":
-        return _ok(req_id, {"tools": mcp_tools_list()})
+        if catalog_only:
+            return _ok(
+                req_id,
+                {
+                    "tools": [
+                        tool
+                        for tool in mcp_tools_list()["tools"]
+                        if tool["name"] == "keys_kiros_capabilities"
+                    ]
+                },
+            )
+        return _ok(req_id, mcp_tools_list())
     if method == "tools/call":
         name = str(params.get("name") or "")
         arguments = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
-        out = mcp_call(name, arguments)
+        if catalog_only and name != "keys_kiros_capabilities":
+            out = {
+                "ok": False,
+                "isError": True,
+                "error": {"message": "tool unavailable in catalog-only mode"},
+            }
+        else:
+            out = mcp_call(name, arguments)
         if not out.get("ok"):
             # MCP tools/call still returns content; surface error text
             text = str(out.get("error") or out)
@@ -136,8 +158,12 @@ def dispatch(msg: dict[str, Any]) -> dict[str, Any] | None:
             },
         )
     if method == "resources/list":
-        return _ok(req_id, {"resources": mcp_resources_list()})
+        if catalog_only:
+            return _ok(req_id, {"resources": []})
+        return _ok(req_id, mcp_resources_list())
     if method == "resources/read":
+        if catalog_only:
+            return _err(req_id, -32000, "resource unavailable in catalog-only mode")
         uri = str(params.get("uri") or "")
         out = mcp_resource_read(uri)
         if not out.get("ok"):
@@ -150,27 +176,40 @@ def dispatch(msg: dict[str, Any]) -> dict[str, Any] | None:
     return _err(req_id, -32601, f"method not found: {method}")
 
 
-def main() -> None:
-    try:
-        import os
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+    import os
 
+    parser = argparse.ArgumentParser(description="TollGate MCP stdio server")
+    parser.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="expose only the read-only model catalogue and do not load provider credentials",
+    )
+    options = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    catalog_only = options.catalog_only
+
+    try:
         from tollgate.paths import data_home, pin_data_home_env, user_dir
-        from tollgate.secrets import ensure_env_from_key_txt, load_keys, parse_key_file
 
         pin_data_home_env()
-        ensure_env_from_key_txt()
-        load_keys()
-        for kp in (user_dir() / "Key.txt", data_home() / "User" / "Key.txt"):
-            if kp.is_file():
-                for k, v in parse_key_file(kp.read_text(encoding="utf-8")).items():
-                    os.environ.setdefault(k, v)
-                break
+        if not catalog_only:
+            from tollgate.secrets import ensure_env_from_key_txt, load_keys, parse_key_file
+
+            ensure_env_from_key_txt()
+            load_keys()
+            for kp in (user_dir() / "Key.txt", data_home() / "User" / "Key.txt"):
+                if kp.is_file():
+                    for k, v in parse_key_file(kp.read_text(encoding="utf-8")).items():
+                        os.environ.setdefault(k, v)
+                    break
     except Exception as e:  # noqa: BLE001
         from tollgate.soft_fail import soft_fail
 
         soft_fail("mcp_bootstrap", e, op="mcp", audit=False)
 
-    sys.stderr.write(f"[{SERVER_NAME}] MCP stdio server ready\n")
+    server_name = "tollgate-catalog" if catalog_only else SERVER_NAME
+    sys.stderr.write(f"[{server_name}] MCP stdio server ready\n")
     sys.stderr.flush()
 
     while True:
@@ -180,7 +219,7 @@ def main() -> None:
         if not isinstance(msg, dict):
             continue
         try:
-            resp = dispatch(msg)
+            resp = dispatch(msg, catalog_only=catalog_only)
         except Exception as e:  # noqa: BLE001
             resp = _err(msg.get("id"), -32603, f"internal error: {e}")
         if resp is not None:
