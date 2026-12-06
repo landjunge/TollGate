@@ -26,6 +26,132 @@ def _json_text(obj: Any) -> str:
         return str(obj)[:24000]
 
 
+def _model_prices(db, provider: str, model: str) -> list[dict[str, Any]]:
+    """Project current, versioned price rows without inventing a default price."""
+    return [
+        {
+            "component": row["component"],
+            "quality_tier": row["quality_tier"],
+            "variant": row["variant"],
+            "amount": row["amount"],
+            "currency": row["currency"],
+            "unit": row["unit"],
+            "conditions": row["conditions"],
+            "status": row["status"],
+            "checked_at": row["checked_at"],
+            "revision": row["rev_from"],
+        }
+        for row in db.execute(
+            "SELECT component,quality_tier,variant,amount,currency,unit,conditions,status,"
+            "checked_at,rev_from FROM v_price WHERE provider_id=? AND model_id=? "
+            "ORDER BY component,quality_tier,variant,unit",
+            (provider, model),
+        )
+    ]
+
+
+def _kiros_capabilities(
+    need: list[str] | None = None,
+    provider: str = "",
+    model_ids: list[str] | None = None,
+    min_context: int | None = None,
+    offset: int = 0,
+    limit: int = 20,
+) -> dict[str, Any]:
+    """Read a bounded page from TollGate's existing K03 model catalogue."""
+    if (
+        not isinstance(need, list)
+        or any(not isinstance(item, str) or not item or len(item) > 64 for item in need)
+        or len(need) > 32
+    ):
+        raise ValueError("need must be a list of at most 32 non-empty capability names")
+    if not isinstance(provider, str) or len(provider) > 128:
+        raise ValueError("provider must be a string of at most 128 characters")
+    if (
+        model_ids is not None
+        and (
+            not isinstance(model_ids, list)
+            or len(model_ids) > 20
+            or any(not isinstance(model, str) or not model or len(model) > 256 for model in model_ids)
+        )
+    ):
+        raise ValueError("model_ids must contain at most 20 non-empty model IDs")
+    if min_context is not None and (type(min_context) is not int or min_context < 0):
+        raise ValueError("min_context must be a non-negative integer")
+    if type(offset) is not int or not 0 <= offset <= 10000:
+        raise ValueError("offset must be an integer from 0 to 10000")
+    if type(limit) is not int or not 1 <= limit <= 20:
+        raise ValueError("limit must be an integer from 1 to 20")
+
+    from tollgate.accounting import kiros
+    from tollgate.providerdb import client, store
+
+    db = client.open_local_readonly()
+    try:
+        result = kiros.capabilities(
+            db,
+            need=need,
+            provider=provider.strip() or None,
+            min_context=min_context,
+        )
+        requested_models = set(model_ids or [])
+        sync = client.status(db=db)
+        matches = [
+            item
+            for item in result["matches"]
+            if not requested_models or item["model"] in requested_models
+        ]
+        unknown = [
+            item
+            for item in result["unknown_capabilities"]
+            if not requested_models or item["model"] in requested_models
+        ]
+        for item in matches + unknown:
+            item["prices"] = _model_prices(db, item["provider"], item["model"])
+        found_models = {item["model"] for item in matches + unknown}
+        result.update(
+            {
+                "catalog_revision": {
+                    "epoch": sync.get("epoch"),
+                    "revision": store.current_rev(db),
+                },
+                "sync": {
+                    "synced": sync.get("synced"),
+                    "stale_warning": sync.get("stale_warning"),
+                    "age_s": sync.get("age_s"),
+                    "last_ok_at": sync.get("last_ok_at"),
+                },
+                "matches_total": len(matches),
+                "unknown_capabilities_total": len(unknown),
+                "requested_model_ids": sorted(requested_models),
+                "missing_model_ids": sorted(requested_models - found_models),
+                "offset": offset,
+                "requested_limit": limit,
+            }
+        )
+        page_limit = limit
+        while True:
+            next_offset = offset + page_limit
+            page = {
+                **result,
+                "limit": page_limit,
+                "next_offset": (
+                    next_offset
+                    if next_offset < len(matches) or next_offset < len(unknown)
+                    else None
+                ),
+                "matches": matches[offset:next_offset],
+                "unknown_capabilities": unknown[offset:next_offset],
+            }
+            if len(_json_text(page)) < 22000:
+                return page
+            if page_limit == 1:
+                raise ValueError("one model entry exceeds the MCP response budget")
+            page_limit = max(1, page_limit // 2)
+    finally:
+        db.close()
+
+
 KEYS_MCP_TOOLS: list[dict[str, Any]] = [
     {
         "name": "keys_dashboard",
@@ -78,6 +204,51 @@ KEYS_MCP_TOOLS: list[dict[str, Any]] = [
             _ks().status(str(provider), live=bool(live))
             if str(provider or "").strip()
             else _ks().inventory(live=bool(live))
+        ),
+    },
+    {
+        "name": "keys_kiros_capabilities",
+        "description": (
+            "Read a bounded page from TollGate's versioned tollgate.kiros.v1 K03 model "
+            "catalogue and its current price rows. Published capabilities are claims, not measured quality; "
+            "unknown capabilities are returned separately. This tool does not choose "
+            "or execute a model."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "need": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1, "maxLength": 64},
+                    "maxItems": 32,
+                    "default": [],
+                },
+                "provider": {"type": "string", "maxLength": 128, "default": ""},
+                "model_ids": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1, "maxLength": 256},
+                    "maxItems": 20,
+                },
+                "min_context": {"type": "integer", "minimum": 0},
+                "offset": {"type": "integer", "minimum": 0, "maximum": 10000, "default": 0},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 20},
+            },
+        },
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "openWorldHint": False,
+        },
+        "handler": lambda need=None, provider="", model_ids=None, min_context=None, offset=0, limit=20: (
+            _kiros_capabilities(
+                [] if need is None else need,
+                provider=provider,
+                model_ids=model_ids,
+                min_context=min_context,
+                offset=offset,
+                limit=limit,
+            )
         ),
     },
     {
@@ -594,6 +765,7 @@ def mcp_tools_list() -> dict[str, Any]:
                 "description": t["description"],
                 "inputSchema": t.get("inputSchema")
                 or {"type": "object", "properties": {}},
+                **({"annotations": t["annotations"]} if "annotations" in t else {}),
             }
             for t in KEYS_MCP_TOOLS
         ]
