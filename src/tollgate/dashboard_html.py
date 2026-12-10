@@ -89,12 +89,12 @@ _TEMPLATE = r"""<!DOCTYPE html>
     }
   }
 
-  /* Header: 64-px host bar, three balanced zones; the appbar is the center. */
+  /* Header: 100-px family bar (design d08b73529010): icons row plus six-name row. */
   header {
     display: grid;
     grid-template-columns: minmax(190px, 1fr) auto minmax(190px, 1fr);
     align-items: center; gap: 1rem;
-    height: 64px; padding: 0 1.5rem;
+    height: 100px; padding: 0 1.5rem; align-content: center; row-gap: 6px;
     border-bottom: 1px solid var(--line);
     background: rgba(18,19,22,.85);
     backdrop-filter: blur(16px) saturate(1.2);
@@ -110,7 +110,13 @@ _TEMPLATE = r"""<!DOCTYPE html>
     display: flex; align-items: center; justify-content: flex-end;
     gap: .5rem; min-width: 0;
   }
-  .np-appbar-host { grid-column: 2; justify-self: center; display: flex; align-items: center; }
+  .np-appbar-host { grid-column: 2; grid-row: 1; justify-self: center; display: flex; align-items: center; gap: 4px; }
+  header .brand { grid-row: 1; } header .header-right { grid-row: 1; grid-column: 3; }
+  .family-name-row { grid-column: 1 / -1; grid-row: 2; justify-self: center; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(680px, 100%); gap: 4px; }
+  .family-name-row button { min-width: 0; height: 25px; padding: 0 3px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--fg); font-size: var(--text-sm); cursor: pointer; }
+  .family-name-row button[aria-current="page"] { border-color: var(--tool-accent); }
+  .family-name-row button:focus-visible, .td-kiros-icon:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .td-kiros-icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
   .header-more { position: relative; }
   .header-more > summary {
     list-style: none; cursor: pointer;
@@ -1392,6 +1398,7 @@ _FAMILY_HEADER = r"""<header>
     <em id="dayLabel"></em>
   </div>
   <div class="np-appbar-host" data-product-header></div>
+  <nav class="family-name-row" data-family-row></nav>
 """
 
 _HEADER_TOOLS = r"""  <div class="header-right">
@@ -1452,6 +1459,9 @@ window.__tgFamilySwitch = function(appId) {
 
 _FAMILY_MODULE = r"""<script type="module">
 import {mountProductHeader} from "/static/np/networkpunkt-product-header.js";
+import {mountFamilyRow} from "/static/np/tollgate-family-row.js";
+mountFamilyRow({row:document.querySelector("[data-family-row]"), host:document.querySelector("[data-product-header]"),
+  locale:document.documentElement.lang, switchTarget:(appId) => window.__tgFamilySwitch(appId)});
 mountProductHeader(document.querySelector("[data-product-header]"), {selfId:"tollgate", locale:document.documentElement.lang,
   openTarget: (appId) => window.__tgFamilySwitch(appId),
   readSelf:async ({signal}) => {

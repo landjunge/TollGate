@@ -66,9 +66,15 @@ __NP_CSS__
 html,body { height:100%; }
 body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font-family:var(--np-font); font-size:var(--np-body); line-height:1.4; overflow:hidden; }
 :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-header { display:grid; grid-template-columns:minmax(190px,1fr) auto minmax(190px,1fr); align-items:center; gap:1rem; height:64px; padding:0 1.25rem; border-bottom:1px solid var(--line); background:rgba(18,19,22,.85); flex:none; }
+header { display:grid; grid-template-columns:minmax(190px,1fr) auto minmax(190px,1fr); align-items:center; gap:1rem; height:100px; align-content:center; row-gap:6px; padding:0 1.25rem; border-bottom:1px solid var(--line); background:rgba(18,19,22,.85); flex:none; }
 .brand { display:flex; align-items:center; gap:.55rem; min-width:0; } .brand-mark { display:block; height:28px; width:auto; } .brand em { font-style:normal; color:var(--muted); }
-.np-appbar-host { grid-column:2; justify-self:center; display:flex; align-items:center; }
+.np-appbar-host { grid-column:2; grid-row:1; justify-self:center; display:flex; align-items:center; gap:4px; }
+header .brand, header .header-right { grid-row:1; } header .header-right { grid-column:3; }
+.family-name-row { grid-column:1 / -1; grid-row:2; justify-self:center; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:min(680px,100%); gap:4px; }
+.family-name-row button { min-width:0; height:25px; padding:0 3px; border:1px solid var(--line); border-radius:0; background:var(--panel); color:var(--fg); font-size:var(--text-sm,12px); cursor:pointer; }
+.family-name-row button[aria-current="page"] { border-color:var(--tool-accent); }
+.family-name-row button:focus-visible, .td-kiros-icon:focus-visible { outline:2px solid var(--fg); outline-offset:1px; }
+.td-kiros-icon { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; background:transparent; cursor:pointer; }
 .titlebar { display:flex; align-items:center; gap:.5rem; padding:.35rem .75rem; border-bottom:1px solid var(--line); background:var(--panel); flex:none; min-height:44px; }
 .titlebar h1 { font-size:var(--np-heading); margin:0 auto 0 .35rem; font-weight:600; }
 button,.btn { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line2); border-radius:0; min-height:32px; padding:.2rem .7rem; cursor:pointer; }
