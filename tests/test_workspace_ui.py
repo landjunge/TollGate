@@ -51,8 +51,7 @@ def test_window_structure_matches_the_kirabridge_layout():
     for i in ("toggleLeft", "toggleRight", "settings", "resetLayout", "left", "center", "right", "filter", "tree", "detail", "panel", "syncNow", "stSync", "stCounts", "stWarn"):
         assert i in c.ids, i
     assert c.ids["left"][0] == "aside" and c.ids["right"][0] == "aside" and c.ids["center"][0] == "main"
-    seps = [a for r, a in c.roles if r == "separator"]
-    assert [a["data-side"] for a in seps] == ["left", "right"] and all(a.get("tabindex") == "0" and a.get("aria-orientation") == "vertical" for a in seps)
+    assert not [a for r, a in c.roles if r == "separator"]                                              # fixed widths: nothing to drag
     tabs = [a for r, a in c.roles if r == "tab"]
     assert [a["data-tab"] for a in tabs] == ["cost", "usage", "budget", "compare"] and all(a.get("aria-controls") == "panel" for a in tabs)
     assert [r for r, _ in c.roles].count("tablist") == 1 and "tabpanel" in [r for r, _ in c.roles] and "status" in [r for r, _ in c.roles] and "toolbar" in [r for r, _ in c.roles]
@@ -94,21 +93,20 @@ def _logic(js_expr: str):
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")
-def test_layout_state_is_normalised_clamped_and_survives_garbage():
+def test_layout_state_is_normalised_ignores_stored_widths_and_survives_garbage():
     d = _logic("normLayout(null)")
-    assert d["leftW"] == 280 and d["rightW"] == 320 and d["tab"] == "cost" and d["leftVisible"] and d["rightVisible"] and d["selected"] is None
+    assert "leftW" not in d and "rightW" not in d and d["tab"] == "cost" and d["leftVisible"] and d["rightVisible"] and d["selected"] is None
     r = _logic('normLayout({leftW: 99999, rightW: -5, tab: "evil", leftVisible: false, selected: {type: "provider", id: "x"}, group: "month"})')
-    assert r["leftW"] == 520 and r["rightW"] == 180 and r["tab"] == "cost" and r["leftVisible"] is False and r["selected"] == {"type": "provider", "id": "x"} and r["group"] == "month"
+    assert "leftW" not in r and "rightW" not in r and r["tab"] == "cost" and r["leftVisible"] is False and r["selected"] == {"type": "provider", "id": "x"} and r["group"] == "month"
     bad = _logic('normLayout({leftW: "abc", selected: {type: "<script>", id: "x"}, group: "year", rightVisible: "yes"})')
-    assert bad["leftW"] == 280 and bad["selected"] is None and bad["group"] == "day" and bad["rightVisible"] is True
+    assert "leftW" not in bad and bad["selected"] is None and bad["group"] == "day" and bad["rightVisible"] is True
     assert _logic('loadLayout({getItem: () => "{not json"})')["tab"] == "cost"
-    assert _logic('loadLayout({getItem: () => { throw new Error("denied") }})')["leftW"] == 280        # storage blocked: defaults, no crash
+    assert _logic('loadLayout({getItem: () => { throw new Error("denied") }})')["tab"] == "cost"        # storage blocked: defaults, no crash
     assert _logic('saveLayout({setItem: () => { throw new Error("quota") }}, normLayout(null))') is False
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")
-def test_resize_clamps_and_tabs_wrap_and_money_never_guesses():
-    assert _logic('resizeBy(normLayout(null), "left", 5000).leftW') == 520 and _logic('resizeBy(normLayout(null), "left", -5000).leftW') == 180 and _logic('resizeBy(normLayout(null), "right", 16).rightW') == 336
+def test_tabs_wrap_and_money_never_guesses():
     assert _logic('[nextTab("cost", -1), nextTab("compare", 1), nextTab("usage", 1)]') == ["compare", "cost", "budget"]
     assert _logic("[fmtUsd(null), fmtUsd(undefined), fmtUsd(0), fmtUsd(1500000), fmtUsd(-5500000), fmtUsd(12345)]") == ["unbekannt", "unbekannt", "$0.00", "$1.50", "-$5.50", "$0.012345"]
     assert _logic("[ageText(null), ageText(30), ageText(600), ageText(7200), ageText(400000)]") == ["noch nie abgeglichen", "30 s", "10 min", "2 h", "5 d"]
@@ -132,3 +130,10 @@ def test_route_serves_the_page_in_both_languages_and_embedded_mode(client):
     e = client.get("/workspace", params={"embed": "1"})
     assert e.headers["x-frame-options"] == "DENY" and "frame-ancestors 'none'" in e.headers["content-security-policy"] and "data-product-header" not in e.text
     assert "x-frame-options" not in client.get("/workspace").headers
+
+
+def test_side_columns_have_one_fixed_width_and_cannot_be_dragged():
+    for lang in ("de", "en"):
+        html = W.workspace_html(lang)
+        assert "--side:292px" in html and "var(--side) minmax(0,1fr) var(--side)" in html
+        assert "resizer" not in html and "col-resize" not in html and "setPointerCapture" not in html
