@@ -52,9 +52,9 @@ def test_window_structure_matches_the_kirabridge_layout():
         assert i in c.ids, i
     assert c.ids["left"][0] == "aside" and c.ids["right"][0] == "aside" and c.ids["center"][0] == "main"
     assert not [a for r, a in c.roles if r == "separator"]                                              # fixed widths: nothing to drag
-    tabs = [a for r, a in c.roles if r == "tab"]
+    tabs = [a for r, a in c.roles if r == "tab" and "data-tab" in a]
     assert [a["data-tab"] for a in tabs] == ["cost", "usage", "budget", "compare"] and all(a.get("aria-controls") == "panel" for a in tabs)
-    assert [r for r, _ in c.roles].count("tablist") == 1 and "tabpanel" in [r for r, _ in c.roles] and "status" in [r for r, _ in c.roles] and "toolbar" in [r for r, _ in c.roles]
+    assert [r for r, _ in c.roles].count("tablist") == 3 and "tabpanel" in [r for r, _ in c.roles] and "status" in [r for r, _ in c.roles] and "toolbar" in [r for r, _ in c.roles]
     for k in ("K1", "K2", "K3", "K4"):
         assert k in c.text                                                                                  # selectable-tab markers
     assert c.ids["toggleLeft"][1]["aria-pressed"] == "true" and c.ids["toggleLeft"][1].get("aria-label")
@@ -137,3 +137,33 @@ def test_side_columns_have_one_fixed_width_and_cannot_be_dragged():
         html = W.workspace_html(lang)
         assert "--side:292px" in html and "var(--side) minmax(0,1fr) var(--side)" in html
         assert "resizer" not in html and "col-resize" not in html and "setPointerCapture" not in html
+
+
+def test_showbox_tabs_per_side_with_the_pinned_module_and_an_off_switch(monkeypatch):
+    """Family design #811: optional Showbox tab on each side; the pinned module is a byte copy."""
+    import hashlib
+    from importlib.resources import files
+
+    html = W.workspace_html("de")
+    for side in ("left", "right"):
+        for ident in ("sbTabs", "sbMain", "sbShow", "sbPaneMain", "sbPaneShow", "sbHost", "sbToggle"):
+            assert f'id="{ident}{side}"' in html
+    assert 'data-showbox-base="https://' in html and "/static/np/tollgate-showbox.js" in html
+    assert "#tabs [role=tab]" in html  # the centre tab logic must not capture the side tabs
+    monkeypatch.setenv("TOLLGATE_SHOWBOX_BASE_URL", "")
+    assert 'data-showbox-base=""' in W.workspace_html("de")  # an empty URL switches the tabs off
+    assert 'data-showbox-base=""' in W.workspace_html("de", embedded=True)
+    pinned = files("tollgate").joinpath("static/np/showbox.mjs").read_bytes()
+    assert hashlib.sha256(pinned).hexdigest() == "d1d9da518396cc2b987870d53d4c2e752072f193a2c3283c32b2f8061b087053"
+
+
+def test_showbox_assets_are_served_from_the_fixed_whitelist():
+    from fastapi.testclient import TestClient
+
+    from tollgate.server_v1 import app
+
+    client = TestClient(app)
+    for name, kind in (("showbox.mjs", "javascript"), ("showbox.css", "css"), ("tollgate-showbox.js", "javascript")):
+        r = client.get(f"/static/np/{name}")
+        assert r.status_code == 200 and kind in r.headers["content-type"], name
+    assert client.get("/static/np/showbox.mjs.bak").status_code == 404

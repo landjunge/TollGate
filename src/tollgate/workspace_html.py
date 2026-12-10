@@ -21,7 +21,7 @@ LABELS = {
         "title": "Kosten & Anbieter", "left": "Anbieter, Konten, Abos und Modelle", "right": "Details", "center": "Übersichten",
         "toggle_left": "Linke Seitenleiste ein-/ausblenden", "toggle_right": "Rechte Seitenleiste ein-/ausblenden", "settings": "Einstellungen",
         "reset_layout": "Ansicht zurücksetzen", "search": "Suchen …", "providers": "Anbieter", "accounts": "Konten", "account": "Konto", "models": "Modelle", "plans": "Abos",
-        "tab_cost": "Kosten", "tab_usage": "Verbrauch", "tab_budget": "Budget", "tab_compare": "Vergleich",
+        "sb_left_main": "Anbieter", "sb_right_main": "Details", "sb_tab": "Showbox", "sb_setting_left": "Showbox-Tab links", "sb_setting_right": "Showbox-Tab rechts", "tab_cost": "Kosten", "tab_usage": "Verbrauch", "tab_budget": "Budget", "tab_compare": "Vergleich",
         "select_hint": "Wähle links einen Anbieter, ein Konto oder ein Modell.", "loading": "Lädt …", "empty": "Keine Daten", "unknown": "unbekannt",
         "q_measured": "gemessen", "q_derived": "berechnet", "q_estimated": "geschätzt", "q_unknown": "unbekannt", "q_observed": "beobachtet",
         "firm": "Fest", "estimated": "Geschätzt", "unknown_events": "Unbekannt", "events": "Ereignisse", "period": "Zeitraum", "provider": "Anbieter",
@@ -36,7 +36,7 @@ LABELS = {
         "title": "Costs & providers", "left": "Providers, accounts, plans and models", "right": "Details", "center": "Overviews",
         "toggle_left": "Show or hide the left sidebar", "toggle_right": "Show or hide the right sidebar", "settings": "Settings",
         "reset_layout": "Reset layout", "search": "Search …", "providers": "Providers", "accounts": "Accounts", "account": "Account", "models": "Models", "plans": "Plans",
-        "tab_cost": "Costs", "tab_usage": "Usage", "tab_budget": "Budget", "tab_compare": "Comparison",
+        "sb_left_main": "Providers", "sb_right_main": "Details", "sb_tab": "Showbox", "sb_setting_left": "Showbox tab left", "sb_setting_right": "Showbox tab right", "tab_cost": "Costs", "tab_usage": "Usage", "tab_budget": "Budget", "tab_compare": "Comparison",
         "select_hint": "Pick a provider, account or model on the left.", "loading": "Loading …", "empty": "No data", "unknown": "unknown",
         "q_measured": "measured", "q_derived": "derived", "q_estimated": "estimated", "q_unknown": "unknown", "q_observed": "observed",
         "firm": "Firm", "estimated": "Estimated", "unknown_events": "Unknown", "events": "Events", "period": "Period", "provider": "Provider",
@@ -57,6 +57,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>TollGate · __TITLE__</title>
 __FAMILY_CSS__
+<link rel="stylesheet" href="/static/np/showbox.css"/>
 <style>
 __NP_CSS__
 :root { --brand:#e77745; --bg:var(--np-canvas); --panel:var(--np-surface); --hover:var(--np-hover); --line:var(--np-divider); --line2:var(--np-control-border);
@@ -98,21 +99,24 @@ ul.tree { list-style:none; margin:0; padding:0; } ul.tree li > button.node { wid
 ul.tree li > button.node[aria-current="true"] { background:var(--hover); box-shadow:inset 2px 0 var(--brand); } ul.tree ul { list-style:none; margin:0 0 .3rem 1rem; padding:0; border-left:1px solid var(--line); }
 .sub button.node { color:var(--muted); font-size:var(--np-meta); } .count { color:var(--muted); font-size:var(--np-meta); }
 [role=tablist] { display:flex; gap:.25rem; border-bottom:1px solid var(--line); margin:-.75rem -.75rem .75rem; padding:.5rem .75rem 0; background:var(--panel); position:sticky; top:-.75rem; z-index:2; }
-[role=tab] { border:1px solid transparent; border-bottom:0; background:transparent; padding:.4rem .8rem; display:flex; gap:.45rem; align-items:center; }
-[role=tab][aria-selected=true] { background:var(--bg); border-color:var(--line2); border-top:2px solid var(--brand); }
+#tabs [role=tab] { border:1px solid transparent; border-bottom:0; background:transparent; padding:.4rem .8rem; display:flex; gap:.45rem; align-items:center; }
+#tabs [role=tab][aria-selected=true] { background:var(--bg); border-color:var(--line2); border-top:2px solid var(--brand); }
 .kbadge { font-family:var(--mono); font-size:11px; color:var(--muted); border:1px solid var(--line2); padding:0 .3rem; }
 table { width:100%; border-collapse:collapse; font-size:var(--np-meta); } th,td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--muted); font-weight:500; } td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; }
 .q { display:inline-block; font-size:11px; padding:0 .4rem; border:1px solid var(--line2); color:var(--muted); } .q-measured,.q-derived,.q-observed { color:var(--ok); border-color:var(--ok); } .q-estimated { color:var(--warn); border-color:var(--warn); } .q-unknown { color:var(--muted); border-style:dashed; }
 .bar { height:6px; background:var(--line); } .bar i { display:block; height:100%; background:var(--ok); } .bar.warn i { background:var(--warn); } .bar.exceeded i { background:var(--bad); }
 .note { color:var(--muted); font-size:var(--np-meta); } .err { color:var(--bad); }
 .card { border:1px solid var(--line); background:var(--panel); padding:.6rem .75rem; margin:.5rem 0; }
+.sbtabs { display:grid; grid-template-columns:1fr 1fr; gap:0; margin:0 0 .6rem; } .sbtabs[hidden] { display:none; }
+.sbtabs button { height:25px; border:1px solid var(--line2); border-radius:0; background:var(--panel); color:var(--muted); font:inherit; font-size:var(--np-meta); cursor:pointer; }
+.sbtabs button[aria-selected="true"] { color:var(--fg); border-color:var(--brand); } .sbtabs button:focus-visible { outline:2px solid var(--fg); outline-offset:1px; }
 .statusbar { flex:none; display:flex; gap:1rem; align-items:center; padding:.3rem .75rem; border-top:1px solid var(--line); background:var(--panel); font-size:var(--np-meta); color:var(--muted); flex-wrap:wrap; }
 .statusbar .warn { color:var(--warn); } .statusbar .bad { color:var(--bad); } .statusbar .grow { margin-left:auto; }
 @media (max-width:900px) { .body { grid-template-columns:0 minmax(0,1fr) 0; } #left,#right { display:none; } .body.over-left #left,.body.over-right #right { display:block; position:fixed; z-index:30; top:110px; bottom:34px; width:min(86vw,360px); } .body.over-left #left { left:0; } .body.over-right #right { right:0; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
-<body class="np-ui" data-workspace>
+<body class="np-ui" data-workspace data-showbox-base="__SHOWBOX_BASE__">
 __HEADER__
 <div class="titlebar" role="toolbar" aria-label="__TITLE__">
   <button type="button" class="icon" id="toggleLeft" aria-pressed="true" aria-controls="left" title="__TOGGLE_LEFT__" aria-label="__TOGGLE_LEFT__">&#9703;</button>
@@ -120,21 +124,32 @@ __HEADER__
   <nav class="lang" aria-label="Language"><a href="?lang=de__EMB__" class="__DE_ON__" hreflang="de">DE</a> <a href="?lang=en__EMB__" class="__EN_ON__" hreflang="en">EN</a></nav>
   <details class="settings" id="settings"><summary aria-label="__SETTINGS__" title="__SETTINGS__">&#9881;</summary>
     <div class="settings-panel"><button type="button" id="resetLayout">__RESET_LAYOUT__</button>
+      <label><input type="checkbox" id="sbToggleleft"/> __SB_SETTING_LEFT__</label><label><input type="checkbox" id="sbToggleright"/> __SB_SETTING_RIGHT__</label>
       <label>__KEY__ <input id="apiKey" type="password" autocomplete="off" placeholder="desk"/></label><p class="note">__AUTH_HINT__</p></div></details>
   <button type="button" class="icon" id="toggleRight" aria-pressed="true" aria-controls="right" title="__TOGGLE_RIGHT__" aria-label="__TOGGLE_RIGHT__">&#9704;</button>
 </div>
 <div class="body" id="body">
-  <aside id="left" aria-label="__LEFT__"><input type="search" id="filter" placeholder="__SEARCH__" aria-label="__SEARCH__"/><div id="tree"><p class="note">__LOADING__</p></div></aside>
+  <aside id="left" aria-label="__LEFT__">
+    <div class="sbtabs" role="tablist" aria-label="Showbox" id="sbTabsleft"><button type="button" role="tab" id="sbMainleft" aria-controls="sbPaneMainleft" aria-selected="true">__SB_LEFT_MAIN__</button><button type="button" role="tab" id="sbShowleft" aria-controls="sbPaneShowleft" aria-selected="false" tabindex="-1">__SB_TAB__</button></div>
+    <div id="sbPaneMainleft" role="tabpanel"><input type="search" id="filter" placeholder="__SEARCH__" aria-label="__SEARCH__"/><div id="tree"><p class="note">__LOADING__</p></div></div>
+    <div id="sbPaneShowleft" role="tabpanel" hidden><div id="sbHostleft"></div></div></aside>
   <main id="center" aria-label="__CENTER__">
     <div role="tablist" aria-label="__CENTER__" id="tabs">__TABS__</div>
     <section id="panel" role="tabpanel" tabindex="0"><p class="note">__LOADING__</p></section>
   </main>
-  <aside id="right" aria-label="__RIGHT__"><div id="detail"><p class="note">__SELECT_HINT__</p></div></aside>
+  <aside id="right" aria-label="__RIGHT__">
+    <div class="sbtabs" role="tablist" aria-label="Showbox" id="sbTabsright"><button type="button" role="tab" id="sbMainright" aria-controls="sbPaneMainright" aria-selected="true">__SB_RIGHT_MAIN__</button><button type="button" role="tab" id="sbShowright" aria-controls="sbPaneShowright" aria-selected="false" tabindex="-1">__SB_TAB__</button></div>
+    <div id="sbPaneMainright" role="tabpanel"><div id="detail"><p class="note">__SELECT_HINT__</p></div></div>
+    <div id="sbPaneShowright" role="tabpanel" hidden><div id="sbHostright"></div></div></aside>
 </div>
 <footer class="statusbar" role="status" aria-live="polite"><span id="stSync">__LOADING__</span><span id="stCounts"></span><span id="stWarn"></span>
   <span class="grow"></span><button type="button" id="syncNow">__SYNC_NOW__</button></footer>
 __BRIDGE__
 __MODULE__
+<script type="module">
+import {mountSideShowboxes} from "/static/np/tollgate-showbox.js";
+mountSideShowboxes(document.body);
+</script>
 <script>
 const T = __T__;
 const TABS = __TAB_IDS__;
@@ -264,7 +279,7 @@ const PANELS = {
 };
 async function renderPanel(){
   const p = $("panel"); p.setAttribute("aria-labelledby", "tab-" + st.tab);
-  document.querySelectorAll("[role=tab]").forEach(t => { const on = t.dataset.tab === st.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll("#tabs [role=tab]").forEach(t => { const on = t.dataset.tab === st.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
   p.replaceChildren(h("p", {class:"note"}, T.loading));
   try { p.replaceChildren(...await PANELS[st.tab]()); } catch (e) { p.replaceChildren(h("p", {class:"err"}, e.message), e.status === 401 ? h("p", {class:"note"}, T.auth_hint) : null); }
 }
@@ -285,7 +300,7 @@ async function loadData(){
 }
 async function renderAll(){ await loadData(); renderTree(); await Promise.all([renderStatus(), renderDetail(), renderPanel()]); }
 function wireTabs(){
-  document.querySelectorAll("[role=tab]").forEach(t => { t.addEventListener("click", () => { st.tab = t.dataset.tab; persist(); renderPanel(); });
+  document.querySelectorAll("#tabs [role=tab]").forEach(t => { t.addEventListener("click", () => { st.tab = t.dataset.tab; persist(); renderPanel(); });
     t.addEventListener("keydown", ev => { const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0; if (!d) return; ev.preventDefault(); st.tab = nextTab(st.tab, d); persist(); renderPanel(); document.querySelector('[data-tab="' + st.tab + '"]').focus(); }); });
   document.addEventListener("keydown", ev => { if (!ev.altKey || ev.ctrlKey || ev.metaKey) return; const i = parseInt(ev.key, 10); if (i >= 1 && i <= TABS.length) { ev.preventDefault(); st.tab = TABS[i - 1]; persist(); renderPanel(); } });
   $("filter").addEventListener("input", renderTree);
@@ -293,6 +308,18 @@ function wireTabs(){
 }
 window.addEventListener("DOMContentLoaded", () => { wireLayout(); wireTabs(); applyLayout(); renderAll(); setInterval(renderStatus, 60000); });
 """
+
+
+# Showbox feed (family design, work plan 7bb627e45ec3): the same public server as ThreadDesk. An empty
+# TOLLGATE_SHOWBOX_BASE_URL switches the tabs off; nothing is requested until a Showbox tab is selected.
+DEFAULT_SHOWBOX_BASE_URL = "https://v2202608211799501333.goodsrv.de/showbox/v1/"
+
+
+def showbox_base_url() -> str:
+    import os
+    from html import escape
+
+    return escape(os.environ.get("TOLLGATE_SHOWBOX_BASE_URL", DEFAULT_SHOWBOX_BASE_URL).strip(), quote=True)
 
 
 def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = False) -> str:
@@ -315,7 +342,7 @@ def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = Fa
         "__EMB__": "&amp;embed=1" if embedded else "", "__DE_ON__": "on" if code == "de" else "", "__EN_ON__": "on" if code == "en" else "",
         "__TITLE__": t["title"], "__LEFT__": t["left"], "__RIGHT__": t["right"], "__CENTER__": t["center"], "__TOGGLE_LEFT__": t["toggle_left"], "__TOGGLE_RIGHT__": t["toggle_right"],
         "__SETTINGS__": t["settings"], "__RESET_LAYOUT__": t["reset_layout"], "__SEARCH__": t["search"], "__LOADING__": t["loading"], "__SELECT_HINT__": t["select_hint"],
-        "__SYNC_NOW__": t["sync_now"], "__AUTH_HINT__": t["auth_hint"], "__KEY__": "Key" if code == "en" else "Schlüssel",
+        "__SYNC_NOW__": t["sync_now"], "__AUTH_HINT__": t["auth_hint"], "__KEY__": "Key" if code == "en" else "Schlüssel", "__SB_LEFT_MAIN__": t["sb_left_main"], "__SB_RIGHT_MAIN__": t["sb_right_main"], "__SB_TAB__": t["sb_tab"], "__SB_SETTING_LEFT__": t["sb_setting_left"], "__SB_SETTING_RIGHT__": t["sb_setting_right"], "__SHOWBOX_BASE__": "" if embedded else showbox_base_url(),
         "__TAB_IDS__": json.dumps(list(TABS)), "__LOGIC__": LOGIC_PURE + LOGIC_DOM,
     }
     for k, v in repl.items():
