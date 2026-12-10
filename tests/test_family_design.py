@@ -74,6 +74,7 @@ def test_native_host_typechecks():
             "x86_64-apple-macos13.0",
             "-typecheck",
             "FamilySwitch.swift",
+            "FamilyWindowMagnet.swift",
             "NativeBackend.swift",
             "main.swift",
         ],
@@ -84,3 +85,14 @@ def test_native_host_typechecks():
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_magnet_toggle_exists_only_with_the_native_handler_and_cannot_set_state():
+    from tollgate import dashboard_html
+
+    bridge = dashboard_html._FAMILY_BRIDGE
+    assert "messageHandlers.magnet" in bridge and "if (!handler) return;" in bridge
+    assert 'postMessage({action: "toggle"})' in bridge  # the page may only ask for a toggle
+    main = (MACOS / "main.swift").read_text(encoding="utf-8")
+    assert 'Set(body.keys) == ["action"]' in main and 'body["action"] as? String == "toggle"' in main
+    assert "FamilyWindowMagnet(window: window" in main

@@ -12,6 +12,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     var documentGeneration = 0
     var terminating = false
     let familyGate = FamilySwitchGate()
+    var magnet: FamilyWindowMagnet?
     let contentController = WKUserContentController()
     var english: Bool { Locale.preferredLanguages.first?.hasPrefix("de") != true }
     func text(_ de: String, _ en: String) -> String { english ? en : de }
@@ -25,6 +26,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = contentController
         contentController.add(self, name: "familySwitch")
+        contentController.add(self, name: "magnet")
         configuration.websiteDataStore = .nonPersistent()
         configuration.applicationNameForUserAgent = "TollGateDesktop"
         webView = WKWebView(frame: .zero, configuration: configuration)
@@ -34,7 +36,13 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         window.setFrame(NSRect(x: 0, y: 0, width: 1360, height: 780), display: false)
         window.title = "TollGate"; window.minSize = NSSize(width: 820, height: 620)
         window.contentView = webView; window.isReleasedWhenClosed = false; window.delegate = self
-        window.center(); window.makeKeyAndOrderFront(nil)
+        window.center()
+        // Magnet mode: shared family window frame (default on); this window's own frame is the join frame.
+        let shared = FamilyWindowMagnet(window: window, initialFrame: window.frame,
+                                        hasPeers: FamilyWindowMagnet.hasRunningPeers())
+        shared.onStateChange = { [weak self] _ in self?.pushMagnetState() }
+        magnet = shared
+        window.makeKeyAndOrderFront(nil)
         Task { await startBackendAndLoad() }
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -70,13 +78,29 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         webView.loadHTMLString("<meta charset='utf-8'><p>\(text)</p>", baseURL: nil)
     }
 
+    /// The page learns the Magnet state only from the host; it can only ask for a toggle.
+    func pushMagnetState() {
+        guard let enabled = magnet?.state?.enabled, backend?.isRunning == true, let origin, origin.permits(webView.url) else { return }
+        webView.evaluateJavaScript("window.__tgMagnet && window.__tgMagnet(\(enabled));", completionHandler: nil)
+    }
+    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
+        if view === webView { pushMagnetState() }
+    }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard controller === contentController, message.webView === webView, message.name == "familySwitch",
+        guard controller === contentController, message.webView === webView,
+              message.name == "familySwitch" || message.name == "magnet",
               backend?.isRunning == true, let origin,
               origin.permitsMessage(mainFrame: message.frameInfo.isMainFrame,
                 scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
-                port: message.frameInfo.securityOrigin.port, frameURL: message.frameInfo.request.url, documentURL: webView.url),
-              let body = message.body as? [String: Any], Set(body.keys) == ["requestId", "appId"],
+                port: message.frameInfo.securityOrigin.port, frameURL: message.frameInfo.request.url, documentURL: webView.url)
+        else { return }
+        if message.name == "magnet" {
+            if let body = message.body as? [String: Any], Set(body.keys) == ["action"], body["action"] as? String == "toggle" {
+                magnet?.toggle()
+            }
+            return
+        }
+        guard let body = message.body as? [String: Any], Set(body.keys) == ["requestId", "appId"],
               let requestId = body["requestId"] as? String,
               requestId.range(of: "^[A-Za-z0-9_-]{1,128}$", options: .regularExpression) != nil,
               let appId = body["appId"] as? String, FamilySwitch.isValidTarget(appId) else { return }
