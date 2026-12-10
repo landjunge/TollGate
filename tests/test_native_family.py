@@ -622,3 +622,19 @@ def test_unresponsive_family_child_releases_its_listener_and_lease(
     script.write_text(original)
     with native_backend(staged_backend, data) as reopened:
         native_ready(*reopened)
+
+
+def test_magnet_store_protocol_native_fixture(tmp_path):
+    """Magnet mode (work plan 7bb627e45ec3): shared-frame protocol of the native host."""
+    if sys.platform != "darwin":
+        pytest.skip("The Magnet store uses AppKit; the Cocoa host is macOS-only")
+    if not shutil.which("swiftc"):
+        pytest.fail("macOS acceptance requires swiftc")
+    binary = tmp_path / "magnet-fixture"
+    sources = [NATIVE / "FamilyWindowMagnet.swift", ROOT / "tests/fixtures/native_magnet/main.swift"]
+    build = subprocess.run(
+        ["swiftc", *map(str, sources), "-o", str(binary)], capture_output=True, text=True, timeout=240, check=False
+    )
+    assert build.returncode == 0, build.stderr
+    run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0 and run.stdout.strip() == "OK", run.stdout + run.stderr

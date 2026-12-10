@@ -114,6 +114,9 @@ _TEMPLATE = r"""<!DOCTYPE html>
   header .brand { grid-row: 1; } header .header-right { grid-row: 1; grid-column: 3; }
   .family-name-row { grid-column: 1 / -1; grid-row: 2; justify-self: center; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(680px, 100%); gap: 4px; }
   .family-name-row button { min-width: 0; height: 25px; padding: 0 3px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--fg); font-size: var(--text-sm); cursor: pointer; }
+  .tg-magnet-toggle { position: fixed; top: 8px; right: 12px; z-index: 30; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--muted, var(--fg)); cursor: pointer; }
+  .tg-magnet-toggle[aria-pressed="true"] { color: #4fe08e; border-color: #4fe08e; }
+  .tg-magnet-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .family-name-row button[aria-current="page"] { border-color: var(--tool-accent); }
   .family-name-row button:focus-visible, .td-kiros-icon:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .td-kiros-icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
@@ -1455,6 +1458,32 @@ window.__tgFamilySwitch = function(appId) {
     handler.postMessage({requestId: requestId, appId: appId});
   });
 };
+// Magnet mode (shared family window frame): a toggle exists only inside the native host. The host
+// pushes the state; the page can only ask for a toggle. Work plan 7bb627e45ec3, design d08b73529010.
+(function() {
+  var handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.magnet;
+  if (!handler) return;
+  var button = null;
+  function show(on) {
+    if (!button) return;
+    var label = on ? "{{ui.magnet.on}}" : "{{ui.magnet.off}}";
+    button.setAttribute("aria-pressed", String(on)); button.title = label; button.setAttribute("aria-label", label);
+  }
+  var last = null;
+  window.__tgMagnet = function(on) { last = !!on; show(last); };
+  document.addEventListener("DOMContentLoaded", function() {
+    button = document.createElement("button"); button.type = "button"; button.className = "tg-magnet-toggle";
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 17 17"); svg.setAttribute("width", "17"); svg.setAttribute("height", "17");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", "M4 10.5V6.5C4 .5 13 .5 13 6.5V10.5M4 13.1V15M13 13.1V15"); path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "2"); path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path); button.appendChild(svg);
+    button.addEventListener("click", function() { handler.postMessage({action: "toggle"}); });
+    document.body.appendChild(button);
+    if (last !== null) show(last);
+  });
+})();
 </script>"""
 
 _FAMILY_MODULE = r"""<script type="module">

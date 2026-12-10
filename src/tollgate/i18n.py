@@ -590,6 +590,14 @@ CATALOG: dict[str, dict[str, str]] = {
         "de": "Protokoll",
         "en": "Log",
     },
+    "ui.magnet.on": {
+        "de": "Magnet an: Fenster der Familie bewegen sich gemeinsam",
+        "en": "Magnet on: family windows move together",
+    },
+    "ui.magnet.off": {
+        "de": "Magnet aus: dieses Fenster bewegt sich allein",
+        "en": "Magnet off: this window moves alone",
+    },
     "ui.tab.workspace": {
         "de": "Kosten & Anbieter",
         "en": "Costs & providers",

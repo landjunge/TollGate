@@ -54,3 +54,15 @@ TOLLGATE_HOME="$probe_dir/data" python tests/dashboard_header_browser_probe.py "
 ```
 
 The [browser probe](../tests/dashboard_header_browser_probe.py) covers DE/EN, standalone header geometry, embedded toolbar layout and keyboard reachability. The [committed browser evidence](evidence/bp-design-01-20261110/browser/browser-checks.json) is historical. With fixture data, verify wide and compact layouts, valid/invalid hashes, keyboard provider detail, limit-editor focus and escape/close, and loading, empty, error and disabled states. Record the tested source and size. Native claims need an isolated candidate and real WKWebView evidence at the matched logical sizes. [Native requirements](../native/macos/README.md)
+
+## Magnet mode (shared family window frame)
+
+Work plan `7bb627e45ec3`, design `d08b73529010`. `native/macos/FamilyWindowMagnet.swift` is the
+KiraBridge implementation (protocol in KiraBridge `docs/UI-SCHEMA.md`): shared outer frame in
+`…/KiraBridge Family/Window Magnet/state.json` (v1, AppKit points, origin lower left), flock on
+`state.lock`, atomic replace; join at start with the window's own frame (adopt the shared frame
+when family peers run), publish moves while foreground, follow foreign changes; minimum 820×640.
+The green toggle (top-right) exists only inside the native host: the WKWebView message handler
+`magnet` accepts exactly `{action:"toggle"}` from the verified dashboard origin, the host pushes
+the state back (`window.__tgMagnet`). Default on. The Swift fixture test covers the protocol; the
+on-screen window behaviour is accepted by the owner.
