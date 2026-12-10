@@ -25,10 +25,10 @@ def test_static_header_assets_whitelist():
     assert client.get("/static/np/secret.txt").status_code == 404
 
 
-def test_dashboard_header_is_three_zone_64px_with_original_wordmark():
+def test_dashboard_header_is_three_zone_100px_with_original_wordmark():
     html = client.get("/dashboard").text
     assert "grid-template-columns: minmax(190px, 1fr) auto minmax(190px, 1fr)" in html
-    assert "height: 64px" in html
+    assert "height: 100px" in html
     assert '<div class="np-appbar-host" data-product-header></div>' in html
     assert '<details class="header-more" id="headerMore">' in html
     assert 'aria-label="More tools"' in html
@@ -119,3 +119,16 @@ def test_dashboard_layouts_share_consumer_authorization(monkeypatch, tmp_path):
             assert control.json()["consumer"] == "dashboard-probe"
             assert browser.post("/v1/config", headers=headers, json={}).status_code == 401
     consumers.clear_cache()
+
+
+def test_family_name_row_kiros_icon_and_assets_on_both_pages():
+    client = TestClient(app)
+    for path in ("/dashboard", "/workspace"):
+        html = client.get(path).text
+        assert "data-family-row" in html
+        assert "/static/np/tollgate-family-row.js" in html
+    row = client.get("/static/np/tollgate-family-row.js")
+    assert row.status_code == 200 and "KirOS" in row.text and "KiraBridge" in row.text
+    icon = client.get("/static/np/kiros-product-icon.svg")
+    assert icon.status_code == 200 and icon.headers["content-type"] == "image/svg+xml"
+    assert client.get("/static/np/tollgate-family-row.js/../x").status_code == 404
