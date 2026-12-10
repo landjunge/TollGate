@@ -1463,11 +1463,10 @@ window.__tgFamilySwitch = function(appId) {
 (function() {
   var handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.magnet;
   if (!handler) return;
-  var de = (document.documentElement.lang || "de") !== "en", button = null;
+  var button = null;
   function show(on) {
     if (!button) return;
-    var label = de ? (on ? "Magnet an: Fenster der Familie bewegen sich gemeinsam" : "Magnet aus: dieses Fenster bewegt sich allein")
-                   : (on ? "Magnet on: family windows move together" : "Magnet off: this window moves alone");
+    var label = on ? "{{ui.magnet.on}}" : "{{ui.magnet.off}}";
     button.setAttribute("aria-pressed", String(on)); button.title = label; button.setAttribute("aria-label", label);
   }
   var last = null;
