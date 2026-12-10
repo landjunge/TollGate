@@ -324,9 +324,13 @@ def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = Fa
         f'{t["tab_" + x]}<span class="kbadge" title="Alt+{i + 1}" aria-hidden="true">K{i + 1}</span></button>'
         for i, x in enumerate(TABS)
     )
+    # The bridge carries catalog placeholders (Magnet toggle texts); this page has no catalog pass of its own.
+    bridge = _FAMILY_BRIDGE
+    for key in ("ui.magnet.on", "ui.magnet.off"):
+        bridge = bridge.replace("{{" + key + "}}", i18n.translate(key, code, i18n.PLAIN))
     out = _TEMPLATE
     repl = {
-        "__LANG__": code, "__FAMILY_CSS__": "" if embedded else _FAMILY_CSS, "__HEADER__": header, "__BRIDGE__": "" if embedded else _FAMILY_BRIDGE, "__MODULE__": "" if embedded else _FAMILY_MODULE, "__TABS__": tabs,
+        "__LANG__": code, "__FAMILY_CSS__": "" if embedded else _FAMILY_CSS, "__HEADER__": header, "__BRIDGE__": "" if embedded else bridge, "__MODULE__": "" if embedded else _FAMILY_MODULE, "__TABS__": tabs,
         "__EMB__": "&amp;embed=1" if embedded else "", "__DE_ON__": "on" if code == "de" else "", "__EN_ON__": "on" if code == "en" else "",
         "__TITLE__": t["title"], "__LEFT__": t["left"], "__RIGHT__": t["right"], "__CENTER__": t["center"], "__TOGGLE_LEFT__": t["toggle_left"], "__TOGGLE_RIGHT__": t["toggle_right"],
         "__SETTINGS__": t["settings"], "__RESET_LAYOUT__": t["reset_layout"], "__SEARCH__": t["search"], "__LOADING__": t["loading"], "__SELECT_HINT__": t["select_hint"],

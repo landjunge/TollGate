@@ -96,3 +96,11 @@ def test_magnet_toggle_exists_only_with_the_native_handler_and_cannot_set_state(
     main = (MACOS / "main.swift").read_text(encoding="utf-8")
     assert 'Set(body.keys) == ["action"]' in main and 'body["action"] as? String == "toggle"' in main
     assert "FamilyWindowMagnet(window: window" in main
+
+
+def test_magnet_texts_are_translated_on_both_pages():
+    from tollgate import dashboard_html, workspace_html
+
+    for lang, marker in (("de", "Magnet an:"), ("en", "Magnet on:")):
+        for page in (dashboard_html.dashboard_html(lang), workspace_html.workspace_html(lang)):
+            assert marker in page and "{{ui.magnet" not in page

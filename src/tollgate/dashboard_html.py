@@ -1473,7 +1473,12 @@ window.__tgFamilySwitch = function(appId) {
   window.__tgMagnet = function(on) { last = !!on; show(last); };
   document.addEventListener("DOMContentLoaded", function() {
     button = document.createElement("button"); button.type = "button"; button.className = "tg-magnet-toggle";
-    button.innerHTML = '<svg viewBox="0 0 17 17" width="17" height="17" aria-hidden="true"><path d="M4 10.5V6.5C4 .5 13 .5 13 6.5V10.5M4 13.1V15M13 13.1V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 17 17"); svg.setAttribute("width", "17"); svg.setAttribute("height", "17");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", "M4 10.5V6.5C4 .5 13 .5 13 6.5V10.5M4 13.1V15M13 13.1V15"); path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "2"); path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path); button.appendChild(svg);
     button.addEventListener("click", function() { handler.postMessage({action: "toggle"}); });
     document.body.appendChild(button);
     if (last !== null) show(last);
