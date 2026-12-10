@@ -656,13 +656,14 @@ def dashboard_static(name: str):
     from fastapi.responses import Response
 
     if not re.fullmatch(
-        r"(networkpunkt-appbar[a-z-]*\.(js|css)|networkpunkt-product-header\.js|networkpunkt\.css|networkpunkt-appbar-assets\.json|np-appbar-[a-z0-9-]+-256\.png|tollgate-family-row\.js|kiros-product-icon\.svg)",
+        r"(networkpunkt-appbar[a-z-]*\.(js|css)|networkpunkt-product-header\.js|networkpunkt\.css|networkpunkt-appbar-assets\.json|np-appbar-[a-z0-9-]+-256\.png|tollgate-family-row\.js|tollgate-showbox\.js|showbox\.(mjs|css)|kiros-product-icon\.svg)",
         name,
     ):
         raise HTTPException(status_code=404, detail="not found")
     path = files("tollgate").joinpath("static/np", name)
     types = {
         "js": "text/javascript",
+        "mjs": "text/javascript",
         "css": "text/css",
         "png": "image/png",
         "json": "application/json",

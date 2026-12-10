@@ -21,7 +21,7 @@ LABELS = {
         "title": "Kosten & Anbieter", "left": "Anbieter, Konten, Abos und Modelle", "right": "Details", "center": "Übersichten",
         "toggle_left": "Linke Seitenleiste ein-/ausblenden", "toggle_right": "Rechte Seitenleiste ein-/ausblenden", "settings": "Einstellungen",
         "reset_layout": "Ansicht zurücksetzen", "search": "Suchen …", "providers": "Anbieter", "accounts": "Konten", "account": "Konto", "models": "Modelle", "plans": "Abos",
-        "tab_cost": "Kosten", "tab_usage": "Verbrauch", "tab_budget": "Budget", "tab_compare": "Vergleich",
+        "sb_left_main": "Anbieter", "sb_right_main": "Details", "sb_tab": "Showbox", "sb_setting_left": "Showbox-Tab links", "sb_setting_right": "Showbox-Tab rechts", "tab_cost": "Kosten", "tab_usage": "Verbrauch", "tab_budget": "Budget", "tab_compare": "Vergleich",
         "select_hint": "Wähle links einen Anbieter, ein Konto oder ein Modell.", "loading": "Lädt …", "empty": "Keine Daten", "unknown": "unbekannt",
         "q_measured": "gemessen", "q_derived": "berechnet", "q_estimated": "geschätzt", "q_unknown": "unbekannt", "q_observed": "beobachtet",
         "firm": "Fest", "estimated": "Geschätzt", "unknown_events": "Unbekannt", "events": "Ereignisse", "period": "Zeitraum", "provider": "Anbieter",
@@ -36,7 +36,7 @@ LABELS = {
         "title": "Costs & providers", "left": "Providers, accounts, plans and models", "right": "Details", "center": "Overviews",
         "toggle_left": "Show or hide the left sidebar", "toggle_right": "Show or hide the right sidebar", "settings": "Settings",
         "reset_layout": "Reset layout", "search": "Search …", "providers": "Providers", "accounts": "Accounts", "account": "Account", "models": "Models", "plans": "Plans",
-        "tab_cost": "Costs", "tab_usage": "Usage", "tab_budget": "Budget", "tab_compare": "Comparison",
+        "sb_left_main": "Providers", "sb_right_main": "Details", "sb_tab": "Showbox", "sb_setting_left": "Showbox tab left", "sb_setting_right": "Showbox tab right", "tab_cost": "Costs", "tab_usage": "Usage", "tab_budget": "Budget", "tab_compare": "Comparison",
         "select_hint": "Pick a provider, account or model on the left.", "loading": "Loading …", "empty": "No data", "unknown": "unknown",
         "q_measured": "measured", "q_derived": "derived", "q_estimated": "estimated", "q_unknown": "unknown", "q_observed": "observed",
         "firm": "Firm", "estimated": "Estimated", "unknown_events": "Unknown", "events": "Events", "period": "Period", "provider": "Provider",
@@ -57,11 +57,12 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>TollGate · __TITLE__</title>
 __FAMILY_CSS__
+<link rel="stylesheet" href="/static/np/showbox.css"/>
 <style>
 __NP_CSS__
 :root { --brand:#e77745; --bg:var(--np-canvas); --panel:var(--np-surface); --hover:var(--np-hover); --line:var(--np-divider); --line2:var(--np-control-border);
   --fg:var(--np-text); --muted:var(--np-muted); --ok:var(--np-success); --warn:var(--np-warning); --bad:var(--np-danger); --np-focus:var(--brand);
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --lw:280px; --rw:320px; color-scheme:dark; }
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color-scheme:dark; }
 * { box-sizing:border-box; }
 html,body { height:100%; }
 body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font-family:var(--np-font); font-size:var(--np-body); line-height:1.4; overflow:hidden; }
@@ -85,34 +86,37 @@ details.settings { position:relative; } details.settings > summary { list-style:
 details.settings > summary::-webkit-details-marker { display:none; }
 .settings-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:40; background:var(--panel); border:1px solid var(--line2); padding:.75rem; display:grid; gap:.6rem; min-width:260px; box-shadow:0 12px 32px rgba(0,0,0,.35); }
 .settings-panel label { display:flex; gap:.5rem; align-items:center; color:var(--muted); }
-.body { flex:1; min-height:0; display:grid; grid-template-columns:var(--lw) 6px minmax(0,1fr) 6px var(--rw); }
-.body.no-left { grid-template-columns:0 0 minmax(0,1fr) 6px var(--rw); } .body.no-right { grid-template-columns:var(--lw) 6px minmax(0,1fr) 0 0; } .body.no-left.no-right { grid-template-columns:0 0 minmax(0,1fr) 0 0; }
-.body.no-left #left,.body.no-left [data-side="left"] { display:none; } .body.no-right #right,.body.no-right [data-side="right"] { display:none; }
-#left { grid-column:1; } .resizer[data-side="left"] { grid-column:2; } #center { grid-column:3; } .resizer[data-side="right"] { grid-column:4; } #right { grid-column:5; }   /* explicit cells: a hidden pane must not shift the others */
+/* Family design 7bb627e45ec3: both side columns have the same fixed width of 292, no dragging. */
+.body { --side:292px; flex:1; min-height:0; display:grid; grid-template-columns:var(--side) minmax(0,1fr) var(--side); }
+.body.no-left { grid-template-columns:0 minmax(0,1fr) var(--side); } .body.no-right { grid-template-columns:var(--side) minmax(0,1fr) 0; } .body.no-left.no-right { grid-template-columns:0 minmax(0,1fr) 0; }
+.body.no-left #left { display:none; } .body.no-right #right { display:none; }
+#left { grid-column:1; } #center { grid-column:2; } #right { grid-column:3; }   /* explicit cells: a hidden pane must not shift the others */
 aside td,aside th { padding:.25rem .3rem; overflow-wrap:anywhere; }
 aside,main { min-width:0; overflow:auto; padding:.75rem; } aside { overflow-x:hidden; } aside { background:var(--panel); } main { background:var(--bg); }
-.resizer { cursor:col-resize; background:var(--line); } .resizer:hover,.resizer:focus-visible,.resizer.drag { background:var(--brand); }
 h2 { font-size:var(--np-meta); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:.9rem 0 .35rem; }
 input[type=search] { width:100%; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line2); padding:.35rem .5rem; border-radius:0; }
 ul.tree { list-style:none; margin:0; padding:0; } ul.tree li > button.node { width:100%; text-align:left; border:0; background:transparent; padding:.3rem .4rem; min-height:30px; display:flex; gap:.4rem; justify-content:space-between; }
 ul.tree li > button.node[aria-current="true"] { background:var(--hover); box-shadow:inset 2px 0 var(--brand); } ul.tree ul { list-style:none; margin:0 0 .3rem 1rem; padding:0; border-left:1px solid var(--line); }
 .sub button.node { color:var(--muted); font-size:var(--np-meta); } .count { color:var(--muted); font-size:var(--np-meta); }
 [role=tablist] { display:flex; gap:.25rem; border-bottom:1px solid var(--line); margin:-.75rem -.75rem .75rem; padding:.5rem .75rem 0; background:var(--panel); position:sticky; top:-.75rem; z-index:2; }
-[role=tab] { border:1px solid transparent; border-bottom:0; background:transparent; padding:.4rem .8rem; display:flex; gap:.45rem; align-items:center; }
-[role=tab][aria-selected=true] { background:var(--bg); border-color:var(--line2); border-top:2px solid var(--brand); }
+#tabs [role=tab] { border:1px solid transparent; border-bottom:0; background:transparent; padding:.4rem .8rem; display:flex; gap:.45rem; align-items:center; }
+#tabs [role=tab][aria-selected=true] { background:var(--bg); border-color:var(--line2); border-top:2px solid var(--brand); }
 .kbadge { font-family:var(--mono); font-size:11px; color:var(--muted); border:1px solid var(--line2); padding:0 .3rem; }
 table { width:100%; border-collapse:collapse; font-size:var(--np-meta); } th,td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--muted); font-weight:500; } td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; }
 .q { display:inline-block; font-size:11px; padding:0 .4rem; border:1px solid var(--line2); color:var(--muted); } .q-measured,.q-derived,.q-observed { color:var(--ok); border-color:var(--ok); } .q-estimated { color:var(--warn); border-color:var(--warn); } .q-unknown { color:var(--muted); border-style:dashed; }
 .bar { height:6px; background:var(--line); } .bar i { display:block; height:100%; background:var(--ok); } .bar.warn i { background:var(--warn); } .bar.exceeded i { background:var(--bad); }
 .note { color:var(--muted); font-size:var(--np-meta); } .err { color:var(--bad); }
 .card { border:1px solid var(--line); background:var(--panel); padding:.6rem .75rem; margin:.5rem 0; }
+.sbtabs { display:grid; grid-template-columns:1fr 1fr; gap:0; margin:0 0 .6rem; } .sbtabs[hidden] { display:none; }
+.sbtabs button { height:25px; border:1px solid var(--line2); border-radius:0; background:var(--panel); color:var(--muted); font:inherit; font-size:var(--np-meta); cursor:pointer; }
+.sbtabs button[aria-selected="true"] { color:var(--fg); border-color:var(--brand); } .sbtabs button:focus-visible { outline:2px solid var(--fg); outline-offset:1px; }
 .statusbar { flex:none; display:flex; gap:1rem; align-items:center; padding:.3rem .75rem; border-top:1px solid var(--line); background:var(--panel); font-size:var(--np-meta); color:var(--muted); flex-wrap:wrap; }
 .statusbar .warn { color:var(--warn); } .statusbar .bad { color:var(--bad); } .statusbar .grow { margin-left:auto; }
-@media (max-width:900px) { .body { grid-template-columns:0 0 minmax(0,1fr) 0 0; } #left,#right,.resizer { display:none; } .body.over-left #left,.body.over-right #right { display:block; position:fixed; z-index:30; top:110px; bottom:34px; width:min(86vw,360px); } .body.over-left #left { left:0; } .body.over-right #right { right:0; } }
+@media (max-width:900px) { .body { grid-template-columns:0 minmax(0,1fr) 0; } #left,#right { display:none; } .body.over-left #left,.body.over-right #right { display:block; position:fixed; z-index:30; top:110px; bottom:34px; width:min(86vw,360px); } .body.over-left #left { left:0; } .body.over-right #right { right:0; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
-<body class="np-ui" data-workspace>
+<body class="np-ui" data-workspace data-showbox-base="__SHOWBOX_BASE__">
 __HEADER__
 <div class="titlebar" role="toolbar" aria-label="__TITLE__">
   <button type="button" class="icon" id="toggleLeft" aria-pressed="true" aria-controls="left" title="__TOGGLE_LEFT__" aria-label="__TOGGLE_LEFT__">&#9703;</button>
@@ -120,23 +124,32 @@ __HEADER__
   <nav class="lang" aria-label="Language"><a href="?lang=de__EMB__" class="__DE_ON__" hreflang="de">DE</a> <a href="?lang=en__EMB__" class="__EN_ON__" hreflang="en">EN</a></nav>
   <details class="settings" id="settings"><summary aria-label="__SETTINGS__" title="__SETTINGS__">&#9881;</summary>
     <div class="settings-panel"><button type="button" id="resetLayout">__RESET_LAYOUT__</button>
+      <label><input type="checkbox" id="sbToggleleft"/> __SB_SETTING_LEFT__</label><label><input type="checkbox" id="sbToggleright"/> __SB_SETTING_RIGHT__</label>
       <label>__KEY__ <input id="apiKey" type="password" autocomplete="off" placeholder="desk"/></label><p class="note">__AUTH_HINT__</p></div></details>
   <button type="button" class="icon" id="toggleRight" aria-pressed="true" aria-controls="right" title="__TOGGLE_RIGHT__" aria-label="__TOGGLE_RIGHT__">&#9704;</button>
 </div>
 <div class="body" id="body">
-  <aside id="left" aria-label="__LEFT__"><input type="search" id="filter" placeholder="__SEARCH__" aria-label="__SEARCH__"/><div id="tree"><p class="note">__LOADING__</p></div></aside>
-  <div class="resizer" role="separator" aria-orientation="vertical" aria-label="__LEFT__" tabindex="0" data-side="left"></div>
+  <aside id="left" aria-label="__LEFT__">
+    <div class="sbtabs" role="tablist" aria-label="Showbox" id="sbTabsleft"><button type="button" role="tab" id="sbMainleft" aria-controls="sbPaneMainleft" aria-selected="true">__SB_LEFT_MAIN__</button><button type="button" role="tab" id="sbShowleft" aria-controls="sbPaneShowleft" aria-selected="false" tabindex="-1">__SB_TAB__</button></div>
+    <div id="sbPaneMainleft" role="tabpanel"><input type="search" id="filter" placeholder="__SEARCH__" aria-label="__SEARCH__"/><div id="tree"><p class="note">__LOADING__</p></div></div>
+    <div id="sbPaneShowleft" role="tabpanel" hidden><div id="sbHostleft"></div></div></aside>
   <main id="center" aria-label="__CENTER__">
     <div role="tablist" aria-label="__CENTER__" id="tabs">__TABS__</div>
     <section id="panel" role="tabpanel" tabindex="0"><p class="note">__LOADING__</p></section>
   </main>
-  <div class="resizer" role="separator" aria-orientation="vertical" aria-label="__RIGHT__" tabindex="0" data-side="right"></div>
-  <aside id="right" aria-label="__RIGHT__"><div id="detail"><p class="note">__SELECT_HINT__</p></div></aside>
+  <aside id="right" aria-label="__RIGHT__">
+    <div class="sbtabs" role="tablist" aria-label="Showbox" id="sbTabsright"><button type="button" role="tab" id="sbMainright" aria-controls="sbPaneMainright" aria-selected="true">__SB_RIGHT_MAIN__</button><button type="button" role="tab" id="sbShowright" aria-controls="sbPaneShowright" aria-selected="false" tabindex="-1">__SB_TAB__</button></div>
+    <div id="sbPaneMainright" role="tabpanel"><div id="detail"><p class="note">__SELECT_HINT__</p></div></div>
+    <div id="sbPaneShowright" role="tabpanel" hidden><div id="sbHostright"></div></div></aside>
 </div>
 <footer class="statusbar" role="status" aria-live="polite"><span id="stSync">__LOADING__</span><span id="stCounts"></span><span id="stWarn"></span>
   <span class="grow"></span><button type="button" id="syncNow">__SYNC_NOW__</button></footer>
 __BRIDGE__
 __MODULE__
+<script type="module">
+import {mountSideShowboxes} from "/static/np/tollgate-showbox.js";
+mountSideShowboxes(document.body);
+</script>
 <script>
 const T = __T__;
 const TABS = __TAB_IDS__;
@@ -148,16 +161,12 @@ __LOGIC__
 # Pure logic: layout state + formatting. Kept free of DOM access so node can test it (tests/test_workspace_ui.py).
 LOGIC_PURE = r"""
 const LS_KEY = "tollgate.workspace.v1";
-const LAYOUT_DEFAULT = {leftVisible:true, rightVisible:true, leftW:280, rightW:320, tab:"cost", selected:null, group:"day"};
-const W_MIN = 180, W_MAX = 520;
-function clampW(v){ v = Number(v); if (!isFinite(v)) return null; return Math.min(W_MAX, Math.max(W_MIN, Math.round(v))); }
+const LAYOUT_DEFAULT = {leftVisible:true, rightVisible:true, tab:"cost", selected:null, group:"day"};
 function normLayout(raw){
   const o = Object.assign({}, LAYOUT_DEFAULT);
   if (!raw || typeof raw !== "object") return o;
   if (typeof raw.leftVisible === "boolean") o.leftVisible = raw.leftVisible;
   if (typeof raw.rightVisible === "boolean") o.rightVisible = raw.rightVisible;
-  const lw = clampW(raw.leftW); if (lw !== null) o.leftW = lw;
-  const rw = clampW(raw.rightW); if (rw !== null) o.rightW = rw;
   if (TABS.indexOf(raw.tab) >= 0) o.tab = raw.tab;
   if (raw.group === "day" || raw.group === "month") o.group = raw.group;
   if (raw.selected && typeof raw.selected === "object" && ["provider","account","model"].indexOf(raw.selected.type) >= 0 && typeof raw.selected.id === "string" && raw.selected.id.length < 200) o.selected = {type:raw.selected.type, id:raw.selected.id};
@@ -165,7 +174,6 @@ function normLayout(raw){
 }
 function loadLayout(store){ try { return normLayout(JSON.parse(store.getItem(LS_KEY))); } catch (_) { return normLayout(null); } }
 function saveLayout(store, st){ try { store.setItem(LS_KEY, JSON.stringify(st)); return true; } catch (_) { return false; } }
-function resizeBy(st, side, delta){ const o = Object.assign({}, st); if (side === "left") o.leftW = clampW(st.leftW + delta); else o.rightW = clampW(st.rightW + delta); return o; }
 function fmtUsd(micro){ if (micro === null || micro === undefined) return T.unknown; const d = Math.abs(micro) / 1e6; const body = d >= 1 ? d.toFixed(2) : d.toFixed(6).replace(/0+$/, "").replace(/\.$/, ".00"); return (micro < 0 ? "-" : "") + "$" + (body === "0" ? "0.00" : body); }
 function isNarrow(){ return typeof matchMedia === "function" && matchMedia("(max-width:900px)").matches; }
 function qualityLabel(q){ return T["q_" + q] || q; }
@@ -185,25 +193,13 @@ function chip(q){ return h("span", {class:"q q-" + q}, qualityLabel(q)); }
 function applyLayout(){
   const b = $("body");
   b.classList.toggle("no-left", !st.leftVisible); b.classList.toggle("no-right", !st.rightVisible);
-  b.style.setProperty("--lw", st.leftW + "px"); b.style.setProperty("--rw", st.rightW + "px");
   $("toggleLeft").setAttribute("aria-pressed", String(st.leftVisible)); $("toggleRight").setAttribute("aria-pressed", String(st.rightVisible));
-  document.querySelectorAll(".resizer").forEach(r => { const w = r.dataset.side === "left" ? st.leftW : st.rightW; r.setAttribute("aria-valuenow", w); r.setAttribute("aria-valuemin", W_MIN); r.setAttribute("aria-valuemax", W_MAX); });
 }
 function wireLayout(){
   // wide window: persistent show/hide; narrow window: the panes are overlays that the switches open and close (not persisted)
   $("toggleLeft").onclick = () => { if (isNarrow()) { $("body").classList.remove("over-right"); $("body").classList.toggle("over-left"); } else { st.leftVisible = !st.leftVisible; applyLayout(); persist(); } };
   $("toggleRight").onclick = () => { if (isNarrow()) { $("body").classList.remove("over-left"); $("body").classList.toggle("over-right"); } else { st.rightVisible = !st.rightVisible; applyLayout(); persist(); } };
   $("resetLayout").onclick = () => { st = normLayout(null); applyLayout(); persist(); renderAll(); };
-  document.querySelectorAll(".resizer").forEach(r => {
-    const side = r.dataset.side;
-    r.addEventListener("pointerdown", ev => { r.setPointerCapture(ev.pointerId); r.classList.add("drag"); const x0 = ev.clientX, w0 = side === "left" ? st.leftW : st.rightW;
-      const move = e => { const d = e.clientX - x0; st = resizeBy(Object.assign({}, st, side === "left" ? {leftW:w0} : {rightW:w0}), side, side === "left" ? d : -d); applyLayout(); };
-      const up = () => { r.classList.remove("drag"); r.removeEventListener("pointermove", move); r.removeEventListener("pointerup", up); persist(); };
-      r.addEventListener("pointermove", move); r.addEventListener("pointerup", up); });
-    r.addEventListener("keydown", ev => { const step = ev.shiftKey ? 48 : 16; let d = 0; if (ev.key === "ArrowLeft") d = -step; else if (ev.key === "ArrowRight") d = step; else if (ev.key === "Home") d = -1000; else if (ev.key === "End") d = 1000; else return;
-      ev.preventDefault(); st = resizeBy(st, side, side === "left" ? d : -d); applyLayout(); persist(); });
-    r.addEventListener("dblclick", () => { st = Object.assign({}, st, side === "left" ? {leftW:LAYOUT_DEFAULT.leftW} : {rightW:LAYOUT_DEFAULT.rightW}); applyLayout(); persist(); });
-  });
   $("apiKey").value = localStorage.getItem("tollgate_api_key") || "";
   $("apiKey").addEventListener("change", e => { try { localStorage.setItem("tollgate_api_key", e.target.value.trim()); } catch (_) {} renderAll(); });
 }
@@ -283,7 +279,7 @@ const PANELS = {
 };
 async function renderPanel(){
   const p = $("panel"); p.setAttribute("aria-labelledby", "tab-" + st.tab);
-  document.querySelectorAll("[role=tab]").forEach(t => { const on = t.dataset.tab === st.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll("#tabs [role=tab]").forEach(t => { const on = t.dataset.tab === st.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
   p.replaceChildren(h("p", {class:"note"}, T.loading));
   try { p.replaceChildren(...await PANELS[st.tab]()); } catch (e) { p.replaceChildren(h("p", {class:"err"}, e.message), e.status === 401 ? h("p", {class:"note"}, T.auth_hint) : null); }
 }
@@ -304,7 +300,7 @@ async function loadData(){
 }
 async function renderAll(){ await loadData(); renderTree(); await Promise.all([renderStatus(), renderDetail(), renderPanel()]); }
 function wireTabs(){
-  document.querySelectorAll("[role=tab]").forEach(t => { t.addEventListener("click", () => { st.tab = t.dataset.tab; persist(); renderPanel(); });
+  document.querySelectorAll("#tabs [role=tab]").forEach(t => { t.addEventListener("click", () => { st.tab = t.dataset.tab; persist(); renderPanel(); });
     t.addEventListener("keydown", ev => { const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0; if (!d) return; ev.preventDefault(); st.tab = nextTab(st.tab, d); persist(); renderPanel(); document.querySelector('[data-tab="' + st.tab + '"]').focus(); }); });
   document.addEventListener("keydown", ev => { if (!ev.altKey || ev.ctrlKey || ev.metaKey) return; const i = parseInt(ev.key, 10); if (i >= 1 && i <= TABS.length) { ev.preventDefault(); st.tab = TABS[i - 1]; persist(); renderPanel(); } });
   $("filter").addEventListener("input", renderTree);
@@ -312,6 +308,18 @@ function wireTabs(){
 }
 window.addEventListener("DOMContentLoaded", () => { wireLayout(); wireTabs(); applyLayout(); renderAll(); setInterval(renderStatus, 60000); });
 """
+
+
+# Showbox feed (family design, work plan 7bb627e45ec3): the same public server as ThreadDesk. An empty
+# TOLLGATE_SHOWBOX_BASE_URL switches the tabs off; nothing is requested until a Showbox tab is selected.
+DEFAULT_SHOWBOX_BASE_URL = "https://v2202608211799501333.goodsrv.de/showbox/v1/"
+
+
+def showbox_base_url() -> str:
+    import os
+    from html import escape
+
+    return escape(os.environ.get("TOLLGATE_SHOWBOX_BASE_URL", DEFAULT_SHOWBOX_BASE_URL).strip(), quote=True)
 
 
 def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = False) -> str:
@@ -334,7 +342,7 @@ def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = Fa
         "__EMB__": "&amp;embed=1" if embedded else "", "__DE_ON__": "on" if code == "de" else "", "__EN_ON__": "on" if code == "en" else "",
         "__TITLE__": t["title"], "__LEFT__": t["left"], "__RIGHT__": t["right"], "__CENTER__": t["center"], "__TOGGLE_LEFT__": t["toggle_left"], "__TOGGLE_RIGHT__": t["toggle_right"],
         "__SETTINGS__": t["settings"], "__RESET_LAYOUT__": t["reset_layout"], "__SEARCH__": t["search"], "__LOADING__": t["loading"], "__SELECT_HINT__": t["select_hint"],
-        "__SYNC_NOW__": t["sync_now"], "__AUTH_HINT__": t["auth_hint"], "__KEY__": "Key" if code == "en" else "Schlüssel",
+        "__SYNC_NOW__": t["sync_now"], "__AUTH_HINT__": t["auth_hint"], "__KEY__": "Key" if code == "en" else "Schlüssel", "__SB_LEFT_MAIN__": t["sb_left_main"], "__SB_RIGHT_MAIN__": t["sb_right_main"], "__SB_TAB__": t["sb_tab"], "__SB_SETTING_LEFT__": t["sb_setting_left"], "__SB_SETTING_RIGHT__": t["sb_setting_right"], "__SHOWBOX_BASE__": "" if embedded else showbox_base_url(),
         "__TAB_IDS__": json.dumps(list(TABS)), "__LOGIC__": LOGIC_PURE + LOGIC_DOM,
     }
     for k, v in repl.items():

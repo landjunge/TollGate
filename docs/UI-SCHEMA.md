@@ -66,3 +66,17 @@ The green toggle (top-right) exists only inside the native host: the WKWebView m
 `magnet` accepts exactly `{action:"toggle"}` from the verified dashboard origin, the host pushes
 the state back (`window.__tgMagnet`). Default on. The Swift fixture test covers the protocol; the
 on-screen window behaviour is accepted by the owner.
+
+## Workspace side columns and Showbox tabs
+
+Work plan `7bb627e45ec3`, design `d08b73529010` (#811). The workspace has two side columns of one
+fixed width of 292 each; the drag handles, their keyboard and double-click logic and the stored
+widths are gone (the title-bar switches stay). Each side carries an optional segmented tab row
+directly under the header: its regular content (Providers / Details) and **Showbox**. The player
+is the pinned `static/np/showbox.mjs` + `showbox.css`, a byte copy of ThreadDesk's module
+(SHA-256 of `showbox.mjs` is asserted in `tests/test_workspace_ui.py`); `tollgate-showbox.js`
+mounts it per side (`app` = `tollgate`, `seite` = `links`/`rechts`) only while the tab is selected
+and its column is visible, and destroys it otherwise, so nothing is requested before a Showbox tab
+is opened. **Settings → Showbox tab left/right** hide a row per side (stored per side, as is the
+selected tab). The feed is `TOLLGATE_SHOWBOX_BASE_URL` (default: the same public Showbox server as
+ThreadDesk); an empty value switches the tabs off. The embedded variant never shows them.
