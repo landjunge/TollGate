@@ -50,7 +50,7 @@ def prices(db):
 def test_sync_over_real_http_fills_the_local_copy(env):
     assert not C.status()["synced"] and C.status()["stale_warning"]
     st = C.sync_once()
-    assert st["synced"] and st["rev"] == 1 and st["prices"] == 451 and st["models"] == 135 and st["last_error"] is None and not st["stale_warning"] and st["age_s"] < 60
+    assert st["synced"] and st["rev"] == 1 and st["prices"] == 461 and st["models"] == 139 and st["last_error"] is None and not st["stale_warning"] and st["age_s"] < 60
     assert prices(C.open_local()) == prices(env["srv"])
 
 
@@ -69,7 +69,7 @@ def test_offline_server_down_keeps_the_copy_readable_and_records_the_error(env):
     before = prices(C.open_local())
     env["server"].should_exit = True; env["thread"].join(timeout=5)
     st = C.sync_once()
-    assert st["consecutive_failures"] == 1 and "unreachable" in st["last_error"] and st["synced"] and st["prices"] == 451
+    assert st["consecutive_failures"] == 1 and "unreachable" in st["last_error"] and st["synced"] and st["prices"] == 461
     assert prices(C.open_local()) == before
     st = C.sync_once()
     assert st["consecutive_failures"] == 2
@@ -81,7 +81,7 @@ def test_age_warning_is_information_only(env):
     old = "2020-01-01T00:00:00+00:00"
     db.execute("UPDATE sync_state SET last_ok_at=?", (old,)); db.close()
     st = C.status()
-    assert st["stale_warning"] and st["age_s"] > 7 * 86400 and st["prices"] == 451          # warned, data still served
+    assert st["stale_warning"] and st["age_s"] > 7 * 86400 and st["prices"] == 461          # warned, data still served
 
 
 def test_wrong_token_and_bad_token_file_are_recorded_not_raised(env, tmp_path):
@@ -136,10 +136,10 @@ def test_tollgate_routes_serve_the_local_copy_and_manual_sync(env):
     cl = TestClient(app)
     assert cl.get("/v1/provider-data/status").json()["synced"] is False
     out = cl.post("/v1/provider-data/sync").json()
-    assert out["synced"] and out["prices"] == 451
+    assert out["synced"] and out["prices"] == 461
     assert len(cl.get("/v1/provider-data/prices", params={"provider": "openrouter"}).json()) > 0
-    assert len(cl.get("/v1/provider-data/models").json()) == 135
+    assert len(cl.get("/v1/provider-data/models").json()) == 139
     env["server"].should_exit = True; env["thread"].join(timeout=5)
-    assert len(cl.get("/v1/provider-data/models").json()) == 135                              # server gone: still served
+    assert len(cl.get("/v1/provider-data/models").json()) == 139                              # server gone: still served
     again = cl.post("/v1/provider-data/sync").json()
-    assert again["consecutive_failures"] == 1 and again["prices"] == 451
+    assert again["consecutive_failures"] == 1 and again["prices"] == 461
