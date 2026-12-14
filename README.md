@@ -42,7 +42,11 @@
 <!-- family-discovery-v1 -->
 ## Start here
 
-Start with the source ZIP and the installation guide below to try model routing and budget controls. Keep the documented limits in mind before using it with production traffic.
+**Set limits for what your AI can call and spend.**
+
+Think of TollGate as a spending limit and a checkpoint in front of connected AI services. For example, if an agent keeps asking the same tool for help, TollGate can stop repeated calls that pass through it. It can also explain why a call was allowed or blocked. Calls made directly to a provider outside TollGate are not covered.
+
+In the Family, [4AllPass](https://github.com/landjunge/4AllPass) handles credentials and TollGate handles call limits and model routing. You can try TollGate from source, including a demo without provider keys. The coordinated workflow across the Family is still in development.
 
 [KiraBridge Family overview](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
 
