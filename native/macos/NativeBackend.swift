@@ -32,14 +32,24 @@ struct NativeBackendRuntime {
     let executable: URL
     let bootstrap: String
 
-    init?(resources: URL?) {
+    init?(resources: URL?, home: URL = FileManager.default.homeDirectoryForCurrentUser) {
         guard let resources,
-              let runtime = try? String(contentsOf: resources.appendingPathComponent("runtime-python.txt"), encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              runtime.hasPrefix("/"), FileManager.default.isExecutableFile(atPath: runtime) else {
+              let selected = try? String(contentsOf: resources.appendingPathComponent("runtime-python.txt"), encoding: .utf8)
+                .trimmingCharacters(in: .newlines) else { return nil }
+        // Exactly one relocatable contract. Never search PATH or resolve a venv
+        // symlink to its system interpreter before executing it.
+        let runtime: URL
+        if selected == "~/tollgate/.venv/bin/python" {
+            runtime = home.appendingPathComponent("tollgate/.venv/bin/python")
+        } else if selected.hasPrefix("/") {
+            runtime = URL(fileURLWithPath: selected)
+        } else {
             return nil
         }
-        executable = URL(fileURLWithPath: runtime)
+        var directory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: runtime.path, isDirectory: &directory),
+              !directory.boolValue, FileManager.default.isExecutableFile(atPath: runtime.path) else { return nil }
+        executable = runtime
         bootstrap = resources.appendingPathComponent("backend/backend_host.py").path
     }
 

@@ -1,0 +1,79 @@
+name: TollGate Intel candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full reviewed commit SHA of the selected ref (40 lowercase hex digits)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-candidate-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Require the reviewed dispatch commit and first attempt
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$(uname -m)" == x86_64 ]] || exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify the checkout and reconstruct the original icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$REVIEWED_SHA" ]] || exit 1
+          status=$(git status --porcelain)
+          [[ -z "$status" ]] || exit 1
+          bash native/macos/intel_icon.sh "$RUNNER_TEMP/icon"
+
+      - name: Build the signed candidate once
+        shell: bash
+        env:
+          TOLLGATE_PYTHON: '~/tollgate/.venv/bin/python'
+          TOLLGATE_ICNS: ${{ runner.temp }}/icon/TollGate.icns
+          TOLLGATE_APP_OUT: ${{ runner.temp }}/candidate/TollGate.app
+          TOLLGATE_EVIDENCE_OUT: ${{ runner.temp }}/candidate/bundle-check.json
+        run: python3 -IB native/macos/build_candidate.py
+
+      - name: Verify the archived app and record SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier="$GITHUB_WORKSPACE/native/macos/verify_intel.py"
+          mkdir "$RUNNER_TEMP/artifacts" "$RUNNER_TEMP/restored"
+          cd "$RUNNER_TEMP/artifacts"
+          zip="TollGate-Intel-$REVIEWED_SHA.zip"
+          ditto -c -k --norsrc --keepParent "$RUNNER_TEMP/candidate/TollGate.app" "$zip"
+          ditto -x -k "$zip" "$RUNNER_TEMP/restored"
+          app="$RUNNER_TEMP/restored/TollGate.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          [[ "$(lipo -archs "$app/Contents/MacOS/TollGateHost")" == x86_64 ]] || exit 1
+          python3 -IB "$verifier" "$app" "$RUNNER_TEMP/candidate/bundle-check.json" "$REVIEWED_SHA" > verified.json
+          shasum -a 256 "$zip" verified.json > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TollGate-Intel-${{ github.sha }}
+          path: ${{ runner.temp }}/artifacts/
+          if-no-files-found: error
+          compression-level: 0

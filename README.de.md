@@ -61,6 +61,8 @@ Im nativen macOS-Dashboard sitzt der Magnetschalter in der Kopfzeile neben „We
 
 Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.
 
+Der [manuelle Intel-Workflow](.github/workflows/intel-candidate.yml) erwartet die vollständige geprüfte Commit-SHA des gewählten Git-Stands. Das Actions-Artefakt enthält die ad hoc signierte App für macOS 13+ als ZIP, Prüfbericht und SHA-256-Prüfsummen. Es wird kein Release veröffentlicht. Die App erwartet ein vorhandenes `~/tollgate/.venv/bin/python` im Home des aktuellen Benutzers und führt vor dem Backendstart `--check` aus. [Laufzeit und Prüfung](native/macos/README.md#intel-kandidat)
+
 ## Installation
 
 Mit Python 3.11+ und der passenden [Lizenz](LICENSE) lässt sich die lokale Protect-Demo aus dem Quellordner starten:

@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+HOME_RUNTIME = "~/tollgate/.venv/bin/python"
 
 
 def run(*args, cwd=None):
@@ -46,6 +47,64 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def runtime_contract(selected, native):
+    if selected == HOME_RUNTIME:
+        # Only the target user's host can check that user's venv.
+        return {"check": "required_at_launch", "minimum_python": "3.11"}
+    runtime = Path(selected)
+    if (
+        not runtime.is_absolute()
+        or not runtime.is_file()
+        or not os.access(runtime, os.X_OK)
+        or "\n" in selected
+        or "\r" in selected
+    ):
+        raise ValueError("Select an executable absolute Python path or " + HOME_RUNTIME)
+    return json.loads(
+        run(selected, "-I", "-B", str(native / "backend_host.py"), "--check").stdout
+    )
+
+
+def portable_appbar(directory):
+    # Keep upstream asset provenance and hashes, excluding local checkout names.
+    manifest = directory / "networkpunkt-appbar-assets.json"
+    checksums = directory / "networkpunkt-appbar-SHA256SUMS"
+    old = sha(manifest) + "  " + manifest.name
+    lines = checksums.read_text().splitlines()
+    if lines.count(old) != 1:
+        raise ValueError("Unexpected appbar manifest checksum")
+    data = json.loads(manifest.read_text())
+    for item in data["files"]:
+        item.pop("originalLocalRepository", None)
+    manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    lines[lines.index(old)] = sha(manifest) + "  " + manifest.name
+    checksums.write_text("\n".join(lines) + "\n")
+
+
+def check_portable_paths(app):
+    paths = {"/Users/", "/home/", "/private/var/folders/", "/var/folders/", str(ROOT)}
+    for name in (
+        "RUNNER_TEMP",
+        "RUNNER_WORKSPACE",
+        "GITHUB_WORKSPACE",
+        "RUNNER_TOOL_CACHE",
+    ):
+        if value := os.environ.get(name):
+            paths.add(value)
+    forbidden = [
+        p.encode(encoding)
+        for p in paths
+        for encoding in ("utf-8", "utf-16le", "utf-16be")
+    ]
+    for path in app.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Unexpected bundle symlink")
+        if path.is_file():
+            content = path.read_bytes()
+            if any(marker in content for marker in forbidden):
+                raise ValueError(f"Local path in {path.relative_to(app)}")
+
+
 def main():
     if sys.version_info < (3, 11):  # noqa: UP036 - separate external build interpreter
         raise SystemExit("Build requires Python 3.11+; set TOLLGATE_BUILD_PYTHON")
@@ -60,31 +119,35 @@ def main():
     pin = clean_source()
     if sys.platform != "darwin":
         raise ValueError("Native macOS build required")
-    runtime = Path(os.environ["TOLLGATE_PYTHON"]).absolute()
+    runtime = os.environ["TOLLGATE_PYTHON"]
     icon = Path(os.environ["TOLLGATE_ICNS"]).absolute()
-    if (
-        not os.access(runtime, os.X_OK)
-        or not icon.is_file()
-        or icon.read_bytes()[:4] != b"icns"
-    ):
-        raise ValueError("Explicit existing Python and original ICNS are required")
+    if not icon.is_file() or icon.read_bytes()[:4] != b"icns":
+        raise ValueError("Original ICNS required")
     original_icon_sha = sha(icon)
     original_license_sha = sha(ROOT / "LICENSE")
-    prerequisites = json.loads(
-        run(str(runtime), "-I", "-B", str(native / "backend_host.py"), "--check").stdout
+    prerequisites = runtime_contract(runtime, native)
+    source_files = (
+        "FamilySwitch.swift",
+        "FamilyWindowMagnet.swift",
+        "NativeBackend.swift",
+        "main.swift",
     )
-    source_files = [
-        str(native / name)
-        for name in ("FamilySwitch.swift", "FamilyWindowMagnet.swift", "NativeBackend.swift", "main.swift")
-    ]
     with tempfile.TemporaryDirectory(prefix="tollgate-candidate-") as temporary:
         app = Path(temporary) / "TollGate.app"
         macos, resources = app / "Contents/MacOS", app / "Contents/Resources"
         macos.mkdir(parents=True)
         resources.mkdir()
         target = ["-target", "x86_64-apple-macos13.0"]
-        run("swiftc", *target, "-typecheck", *source_files)
-        run("swiftc", *target, "-O", *source_files, "-o", str(macos / "TollGateHost"))
+        run("swiftc", *target, "-typecheck", *source_files, cwd=native)
+        run(
+            "swiftc",
+            *target,
+            "-O",
+            *source_files,
+            "-o",
+            str(macos / "TollGateHost"),
+            cwd=native,
+        )
         shutil.copy2(native / "Info.plist", app / "Contents/Info.plist")
         shutil.copy2(icon, resources / "TollGate.icns")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")
@@ -93,6 +156,8 @@ def main():
             resources / "backend/src/tollgate",
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
+        if runtime == HOME_RUNTIME:
+            portable_appbar(resources / "backend/src/tollgate/static/np")
         shutil.copy2(native / "backend_host.py", resources / "backend/backend_host.py")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE")
         (resources / "runtime-python.txt").write_text(str(runtime) + "\n")
@@ -118,6 +183,8 @@ def main():
             raise ValueError("Original ICNS changed during build")
         if sha(out / "Contents/Resources/LICENSE-TollGate.txt") != original_license_sha:
             raise ValueError("Product LICENSE changed during build")
+        if runtime == HOME_RUNTIME:
+            check_portable_paths(out)
         result = {
             "kind": "local-macos-candidate",
             "source_pin": pin,

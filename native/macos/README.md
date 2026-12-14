@@ -46,7 +46,8 @@ Resultat; seine Peer-Prüfung bleibt davon getrennt.
 Das Bundle enthält Backend-**Sources**, keinen eigenständigen Python-Runtime.
 Erforderlich ist eine explizit gewählte vorhandene Python-3.11+-Umgebung mit
 FastAPI >= 0.110, Uvicorn >= 0.27 und Pydantic >= 2.0 aus `pyproject.toml`.
-Der Build und der Host prüfen die Imports, installieren aber nichts. Fehlt die
+Bei einem absoluten Interpreterpfad prüfen Build und Host die Imports.
+Beim Home-Pfad prüft der Host auf dem Zielgerät. Beide Wege installieren nichts. Fehlt die
 Umgebung oder eine Abhängigkeit, wird verständlich abgebrochen. Ein anderer
 Interpreter, ein globales pip oder ein fremder Server sind kein Fallback.
 Ein anderer Rechner benötigt diese Voraussetzung erneut; dieser Kandidat ist
@@ -70,6 +71,30 @@ Applications-Ziele sind gesperrt. Der Beleg nennt Quellcommit, `source_dirty:
 false`, tatsächliche Architektur, Binär-/Originalicon-Hashes, Signaturprüfung,
 externe Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
 Installer oder produktiver Schreibpfad gehört zum Build.
+
+### Intel-Kandidat
+
+Der Workflow `intel-candidate.yml` läuft ausschließlich manuell auf `macos-15-intel`.
+Sobald er im Standardbranch verfügbar ist, den geprüften Branch oder Tag wählen
+und dessen vollständige 40-stellige Commit-SHA als `reviewed_sha` angeben.
+Der erste Versuch prüft die SHA gegen Dispatch und Checkout. Er erzeugt genau
+einen Kandidaten. Ein erneuter Versuch desselben Laufs bricht vor dem Bau ab.
+Ein neuer manueller Auftrag ist ein eigener Lauf.
+
+Der Workflow prüft sieben dunkle Original-PNGs aus Git und die daraus mit
+`iconutil` erzeugte ICNS-Datei. Nach dem Entpacken prüft er Signatur, Architektur
+und alle Dateihashes. Das Actions-Artefakt enthält ZIP, `verified.json` und
+`SHA256SUMS`. Nach dem Entpacken des Artefakts prüft `shasum -a 256 -c SHA256SUMS`
+das innere ZIP und den Bericht. Die Ad-hoc-Signatur ist keine Notarisierung.
+
+Der ausdrücklich gewählte Wert `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'`
+bleibt wörtlich im Bundle. Bei lokalem Aufruf von `build.sh` zusätzlich
+`TOLLGATE_BUILD_PYTHON` auf das vorhandene Build-Python 3.11+ setzen.
+Erst der Host ergänzt das aktuelle Benutzer-Home und prüft diesen einen
+Interpreter mit `-I -B backend_host.py --check`. Die Importprüfung ist deshalb
+beim Paketbau als ausstehend markiert. Die Suche nach anderen Interpretern
+und eine automatische Installation sind ausgeschlossen. Der absolute Pfad
+im Beispiel oben bleibt verfügbar.
 
 ## EN
 
@@ -144,7 +169,8 @@ The bundle ships backend **sources**, not a self-contained Python runtime. Suppl
 an existing Python 3.11+ environment with the `pyproject.toml` dependencies and the
 original existing ICNS via the build variables above. No installation or global
 pip fallback occurs. Missing prerequisites fail visibly. The external interpreter
-is required on the target machine; its observed dependency versions are recorded.
+is required on the target machine. With an explicit absolute path, the builder
+checks and records the observed dependency versions.
 
 Build requires clean committed source, full macOS typechecking, ad-hoc signing
 and strict signature verification. It refuses existing outputs and Applications
@@ -153,3 +179,26 @@ actual architecture, binary/icon hashes, runtime prerequisites and every bundle
 file hash. Building never launches or installs the product. Linux CI skips only
 the Cocoa host check; the actual Foundation Swift receipt/IPC fixture runs wherever
 Swift is available. On macOS the compiler and full host check are mandatory.
+
+### Intel candidate
+
+Once the workflow is available on the default branch, manually dispatch
+`intel-candidate.yml` on the reviewed ref with its full 40-character commit
+SHA as `reviewed_sha`. The workflow compares the dispatch and checkout with
+that SHA on `macos-15-intel`. It builds one candidate on the first attempt.
+Rerunning that run stops before building. A new dispatch is a separate run.
+
+Seven pinned dark PNGs feed `iconutil`. The required Intel ICNS SHA-256 is
+`b89fb85cfa4a0e9d6dcd432307adc9ef9063513283ec32fe416035ae8de57e7b`.
+The workflow checks the extracted app's signature, architecture and every
+file hash. Extract the Actions artifact and run `shasum -a 256 -c SHA256SUMS`
+to verify the inner ZIP and `verified.json`. The app is ad hoc signed and
+has no notarization. The workflow publishes no release.
+
+The explicit selector `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'` stays
+literal in the bundle. For local use with `build.sh`, also set
+`TOLLGATE_BUILD_PYTHON` to an existing Python 3.11+ build interpreter.
+The host resolves the selector against the current user's home and runs
+`-I -B backend_host.py --check` before backend launch. The package records
+this check as pending until launch. No interpreter search or installation
+occurs. The existing absolute path option remains available.

@@ -61,6 +61,8 @@ In the native macOS dashboard, the magnet toggle sits in the header alongside â€
 
 The source version is **1.0.12**. The [announcement release](https://github.com/landjunge/TollGate/releases/tag/announce-public) has no installer assets. The source ZIP above is the starting point for a local setup.
 
+The [manual Intel workflow](.github/workflows/intel-candidate.yml) takes the full reviewed commit SHA of the selected ref and produces an ad hoc signed macOS 13+ ZIP, verification report and SHA-256 checksums as a workflow artifact. It publishes no release. The app expects an existing `~/tollgate/.venv/bin/python` in the current user's home and runs `--check` before starting the backend. [Runtime and verification](native/macos/README.md#intel-candidate)
+
 ## Installation
 
 With Python 3.11+ and permission under the [license](LICENSE), run the local Protect demo from the source checkout:
