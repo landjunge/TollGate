@@ -51,6 +51,12 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 | Experimental | The workflow guard records reservations, stops and usage for connected adapters. Its synthetic demo runs without provider keys. A provider tariff database with a server, daily updates, offline sync, cost and budget accounting and a cost workspace (`/workspace`) is in development and runs only when configured. The macOS AppKit host and Family embedding are development work. |
 | Planned | A live, coordinated workflow with KiraBridge and 4AllPass, plus verified usage visibility for additional provider plans. |
 
+### Model catalogue and macOS dashboard
+
+In [catalogue mode](docs/MCP.md#central-model-catalogue), `--catalog-only` exposes just the read-only `keys_kiros_capabilities` query. The [Groq dataset](docs/research/providers/groq.json) covers four models. It includes published rates for GPT-OSS 120B and 20B. Enterprise rates for both Llama models remain unknown. TollGate does not count them as zero cost.
+
+In the native macOS dashboard, the magnet toggle sits in the header alongside “More tools”.
+
 ## Downloads
 
 The source version is **1.0.12**. The [announcement release](https://github.com/landjunge/TollGate/releases/tag/announce-public) has no installer assets. The source ZIP above is the starting point for a local setup.
