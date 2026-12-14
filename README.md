@@ -55,6 +55,8 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 
 A [K07 usage report](docs/contracts/kiros-tollgate-v1.md) can include an optional `work_id` (`tw-` followed by 32 lowercase hexadecimal digits). TollGate stores this reference separately when it first records the receipt. Keep the same `evidence_ref` when retrying a report after a lost response. A conflicting reference returns `duplicate: true` and `work_id_status: conflict`. A receipt originally recorded without a work ID stays unbound. The reference grants no permissions and has no effect on prices or billing.
 
+The local Python recorder accepts an optional `work_id` keyword on `record_usage`. The usage audit entry retains a valid reference. Free-form metadata cannot set it. It grants no permissions and does not deduplicate calls or change counters.
+
 ### Model catalogue and macOS dashboard
 
 In [catalogue mode](docs/MCP.md#central-model-catalogue), `--catalog-only` exposes just the read-only `keys_kiros_capabilities` query. The [Groq dataset](docs/research/providers/groq.json) covers four models. It includes published rates for GPT-OSS 120B and 20B. Enterprise rates for both Llama models remain unknown. TollGate does not count them as zero cost.
