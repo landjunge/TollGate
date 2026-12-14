@@ -52,6 +52,8 @@ In der Family verwaltet [4AllPass](https://github.com/landjunge/4AllPass) die Zu
 
 **Mitmachen:** [Offene Aufgaben und Fehler ansehen](https://github.com/landjunge/TollGate/issues).
 
+**Erste Aufgaben zum Mitmachen:** [Demo ohne Schlüssel ausprobieren](https://github.com/landjunge/TollGate/issues/98) · [Quellarchiv besser erklären](https://github.com/landjunge/TollGate/issues/99).
+
 ## Nutzen
 
 TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gateway laufen. Es kann wiederholte Aufrufe stoppen, Nutzungsgrenzen anwenden und zeigen, warum ein Aufruf erlaubt oder blockiert wurde. Das hilft etwa, wenn ein Agent dasselbe Werkzeug immer wieder aufruft. Anbieterrechnungen und fremde Terminalprozesse liegen außerhalb dieser Kontrolle.
