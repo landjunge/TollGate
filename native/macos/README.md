@@ -74,12 +74,18 @@ Installer oder produktiver Schreibpfad gehört zum Build.
 
 ### Intel-Kandidat
 
-Der Workflow `intel-candidate.yml` läuft ausschließlich manuell auf `macos-15-intel`.
-Sobald er im Standardbranch verfügbar ist, den geprüften Branch oder Tag wählen
-und dessen vollständige 40-stellige Commit-SHA als `reviewed_sha` angeben.
-Der erste Versuch prüft die SHA gegen Dispatch und Checkout. Er erzeugt genau
-einen Kandidaten. Ein erneuter Versuch desselben Laufs bricht vor dem Bau ab.
-Ein neuer manueller Auftrag ist ein eigener Lauf.
+Nach erfolgreichen Pflichtprüfungen legt der zuständige Maintainer einmalig
+den Remote-Branch `build/intel-<sha>` direkt am geprüften Commit an. Für
+`<sha>` die vollständige Commit-ID aus 40 Zeichen (`0–9`, `a–f`) einsetzen.
+Das ist der einzige manuelle Auslöser von `intel-candidate.yml`. Der Workflow
+kann so bereits vor der Aufnahme in den Standardbranch laufen.
+
+Nur der erste Versuch des Erstellungs-Pushs darf auf `macos-15-intel` bauen.
+Branchsuffix, Push-Ziel, `github.sha` und Checkout müssen übereinstimmen.
+Tags, Updates, Force-Pushs und Wiederholungen sind ausgeschlossen.
+Es gibt keinen zweiten Weg über `workflow_dispatch`. Den Branch dauerhaft
+behalten und gegen Löschen schützen. Eine Neuanlage nach dem Löschen wäre
+für GitHub wieder ein Erstellungsereignis.
 
 Der Workflow prüft sieben dunkle Original-PNGs aus Git und die daraus mit
 `iconutil` erzeugte ICNS-Datei. Nach dem Entpacken prüft er Signatur, Architektur
@@ -182,11 +188,16 @@ Swift is available. On macOS the compiler and full host check are mandatory.
 
 ### Intel candidate
 
-Once the workflow is available on the default branch, manually dispatch
-`intel-candidate.yml` on the reviewed ref with its full 40-character commit
-SHA as `reviewed_sha`. The workflow compares the dispatch and checkout with
-that SHA on `macos-15-intel`. It builds one candidate on the first attempt.
-Rerunning that run stops before building. A new dispatch is a separate run.
+Once required checks pass, the designated maintainer creates the remote
+branch `build/intel-<sha>` once at the reviewed commit. Replace `<sha>` with
+the full 40-character commit ID (`0–9`, `a–f`). This is the only manual trigger
+for `intel-candidate.yml`. It works before the workflow reaches the default branch.
+
+Only the first attempt of the creation push can build on `macos-15-intel`.
+The branch suffix, push target, `github.sha` and checkout must match.
+Tags, updates, force pushes and reruns are excluded. There is no separate
+`workflow_dispatch` path. Keep the branch permanently and protect it from
+deletion. GitHub would treat recreation after deletion as a new creation event.
 
 Seven pinned dark PNGs feed `iconutil`. The required Intel ICNS SHA-256 is
 `b89fb85cfa4a0e9d6dcd432307adc9ef9063513283ec32fe416035ae8de57e7b`.

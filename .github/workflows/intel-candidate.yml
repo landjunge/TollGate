@@ -1,12 +1,8 @@
 name: TollGate Intel candidate
 
 on:
-  workflow_dispatch:
-    inputs:
-      reviewed_sha:
-        description: Full reviewed commit SHA of the selected ref (40 lowercase hex digits)
-        required: true
-        type: string
+  push:
+    branches: ['build/intel-*']
 
 permissions:
   contents: read
@@ -17,17 +13,33 @@ concurrency:
 
 jobs:
   package:
+    if: >-
+      github.event_name == 'push' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == '1' &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.event.after == github.sha &&
+      github.ref == format('refs/heads/build/intel-{0}', github.sha)
     runs-on: macos-15-intel
     timeout-minutes: 20
     env:
-      REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      REVIEWED_SHA: ${{ github.sha }}
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Require the reviewed dispatch commit and first attempt
+      - name: Verify the exact case-sensitive branch and first push
         shell: bash
+        env:
+          CREATED: ${{ github.event.created }}
+          DELETED: ${{ github.event.deleted }}
+          FORCED: ${{ github.event.forced }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          [[ "$CREATED" == true && "$DELETED" == false && "$FORCED" == false ]] || exit 1
+          [[ "$BEFORE" =~ ^0{40}$ && "$AFTER" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$GITHUB_REF" == "refs/heads/build/intel-$GITHUB_SHA" ]] || exit 1
           [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || exit 1
           [[ "$(uname -m)" == x86_64 ]] || exit 1
 

@@ -26,11 +26,27 @@ builder = load("build_candidate")
 verifier = load("verify_intel")
 
 
-def test_manual_dispatch_only_once_and_checked_archive():
-    assert (
-        WORKFLOW.split("on:\n", 1)[1].split("permissions:", 1)[0].splitlines()[0]
-        == "  workflow_dispatch:"
-    )
+def test_only_reserved_branch_creation_and_checked_archive():
+    trigger = WORKFLOW.split("on:\n", 1)[1].split("permissions:", 1)[0]
+    assert trigger.strip() == "push:\n    branches: ['build/intel-*']"
+    assert "workflow_dispatch" not in WORKFLOW
+    assert "inputs." not in WORKFLOW
+    job_gate = WORKFLOW.split("  package:", 1)[1].split("runs-on:", 1)[0]
+    for condition in (
+        "github.event_name == 'push'",
+        "github.event.created == true",
+        "github.event.deleted == false",
+        "github.event.forced == false",
+        "github.run_attempt == '1'",
+        f"github.event.before == '{'0' * 40}'",
+        "github.event.after == github.sha",
+        "github.ref == format('refs/heads/build/intel-{0}', github.sha)",
+    ):
+        assert condition in job_gate
+    assert "REVIEWED_SHA: ${{ github.sha }}" in WORKFLOW
+    assert "ref: ${{ github.sha }}" in WORKFLOW
+    assert "group: intel-candidate-${{ github.sha }}" in WORKFLOW
+    assert WORKFLOW.index("GITHUB_REF") < WORKFLOW.index("actions/checkout@")
     assert "runs-on: macos-15-intel" in WORKFLOW
     assert "permissions:\n  contents: read" in WORKFLOW
     assert "persist-credentials: false" in WORKFLOW
@@ -54,28 +70,56 @@ def test_manual_dispatch_only_once_and_checked_archive():
     )
 
 
+SHA = "abcdef0123456789" * 2 + "01234567"
+REF = "refs/heads/build/intel-"
+
+
 @pytest.mark.parametrize(
-    "sha,attempt,ok",
+    "override",
     [
-        ("a" * 40, "1", True),
-        ("b" * 40, "1", False),
-        ("a" * 7, "1", False),
-        ("a" * 40, "2", False),
-        ("$(exit 0)", "1", False),
+        {},
+        {"GITHUB_EVENT_NAME": "workflow_dispatch"},
+        {"GITHUB_EVENT_NAME": "create"},
+        {"GITHUB_RUN_ATTEMPT": "2"},
+        {"CREATED": "false"},
+        {"DELETED": "true"},
+        {"FORCED": "true"},
+        {"BEFORE": "b" * 40},
+        {"AFTER": "b" * 40},
+        {"REVIEWED_SHA": "b" * 40},
+        {"GITHUB_REF": "refs/tags/build/intel-" + SHA},
+        {"GITHUB_REF": "refs/heads/feat/orig-tg4-intel-package"},
+        {"GITHUB_REF": REF + "b" * 40},
+        {"GITHUB_REF": REF + SHA.upper()},
+        {"GITHUB_REF": REF + SHA[:7]},
+        {"GITHUB_REF": REF + SHA + "/extra"},
+        {"GITHUB_REF": REF + "$(exit 0)"},
+        *[
+            dict(GITHUB_REF=REF + bad, GITHUB_SHA=bad, REVIEWED_SHA=bad, AFTER=bad)
+            for bad in (SHA.upper(), SHA[:39], SHA + "0", "z" * 40)
+        ],
     ],
 )
-def test_dispatch_gate(sha, attempt, ok):
+def test_reserved_push_gate(override):
     guard = WORKFLOW.split("run: |", 1)[1].split('[[ "$(uname', 1)[0]
     result = subprocess.run(
         ["bash", "-c", guard],
         check=False,
         env={
-            "REVIEWED_SHA": sha,
-            "GITHUB_SHA": "a" * 40,
-            "GITHUB_RUN_ATTEMPT": attempt,
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_REF": REF + SHA,
+            "GITHUB_SHA": SHA,
+            "REVIEWED_SHA": SHA,
+            "CREATED": "true",
+            "DELETED": "false",
+            "FORCED": "false",
+            "BEFORE": "0" * 40,
+            "AFTER": SHA,
+            **override,
         },
     )
-    assert (result.returncode == 0) is ok
+    assert (result.returncode == 0) == (not override)
 
 
 def test_runtime_contract_has_no_runner_fallback(monkeypatch, tmp_path):
