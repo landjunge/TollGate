@@ -42,7 +42,11 @@
 <!-- family-discovery-v1 -->
 ## Einstieg
 
-Starte mit dem Quellarchiv und der Installationsanleitung unten, um Modellrouting und Budgetgrenzen auszuprobieren. Beachte die dokumentierten Grenzen, bevor du echten Produktivverkehr darüber leitest.
+**Bestimme, welche KI-Aufrufe erlaubt sind und wie viel sie kosten dürfen.**
+
+TollGate ist wie ein Ausgabenlimit mit einer Schranke davor. Wenn ein Agent zum Beispiel immer wieder dasselbe Werkzeug aufruft, kann TollGate diese Aufrufe stoppen und anzeigen, warum es sie erlaubt oder blockiert hat. Das gilt für Aufrufe, die durch TollGate laufen, nicht für Zugriffe am System vorbei.
+
+In der Family verwaltet [4AllPass](https://github.com/landjunge/4AllPass) die Zugänge. TollGate kümmert sich darum, welche Modelle genutzt werden und welche Grenzen gelten. Du kannst TollGate aus dem Quellcode ausprobieren, auch mit einer Demo ohne Anbieterschlüssel. Der durchgängige Ablauf mit den anderen Tools ist noch in Entwicklung.
 
 [KiraBridge Family: Übersicht](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
 
