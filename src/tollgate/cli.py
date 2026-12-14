@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> None:
     mcp_parser.add_argument(
         "--catalog-only",
         action="store_true",
-        help="Expose only the read-only model catalogue without loading provider keys.",
+        help=t("cmd.mcp.catalog_only"),
     )
     sub.add_parser("health", help=t("cmd.health"))
     sub.add_parser(

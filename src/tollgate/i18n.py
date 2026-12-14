@@ -94,6 +94,10 @@ CATALOG: dict[str, dict[str, str]] = {
         "de": "MCP-Server auf stdin/stdout starten",
         "en": "Run MCP stdio server",
     },
+    "cmd.mcp.catalog_only": {
+        "de": "Nur Lesezugriff auf den Modellkatalog anbieten, ohne Anbieterschlüssel zu laden.",
+        "en": "Expose only the read-only model catalogue without loading provider keys.",
+    },
     "cmd.health": {
         "de": "Zeigt, ob Tollgate hier läuft: wo seine Dateien liegen und "
               "wie es anmeldet",
