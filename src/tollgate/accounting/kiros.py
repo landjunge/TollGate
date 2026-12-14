@@ -7,6 +7,7 @@ what is estimated and what is unknown. Read-only except `report_outcome`.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 
 from tollgate.accounting import accounts as AC, budget as BU, costing, reports, usage
@@ -184,6 +185,53 @@ def report_outcome(adb, pdb, o: dict) -> dict:
     for k in ("task_id", "provider", "model", "success", "evidence_ref"):
         if o.get(k) in (None, ""):
             raise usage.UsageError(f"missing {k}")
+    work_id = o.get("work_id")
+    if work_id is None:
+        return _record_outcome(adb, pdb, o)
+    if not isinstance(work_id, str) or not re.fullmatch(r"tw-[0-9a-f]{32}", work_id):
+        raise usage.UsageError("invalid work_id")
+
+    # Keep the original v1 ledger and its evidence key intact. Only the first
+    # report may supply provenance. A retry can never attach it retroactively.
+    nested = adb.in_transaction
+    adb.execute("SAVEPOINT kiros_origin" if nested else "BEGIN IMMEDIATE")
+    try:
+        result = _record_outcome(adb, pdb, o)
+        event_id = result["event_id"]
+        if result["duplicate"]:
+            exists = adb.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='kiros_work_origin'"
+            ).fetchone()
+            original = exists and adb.execute(
+                "SELECT work_id FROM kiros_work_origin WHERE event_id=?", (event_id,)
+            ).fetchone()
+            if not original:
+                result["work_id_status"] = "unbound"
+            elif original[0] != work_id:
+                result["work_id_status"] = "conflict"
+            else:
+                result["work_id"] = work_id
+        else:
+            adb.execute(
+                "CREATE TABLE IF NOT EXISTS kiros_work_origin ("
+                "event_id INTEGER PRIMARY KEY REFERENCES usage_event(event_id), "
+                "work_id TEXT NOT NULL)"
+            )
+            adb.execute("INSERT INTO kiros_work_origin(event_id, work_id) VALUES (?, ?)",
+                        (event_id, work_id))
+            result["work_id"] = work_id
+        adb.execute("RELEASE kiros_origin" if nested else "COMMIT")
+        return result
+    except BaseException:
+        if nested:
+            adb.execute("ROLLBACK TO kiros_origin")
+            adb.execute("RELEASE kiros_origin")
+        elif adb.in_transaction:
+            adb.execute("ROLLBACK")
+        raise
+
+
+def _record_outcome(adb, pdb, o: dict) -> dict:
     ev = adb.execute("SELECT event_id,outcome FROM usage_event WHERE evidence_ref=?", (o["evidence_ref"],)).fetchone()
     want = "success" if o["success"] else "failure"
     if ev:

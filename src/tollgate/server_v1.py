@@ -1236,6 +1236,7 @@ class KirosOutcomeBody(BaseModel):
     model: str
     success: bool
     evidence_ref: str
+    work_id: str | None = Field(default=None, strict=True, pattern=r"^tw-[0-9a-f]{32}$")
     duration_ms: int | None = None
     tokens_in: int | None = None
     tokens_out: int | None = None

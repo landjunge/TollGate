@@ -51,6 +51,10 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 | Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Eine Anbieter-Tarifdatenbank mit Server, täglichen Aktualisierungen, Offline-Abgleich, Kosten- und Budgetbuchhaltung und einem Kostenbereich (`/workspace`) ist in Entwicklung und läuft nur, wenn sie eingerichtet ist. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
 
+### Herkunft eines Verbrauchsbelegs
+
+Eine [K07-Verbrauchsmeldung](docs/contracts/kiros-tollgate-v1.md) kann den KiraBridge-Auftrag als `work_id` angeben (`tw-` und 32 kleine Hexadezimalzeichen). TollGate speichert die Angabe separat bei der ersten Buchung. Nach einer verlorenen Antwort muss die Wiederholung dieselbe `evidence_ref` verwenden. Bei widersprüchlicher Zuordnung liefert TollGate `duplicate: true` und `work_id_status: conflict`. Belege ohne ursprüngliche Zuordnung bleiben ungebunden. Die Angabe erteilt keine Rechte und verändert weder Preise noch Abrechnung.
+
 ### Modellkatalog und macOS-Dashboard
 
 Im [Katalogmodus](docs/MCP.md#central-model-catalogue) bietet TollGate mit `--catalog-only` ausschließlich die schreibgeschützte Abfrage `keys_kiros_capabilities` an. Der [Groq-Datensatz](docs/research/providers/groq.json) umfasst vier Modelle. Für GPT-OSS 120B und 20B enthält er veröffentlichte Preise. Für die beiden Llama-Modelle bleiben die Enterprise-Preise unbekannt. TollGate setzt dafür keine Nullkosten an.
