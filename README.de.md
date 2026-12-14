@@ -39,6 +39,15 @@
 
 <p align="center"><strong>Eine Sicherheitsschranke für KI-Agenten.</strong></p>
 
+<!-- family-discovery-v1 -->
+## Einstieg
+
+Starte mit dem Quellarchiv und der Installationsanleitung unten, um Modellrouting und Budgetgrenzen auszuprobieren. Beachte die dokumentierten Grenzen, bevor du echten Produktivverkehr darüber leitest.
+
+[KiraBridge Family: Übersicht](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
+
+**Mitmachen:** [Offene Aufgaben und Fehler ansehen](https://github.com/landjunge/TollGate/issues).
+
 ## Nutzen
 
 TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gateway laufen. Es kann wiederholte Aufrufe stoppen, Nutzungsgrenzen anwenden und zeigen, warum ein Aufruf erlaubt oder blockiert wurde. Das hilft etwa, wenn ein Agent dasselbe Werkzeug immer wieder aufruft. Anbieterrechnungen und fremde Terminalprozesse liegen außerhalb dieser Kontrolle.

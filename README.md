@@ -39,6 +39,15 @@
 
 <p align="center"><strong>A safety gate for AI agents.</strong></p>
 
+<!-- family-discovery-v1 -->
+## Start here
+
+Start with the source ZIP and the installation guide below to try model routing and budget controls. Keep the documented limits in mind before using it with production traffic.
+
+[KiraBridge Family overview](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
+
+**Contribute:** [See open tasks and report issues](https://github.com/landjunge/TollGate/issues).
+
 ## What TollGate does
 
 TollGate checks model and tool calls routed through its configured gateway. It can stop repeated calls, apply usage limits and show why a call was allowed or blocked. This is useful when an agent keeps retrying the same tool. Provider invoices and unrelated terminal processes are outside that control.
