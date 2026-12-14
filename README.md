@@ -52,6 +52,8 @@ In the Family, [4AllPass](https://github.com/landjunge/4AllPass) handles credent
 
 **Contribute:** [See open tasks and report issues](https://github.com/landjunge/TollGate/issues).
 
+**Good first issues:** [Try the demo without credentials](https://github.com/landjunge/TollGate/issues/98) · [Clarify the source download](https://github.com/landjunge/TollGate/issues/99).
+
 ## What TollGate does
 
 TollGate checks model and tool calls routed through its configured gateway. It can stop repeated calls, apply usage limits and show why a call was allowed or blocked. This is useful when an agent keeps retrying the same tool. Provider invoices and unrelated terminal processes are outside that control.
