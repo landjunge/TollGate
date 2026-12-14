@@ -37,6 +37,12 @@
 <p align="center"><a href="https://github.com/landjunge/TollGate/archive/refs/heads/main.zip">Quellcode herunterladen / Download source ZIP</a></p>
 <!-- AUTO-DOWNLOADS:END -->
 
+### So startest du
+
+**Für TollGate gibt es noch kein fertiges Installationspaket.** Der Download oben enthält den Quellcode.
+
+Möchtest du die Kostenkontrolle ausprobieren? Folge der [Anleitung für die lokale Demo](#installation). Am Ende siehst du in der Übersicht, wo TollGate die wiederholten Aufrufe gestoppt hat.
+
 <p align="center"><strong>Eine Sicherheitsschranke für KI-Agenten.</strong></p>
 
 ## Nutzen
@@ -65,11 +71,16 @@ Im nativen macOS-Dashboard sitzt der Magnetschalter in der Kopfzeile neben „We
 
 **Buchung im Entwicklungsstand prüfen.** Die `work_id` verweist auf den Auftrag, die `evidence_ref` auf eine einzelne Verbrauchsmeldung. Zwei Aufrufe für denselben Auftrag können unterschiedliche Kosten verursachen. Vergleiche die Belege, bevor du die Beträge addierst.
 
+<details>
+<summary>Hinweise zu Downloads und Einrichtung</summary>
+
 ## Downloads
 
 Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.
 
 Der [manuelle Intel-Workflow](.github/workflows/intel-candidate.yml) akzeptiert nur die Erstanlage von `build/intel-<sha>` am geprüften Commit (40 kleine Hexadezimalzeichen). Der Branch bleibt dauerhaft reserviert. Nur der erste Versuch darf bauen. Das Actions-Artefakt enthält die ad hoc signierte App für macOS 13+ als ZIP, Prüfbericht und SHA-256-Prüfsummen. Es wird kein Release veröffentlicht. Die App erwartet ein vorhandenes `~/tollgate/.venv/bin/python` im Home des aktuellen Benutzers und führt vor dem Backendstart `--check` aus. [Laufzeit und Prüfung](native/macos/README.md#intel-kandidat)
+
+</details>
 
 ## Installation
 

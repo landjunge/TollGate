@@ -37,6 +37,12 @@
 <p align="center"><a href="https://github.com/landjunge/TollGate/archive/refs/heads/main.zip">Quellcode herunterladen / Download source ZIP</a></p>
 <!-- AUTO-DOWNLOADS:END -->
 
+### How to get started
+
+**TollGate does not yet have a ready-to-use installer.** The download above contains source code.
+
+Want to try cost controls? Follow the [local demo instructions](#installation). The dashboard shows where TollGate stopped repeated calls.
+
 <p align="center"><strong>A safety gate for AI agents.</strong></p>
 
 ## What TollGate does
@@ -65,11 +71,16 @@ In the native macOS dashboard, the magnet toggle sits in the header alongside â€
 
 **Checking a charge in the development version.** Use `work_id` to find the related assignment and `evidence_ref` to identify a specific usage report. Two separate calls for the same assignment can have different costs. Compare their receipts before adding the amounts.
 
+<details>
+<summary>Download and setup details</summary>
+
 ## Downloads
 
 The source version is **1.0.12**. The [announcement release](https://github.com/landjunge/TollGate/releases/tag/announce-public) has no installer assets. The source ZIP above is the starting point for a local setup.
 
 The [manual Intel workflow](.github/workflows/intel-candidate.yml) runs only on initial creation of `build/intel-<sha>` at the reviewed commit (40 lowercase hex digits). Keep this branch reserved permanently. Only the first attempt can build. The workflow produces an ad hoc signed macOS 13+ ZIP, verification report and SHA-256 checksums as a workflow artifact. It publishes no release. The app expects an existing `~/tollgate/.venv/bin/python` in the current user's home and runs `--check` before starting the backend. [Runtime and verification](native/macos/README.md#intel-candidate)
+
+</details>
 
 ## Installation
 
