@@ -61,6 +61,8 @@ In [catalogue mode](docs/MCP.md#central-model-catalogue), `--catalog-only` expos
 
 In the native macOS dashboard, the magnet toggle sits in the header alongside “More tools”.
 
+**Checking a charge in the development version.** Use `work_id` to find the related assignment and `evidence_ref` to identify a specific usage report. Two separate calls for the same assignment can have different costs. Compare their receipts before adding the amounts.
+
 ## Downloads
 
 The source version is **1.0.12**. The [announcement release](https://github.com/landjunge/TollGate/releases/tag/announce-public) has no installer assets. The source ZIP above is the starting point for a local setup.

@@ -9,13 +9,13 @@
 <p align="center">
   <a href="https://github.com/landjunge/KiraBridge/blob/main/README.de.md" title="KiraBridge"><img src="assets/readme/normalized/KiraBridge-small.svg" alt="KiraBridge" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/ThreadDesk#readme" title="ThreadDesk"><img src="assets/readme/normalized/ThreadDesk-small.svg" alt="ThreadDesk" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/ThreadDesk/blob/main/README.de.md" title="ThreadDesk"><img src="assets/readme/normalized/ThreadDesk-small.svg" alt="ThreadDesk" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/4AllPass#readme" title="4AllPass"><img src="assets/readme/normalized/4AllPass-small.svg" alt="4AllPass" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/4AllPass/blob/main/README.de.md" title="4AllPass"><img src="assets/readme/normalized/4AllPass-small.svg" alt="4AllPass" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/AgentAuthority#readme" title="Agent Authority"><img src="assets/readme/normalized/Agent-Authority-small.svg" alt="Agent Authority" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/AgentAuthority/blob/master/README.de.md" title="Agent Authority"><img src="assets/readme/normalized/Agent-Authority-small.svg" alt="Agent Authority" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/BlockDesign#readme" title="BlockDesign"><img src="assets/readme/normalized/BlockDesign-small.svg" alt="BlockDesign" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/BlockDesign/blob/main/README.de.md" title="BlockDesign"><img src="assets/readme/normalized/BlockDesign-small.svg" alt="BlockDesign" width="48" height="48"></a>
   &nbsp;
   <a href="https://github.com/landjunge/KirOS/blob/main/README.de.md" title="KirOS"><img src="assets/readme/normalized/KirOS-small.svg" alt="KirOS" width="48" height="48"></a>
 </p>
@@ -60,6 +60,8 @@ Eine [K07-Verbrauchsmeldung](docs/contracts/kiros-tollgate-v1.md) kann den KiraB
 Im [Katalogmodus](docs/MCP.md#central-model-catalogue) bietet TollGate mit `--catalog-only` ausschließlich die schreibgeschützte Abfrage `keys_kiros_capabilities` an. Der [Groq-Datensatz](docs/research/providers/groq.json) umfasst vier Modelle. Für GPT-OSS 120B und 20B enthält er veröffentlichte Preise. Für die beiden Llama-Modelle bleiben die Enterprise-Preise unbekannt. TollGate setzt dafür keine Nullkosten an.
 
 Im nativen macOS-Dashboard sitzt der Magnetschalter in der Kopfzeile neben „Weitere Werkzeuge“.
+
+**Buchung im Entwicklungsstand prüfen.** Die `work_id` verweist auf den Auftrag, die `evidence_ref` auf eine einzelne Verbrauchsmeldung. Zwei Aufrufe für denselben Auftrag können unterschiedliche Kosten verursachen. Vergleiche die Belege, bevor du die Beträge addierst.
 
 ## Downloads
 
