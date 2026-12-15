@@ -364,3 +364,33 @@ def test_explicit_continuation_reserves_one_successor_for_a_proven_unsent_call(t
         c.reserve_after_denial(successor, QUOTE)
     budget, = c.status(SCOPE)["budgets"]
     assert (budget["spent"], budget["reserved"]) == (31, 0)
+
+
+def test_workflow_budget_cli_sets_one_absolute_worker_limit(tmp_path, capsys):
+    from tollgate.cli import main
+
+    command = ["workflow-budget", SCOPE.project_id, SCOPE.workflow_id, "codex"]
+    main(command)
+    assert json.loads(capsys.readouterr().out)["budget"] is None
+
+    main([*command, "--consumer", "codex-lane", "--limit-usd", "10"])
+    budget = json.loads(capsys.readouterr().out)["budget"]
+    assert budget["limit"] == 10_000_000 and budget["spent"] == 0
+    assert budget["consumer_id"] == "codex-lane"
+
+    c = control(tmp_path)
+    assert c.reserve(identity(), QUOTE)["state"] == "RESERVED"
+    c.dispatch(identity(), lambda: None)
+    c.settle(identity(), 31, "synthetic-settlement", "synthetic-evidence")
+    main([*command, "--consumer", "codex-lane", "--limit-usd", "10.000000"])
+    after = json.loads(capsys.readouterr().out)["budget"]
+    assert (after["limit"], after["spent"], after["available"]) == (10_000_000, 31, 9_999_969)
+
+    for amount, error in (
+        ("10.0000001", "decimal places"), ("11", "BUDGET_INCREASE_NOT_AUTHORIZED"),
+    ):
+        with pytest.raises(SystemExit) as failure:
+            main(["--lang", "en", *command, "--consumer", "codex-lane", "--limit-usd", amount])
+        assert failure.value.code == 2 and error in capsys.readouterr().err
+    assert c.status(SCOPE)["budgets"] == [after]
+    assert c.status(WorkflowScope(SCOPE.project_id, "other-workflow"))["budgets"] == []

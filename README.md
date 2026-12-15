@@ -97,3 +97,5 @@ See the [full German license and English translation](LICENSE); the German text 
 Product concept and architecture: **Daniel Filipek (landjunge)**. AI assists with implementation and documentation. The documented checks do not replace an independent security audit; verifiable reviews are welcome.
 
 A trusted local adapter can explicitly reserve one successor after TollGate confirms a budget or admission denial before dispatch. The successor stays bound to the exact original request, account and quote. TollGate checks admission and reserves funds again. A dispatched or ambiguous attempt cannot be continued through this API.
+
+Use `tollgate workflow-budget PROJECT WORKFLOW ACTOR` to read one worker’s remaining workflow budget. Add `--consumer CONSUMER --limit-usd 10` to set the existing workflow’s worker limit to USD 10. The amount is an absolute limit and preserves recorded spending. Add `--authorize-increase` only when explicitly raising an existing limit.

@@ -192,6 +192,26 @@ CATALOG: dict[str, dict[str, str]] = {
         "de": "Anzeigename",
         "en": "display label",
     },
+    "cmd.workflow_budget": {
+        "de": "Budget eines Workers im konkreten Workflow lesen oder setzen",
+        "en": "Read or set one worker's budget for an exact workflow",
+    },
+    "cmd.workflow_budget.limit": {
+        "de": "Absolutes Limit in USD mit bis zu sechs Nachkommastellen",
+        "en": "Absolute USD limit with up to six decimal places",
+    },
+    "cmd.workflow_budget.increase": {
+        "de": "Die Erhöhung eines bestehenden Workflow-Limits ausdrücklich freigeben",
+        "en": "Explicitly authorize increasing an existing workflow limit",
+    },
+    "cmd.workflow_budget.scope": {
+        "de": "Zum Setzen eines Limits sind --consumer und --limit-usd gemeinsam erforderlich.",
+        "en": "Setting a limit requires --consumer and --limit-usd together.",
+    },
+    "cmd.workflow_budget.amount": {
+        "de": "Gib einen nichtnegativen USD-Betrag mit höchstens sechs Nachkommastellen ein.",
+        "en": "Enter a nonnegative USD amount with at most six decimal places.",
+    },
     "cmd.envelope": {
         "de": "Tagesgrenzen je Zugang setzen oder anzeigen — wieviel darf "
               "heute ausgegeben werden",

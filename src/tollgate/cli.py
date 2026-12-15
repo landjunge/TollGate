@@ -142,6 +142,18 @@ def main(argv: list[str] | None = None) -> None:
     cadd.add_argument("--secret", default="", help=t("cmd.consumer_add.secret"))
     cadd.add_argument("--label", default="", help=t("cmd.consumer_add.label"))
 
+    workflow_budget = sub.add_parser(
+        "workflow-budget", help=t("cmd.workflow_budget"),
+    )
+    workflow_budget.add_argument("project")
+    workflow_budget.add_argument("workflow")
+    workflow_budget.add_argument("actor")
+    workflow_budget.add_argument("--consumer")
+    workflow_budget.add_argument("--limit-usd", help=t("cmd.workflow_budget.limit"))
+    workflow_budget.add_argument(
+        "--authorize-increase", action="store_true", help=t("cmd.workflow_budget.increase"),
+    )
+
     cbud = sub.add_parser(
         "consumer-budget",
         help=t("cmd.envelope"),
@@ -901,6 +913,36 @@ def main(argv: list[str] | None = None) -> None:
                 t("out.use_header", key=f"{out['id']}:{out['secret']}"),
                 file=sys.stderr,
             )
+        return
+
+    if args.cmd == "workflow-budget":
+        from tollgate.paths import pin_data_home_env
+        from tollgate.workflow_control import ControlError, WorkflowControl, WorkflowScope
+
+        pin_data_home_env()
+        if (args.limit_usd is None) != (args.consumer is None) or (
+            args.authorize_increase and args.limit_usd is None
+        ):
+            workflow_budget.error(t("cmd.workflow_budget.scope"))
+        try:
+            scope = WorkflowScope(args.project, args.workflow)
+            control = WorkflowControl()
+            if args.limit_usd is not None:
+                import re
+                from decimal import Decimal
+
+                if re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,6})?", args.limit_usd) is None:
+                    workflow_budget.error(t("cmd.workflow_budget.amount"))
+                amount = int(Decimal(args.limit_usd) * 1_000_000)
+                control.configure_budget(
+                    scope, args.actor, args.consumer, amount,
+                    authorize_increase=args.authorize_increase,
+                )
+            status = control.status(scope)
+        except ControlError as exc:
+            workflow_budget.error(exc.code)
+        selected = next((row for row in status["budgets"] if row["actor_id"] == args.actor), None)
+        print(json.dumps({"scope": status["scope"], "stopped": status["stopped"], "budget": selected}))
         return
 
     if args.cmd == "consumer-budget":

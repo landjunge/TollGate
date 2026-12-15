@@ -97,3 +97,5 @@ Maßgeblich ist die [vollständige Lizenz auf Deutsch mit englischer Übersetzun
 Produktidee und Architektur: **Daniel Filipek (landjunge)**. KI unterstützt Implementierung und Dokumentation. Die dokumentierten Prüfungen ersetzen kein unabhängiges Sicherheitsaudit; nachvollziehbare Reviews sind willkommen.
 
 Ein vertrauenswürdiger lokaler Adapter kann nach einer bestätigten Budget- oder Freigabesperre vor dem Versand ausdrücklich einen Folgeversuch reservieren. Dieser bleibt an dieselbe Anfrage, denselben Zugang und dieselbe Kostenschätzung gebunden. TollGate prüft die Freigabe und reserviert den Betrag erneut. Nach Versand oder bei unklarem Ausgang ist diese Fortsetzung gesperrt.
+
+Mit `tollgate workflow-budget PROJEKT WORKFLOW WORKER` liest du das verbleibende Budget eines Workers im konkreten Workflow. `--consumer CONSUMER --limit-usd 10` setzt für diesen Workflow ein absolutes Limit von 10 USD. Verbuchter Verbrauch bleibt erhalten. Für die ausdrückliche Erhöhung eines bestehenden Limits ist zusätzlich `--authorize-increase` erforderlich.
