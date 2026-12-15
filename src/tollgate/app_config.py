@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import threading
 from copy import deepcopy
 from pathlib import Path
@@ -18,7 +19,7 @@ from tollgate.paths import user_dir
 
 _LOCK = threading.RLock()
 _CACHE: dict[str, Any] | None = None
-_CACHE_MTIME: float | None = None
+_CACHE_FILE: tuple[Path, int, int, int, int, int] | None = None
 
 CONFIG_NAME = "keys_app.json"
 
@@ -276,21 +277,26 @@ def _deep_merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def load_config(*, force: bool = False, root: Path | None = None, create_missing: bool = True) -> dict[str, Any]:
+def load_config(
+    *, force: bool = False, root: Path | None = None, create_missing: bool = True
+) -> dict[str, Any]:
     """Load config with defaults; auto-create file if missing."""
-    global _CACHE, _CACHE_MTIME
+    global _CACHE, _CACHE_FILE
     path = config_path(root)
     with _LOCK:
-        mtime = path.stat().st_mtime if path.is_file() else None
-        if (
-            not force
-            and _CACHE is not None
-            and mtime is not None
-            and mtime == _CACHE_MTIME
-        ):
+        try:
+            info = path.stat()
+        except (FileNotFoundError, NotADirectoryError):
+            info = None
+        identity = None
+        if info is not None and stat.S_ISREG(info.st_mode):
+            identity = (
+                path, info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns, info.st_size
+            )
+        if not force and _CACHE is not None and identity is not None and identity == _CACHE_FILE:
             return deepcopy(_CACHE)
 
-        if path.is_file():
+        if identity is not None:
             parse_err = ""
             try:
                 raw = json.loads(path.read_text(encoding="utf-8"))
@@ -340,7 +346,7 @@ def load_config(*, force: bool = False, root: Path | None = None, create_missing
             soft_fail("config_validate", e)
 
         _CACHE = cfg
-        _CACHE_MTIME = path.stat().st_mtime if path.is_file() else None
+        _CACHE_FILE = identity
         return deepcopy(cfg)
 
 
@@ -361,7 +367,7 @@ def save_config(
     When ``validate=True`` (default), runs the same schema/semantic checks as
     process start so a live PATCH cannot leave a broken keys_app.json.
     """
-    global _CACHE, _CACHE_MTIME
+    global _CACHE_FILE
     path = config_path(root)
     incoming = cfg if isinstance(cfg, dict) else {}
     incoming = {
@@ -384,8 +390,7 @@ def save_config(
     tmp.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
     with _LOCK:
-        _CACHE = merged
-        _CACHE_MTIME = path.stat().st_mtime
+        _CACHE_FILE = None
     return deepcopy(merged)
 
 
