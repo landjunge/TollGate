@@ -95,3 +95,5 @@ Private, nicht geschäftliche Nutzung ist kostenlos erlaubt, einschließlich Ins
 Maßgeblich ist die [vollständige Lizenz auf Deutsch mit englischer Übersetzung](LICENSE). Dies ist keine Open-Source-Standardlizenz; eine anwaltliche Prüfung wurde nicht durchgeführt. Frühere MIT-Rechte an historischen TollGate-Fassungen bleiben bestehen. Vorhandene Downloads und ältere Releases können noch unter ihren damaligen Bedingungen stehen; diese Änderung schreibt ihre Lizenz nicht rückwirkend um.
 
 Produktidee und Architektur: **Daniel Filipek (landjunge)**. KI unterstützt Implementierung und Dokumentation. Die dokumentierten Prüfungen ersetzen kein unabhängiges Sicherheitsaudit; nachvollziehbare Reviews sind willkommen.
+
+Ein vertrauenswürdiger lokaler Adapter kann nach einer bestätigten Budget- oder Freigabesperre vor dem Versand ausdrücklich einen Folgeversuch reservieren. Dieser bleibt an dieselbe Anfrage, denselben Zugang und dieselbe Kostenschätzung gebunden. TollGate prüft die Freigabe und reserviert den Betrag erneut. Nach Versand oder bei unklarem Ausgang ist diese Fortsetzung gesperrt.

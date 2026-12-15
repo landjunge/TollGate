@@ -95,3 +95,5 @@ Private, non-business use is free, including installation, private modifications
 See the [full German license and English translation](LICENSE); the German text governs. This is not a standard open-source license and has not undergone legal review. Previously granted MIT rights for historical TollGate versions remain intact. Existing downloads and older releases may retain their original terms; this change does not retroactively relicense them.
 
 Product concept and architecture: **Daniel Filipek (landjunge)**. AI assists with implementation and documentation. The documented checks do not replace an independent security audit; verifiable reviews are welcome.
+
+A trusted local adapter can explicitly reserve one successor after TollGate confirms a budget or admission denial before dispatch. The successor stays bound to the exact original request, account and quote. TollGate checks admission and reserves funds again. A dispatched or ambiguous attempt cannot be continued through this API.

@@ -327,3 +327,40 @@ def test_named_openrouter_quotes_bind_account_without_resetting_actor_budget(tmp
     assert calls == [winner]
     assert control.status(SCOPE)["budgets"][0]["spent"] == 30
     assert control.status(SCOPE)["budgets"][0]["reserved"] == 0
+
+
+def test_explicit_continuation_reserves_one_successor_for_a_proven_unsent_call(tmp_path):
+    c = setup(tmp_path, amount=40)
+    original = identity()
+    assert c.reserve(original, QUOTE)["reason_code"] == "BUDGET_EXCEEDED"
+    c.configure_budget(SCOPE, "codex", "codex-lane", 150, authorize_increase=True)
+
+    for changed in (
+        replace(original, request_hash="b" * 64),
+        replace(original, consumer_id="other-lane"),
+    ):
+        with pytest.raises(ControlError, match="IDEMPOTENCY_CONFLICT"):
+            c.reserve_after_denial(changed, QUOTE)
+    with pytest.raises(ControlError, match="IDEMPOTENCY_CONFLICT"):
+        c.reserve_after_denial(original, replace(QUOTE, target_id="other-account"))
+
+    with ThreadPoolExecutor(2) as pool:
+        first, second = list(pool.map(
+            lambda _: control(tmp_path).reserve_after_denial(original, QUOTE),
+            range(2),
+        ))
+    successor, receipt = first
+    assert first == second and successor != original and receipt["state"] == "RESERVED"
+    assert c.get_attempt(original)["state"] == "DENIED"
+
+    sends = []
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(lambda _: c.dispatch(successor, lambda: sends.append(1)), range(2)))
+    assert sends == [1]
+    with pytest.raises(ControlError, match="CONTINUATION_DENIED"):
+        c.reserve_after_denial(successor, QUOTE)
+    c.settle(successor, 31, "confirmed-cost", "provider-evidence")
+    with pytest.raises(ControlError, match="CONTINUATION_DENIED"):
+        c.reserve_after_denial(successor, QUOTE)
+    budget, = c.status(SCOPE)["budgets"]
+    assert (budget["spent"], budget["reserved"]) == (31, 0)

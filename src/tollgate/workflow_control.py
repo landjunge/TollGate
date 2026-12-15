@@ -15,7 +15,7 @@ import sqlite3
 import tempfile
 import uuid
 from contextlib import closing, contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -336,9 +336,33 @@ class WorkflowControl:
         self._audit("budget", scope)
 
     def reserve(self, identity: AttemptIdentity, quote: Quote) -> dict[str, Any]:
+        return self._reserve(identity, quote)
+
+    def reserve_after_denial(
+        self, previous: AttemptIdentity, quote: Quote,
+    ) -> tuple[AttemptIdentity, dict[str, Any]]:
+        """Reserve one successor for an explicit continuation of a proven unsent call."""
+        successor_id = hashlib.sha256(
+            f"tollgate:resume:v1:{previous.attempt_id}".encode("ascii")
+        ).hexdigest()
+        identity = replace(previous, attempt_id=successor_id)
+        return identity, self._reserve(identity, quote, previous=previous)
+
+    def _reserve(
+        self, identity: AttemptIdentity, quote: Quote, *, previous: AttemptIdentity | None = None,
+    ) -> dict[str, Any]:
         with self._transaction(identity.scope) as (path, data):
             if data.get("dispatch_mode") == "stop_only":
                 raise ControlError("CONTROL_MODE_CONFLICT")
+            if previous is not None:
+                original = self._existing(data, previous, quote)
+                if (
+                    original["state"] not in {"DENIED", "CANCELLED_NO_SEND"}
+                    or original["reason_code"] not in {
+                        "BUDGET_EXCEEDED", "ADMISSION_DENIED", "DAY_LIMIT_DENIED",
+                    }
+                ):
+                    raise ControlError("CONTINUATION_DENIED")
             if identity.attempt_id in data["attempts"]:
                 return self._project_attempt(self._existing(data, identity, quote))
             if len(data["attempts"]) >= 10_000:
