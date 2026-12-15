@@ -3,21 +3,35 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from tollgate.accounting import usage
+from tollgate.accounting import accounts, usage
 
 
 def refresh_openrouter(adb, account: str, credits_fn=None) -> dict:
-    """Book the key's remaining credit (GET /key via tollgate.openrouter.credits) as a MEASURED snapshot.
-    A key without a spending cap exposes no remaining credit -> an UNKNOWN snapshot (honest, not 0, not guessed)."""
+    """Book a snapshot from this account's exact environment reference."""
+    unavailable = {"booked": False, "reason": "account credit unavailable"}
+    binding = accounts.openrouter_credit_binding(adb, account)
+    if binding is None:
+        return unavailable
+    env, source = binding
     if credits_fn is None:
         from tollgate.openrouter import credits as credits_fn  # noqa: PLC0415
-    cr = credits_fn()
-    if not cr.get("ok"):
-        return {"booked": False, "reason": cr.get("error") or "provider call failed"}
+    cr = credits_fn(force_env=env)
+    if not cr.get("ok") or cr.get("env") != env:
+        return unavailable
     rem = cr.get("limit_remaining")
-    if rem is None:
-        sid = usage.add_balance(adb, account, amount_microusd=None, quality="unknown", source="openrouter /key: key has no spending cap, remaining credit not exposed")
-        return {"booked": True, "snap_id": sid, "quality": "unknown"}
-    micro = int((Decimal(str(rem)) * 1_000_000).to_integral_value())
-    sid = usage.add_balance(adb, account, amount_microusd=micro, quality="measured", source="openrouter /key limit_remaining")
-    return {"booked": True, "snap_id": sid, "quality": "measured", "remaining_microusd": micro}
+    amount = None if rem is None else int((Decimal(str(rem)) * 1_000_000).to_integral_value())
+    quality = "unknown" if amount is None else "measured"
+    adb.execute("BEGIN IMMEDIATE")
+    try:
+        if accounts.openrouter_credit_binding(adb, account) != binding:
+            adb.rollback()
+            return unavailable
+        sid = usage.add_balance(adb, account, amount_microusd=amount, quality=quality, source=source)
+        adb.commit()
+    except BaseException:
+        adb.rollback()
+        raise
+    result = {"booked": True, "snap_id": sid, "quality": quality}
+    if amount is not None:
+        result["remaining_microusd"] = amount
+    return result

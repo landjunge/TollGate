@@ -387,22 +387,88 @@ def test_4allpass_references_resolve_only_while_the_dev_phase_flag_is_set(monkey
 
 def test_openrouter_balance_is_booked_measured_or_unknown_never_guessed(adb, pdb):
     from tollgate.accounting import balances as BA
-    AC.add_account(adb, "or", "openrouter", "api", pdb=pdb)
-    r = BA.refresh_openrouter(adb, "or", credits_fn=lambda: {"ok": True, "limit": 10, "limit_remaining": 7.25})
+    AC.add_account(adb, "or", "openrouter", "api", credential_ref="env:KEY_OR", pdb=pdb)
+    r = BA.refresh_openrouter(adb, "or", credits_fn=lambda *, force_env: {"ok": True, "env": force_env, "limit_remaining": 7.25})
     assert r["quality"] == "measured" and r["remaining_microusd"] == 7_250_000
     c = US.credit_remaining(adb, "or")
     assert c["known"] and c["remaining_microusd"] == 7_250_000 and c["certain"] is True
-    r2 = BA.refresh_openrouter(adb, "or", credits_fn=lambda: {"ok": True, "limit": None, "limit_remaining": None})
+    r2 = BA.refresh_openrouter(adb, "or", credits_fn=lambda *, force_env: {"ok": True, "env": force_env, "limit_remaining": None})
     assert r2["quality"] == "unknown" and US.credit_remaining(adb, "or")["known"] is False                  # uncapped key: no remaining credit exposed
-    assert BA.refresh_openrouter(adb, "or", credits_fn=lambda: {"ok": False, "error": "no live OpenRouter key in chain"}) == {"booked": False, "reason": "no live OpenRouter key in chain"}
+    assert BA.refresh_openrouter(adb, "or", credits_fn=lambda *, force_env: {"ok": False}) == {"booked": False, "reason": "account credit unavailable"}
     assert adb.execute("SELECT COUNT(*) FROM balance_snapshot").fetchone()[0] == 2                          # a failed call books nothing
 
 
 def test_balance_refresh_route_books_a_snapshot_and_refuses_other_providers(api, monkeypatch):
     import tollgate.openrouter as OR
-    monkeypatch.setattr(OR, "credits", lambda: {"ok": True, "limit": 5, "limit_remaining": 3.5})
+    monkeypatch.setattr(OR, "credits", lambda *, force_env: {"ok": True, "env": force_env, "limit_remaining": 3.5})
     api.post("/v1/accounting/accounts", json={"account_id": "or", "provider_id": "openrouter", "access_kind": "api", "credential_ref": "env:X"})
     api.post("/v1/accounting/accounts", json={"account_id": "cl", "provider_id": "claude", "access_kind": "api"})
     assert api.post("/v1/accounting/balance/refresh/or").json()["remaining_microusd"] == 3_500_000
     assert api.get("/v1/accounting/credit/or").json()["remaining_microusd"] == 3_500_000
     assert api.post("/v1/accounting/balance/refresh/cl").status_code == 422 and api.post("/v1/accounting/balance/refresh/none").status_code == 404
+
+
+def test_openrouter_refresh_uses_exact_named_account_without_fallback(api, monkeypatch):
+    import tollgate.openrouter as OR
+
+    env_a = "OPENROUTER_API_KEY"
+    env_b = "OPENROUTER_API_KEY_GNOM_CONFIG"
+    key_a = "fixture-account-a"
+    key_b = "fixture-account-b"
+    monkeypatch.setenv(env_a, key_a)
+    monkeypatch.setenv(env_b, key_b)
+    attempted = []
+
+    def fake_http(method, url, *, headers):
+        authorization = headers["Authorization"]
+        remaining = {f"Bearer {key_a}": 1.25, f"Bearer {key_b}": 9.5}
+        attempted.append(authorization)
+        assert method == "GET" and url == f"{OR.BASE}/key"
+        return {"ok": True, "status": 200, "data": {"data": {"limit_remaining": remaining[authorization]}}}
+
+    monkeypatch.setattr(OR, "http_json", fake_http)
+    records = (("a", f"env:{env_a}"), ("b", f"env:{env_b}"), ("vault", "4allpass:UNVERIFIED"))
+    for account, ref in records:
+        assert api.post("/v1/accounting/accounts", json={
+            "account_id": account, "provider_id": "openrouter", "access_kind": "api",
+            "credential_ref": ref,
+        }).status_code == 200
+    for account, expected in (("b", 9_500_000), ("a", 1_250_000)):
+        assert api.post(f"/v1/accounting/balance/refresh/{account}").json()["remaining_microusd"] == expected
+        assert api.get(f"/v1/accounting/credit/{account}").json()["remaining_microusd"] == expected
+
+    monkeypatch.delenv(env_b)
+    assert api.post("/v1/accounting/balance/refresh/b").json()["booked"] is False
+    assert api.post("/v1/accounting/balance/refresh/vault").json()["booked"] is False
+    assert attempted == [f"Bearer {key_b}", f"Bearer {key_a}"]
+
+
+def test_openrouter_unproven_credit_is_never_booked_or_served(adb):
+    from tollgate.accounting import balances as BA
+
+    AC.add_account(adb, "a", "openrouter", "api", credential_ref="env:KEY_A")
+    AC.add_account(adb, "b", "openrouter", "api", credential_ref="env:KEY_B")
+    US.add_balance(adb, "b", amount_microusd=9_000_000, quality="measured", source="openrouter /key limit_remaining")
+    assert US.credit_remaining(adb, "b") == {"known": False, "reason": "account credit unavailable"}
+    assert BA.refresh_openrouter(adb, "b", credits_fn=lambda **_: {
+        "ok": True, "env": "KEY_A", "limit_remaining": 9,
+    })["booked"] is False
+    assert adb.execute("SELECT COUNT(*) FROM balance_snapshot").fetchone()[0] == 1
+
+    def switched_binding(*, force_env):
+        assert force_env == "KEY_B"
+        AC.update_account(adb, "b", credential_ref="env:KEY_C")
+        return {"ok": True, "env": force_env, "limit_remaining": 7}
+
+    assert BA.refresh_openrouter(adb, "b", credits_fn=switched_binding)["booked"] is False
+    assert BA.refresh_openrouter(adb, "b", credits_fn=lambda *, force_env: {
+        "ok": True, "env": force_env, "limit_remaining": 4,
+    })["booked"] is True
+    assert US.credit_remaining(adb, "b")["remaining_microusd"] == 4_000_000
+    AC.update_account(adb, "b", credential_ref="env:KEY_A")
+    assert US.credit_remaining(adb, "b") == {"known": False, "reason": "account credit unavailable"}
+
+    def unexpected_probe(**_):
+        pytest.fail("Ambiguous account reference was probed")
+
+    assert BA.refresh_openrouter(adb, "b", credits_fn=unexpected_probe)["booked"] is False

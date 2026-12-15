@@ -7,7 +7,7 @@ import re
 import sqlite3
 from decimal import Decimal
 
-from tollgate.accounting import costing
+from tollgate.accounting import accounts, costing
 from tollgate.accounting.db import QUALITIES, now
 
 
@@ -55,6 +55,12 @@ def credit_remaining(adb, account: str) -> dict:
     s = adb.execute("SELECT * FROM balance_snapshot WHERE account_id=? AND kind='credit' ORDER BY as_of DESC, snap_id DESC LIMIT 1", (account,)).fetchone()
     if not s:
         return {"known": False, "reason": "no balance snapshot"}
+    if s["source"] == accounts.LEGACY_OPENROUTER_CREDIT_SOURCE:
+        return {"known": False, "reason": "account credit unavailable"}
+    if s["source"].startswith(accounts.OPENROUTER_CREDIT_SOURCE):
+        binding = accounts.openrouter_credit_binding(adb, account)
+        if binding is None or binding[1] != s["source"]:
+            return {"known": False, "reason": "account credit unavailable"}
     ev = adb.execute("SELECT cost_quality, COUNT(*) n, COALESCE(SUM(cost_microusd),0) known, COALESCE(SUM(cost_floor_microusd),0) floor FROM usage_event WHERE account_id=? AND ts>? GROUP BY cost_quality", (account, s["as_of"])).fetchall()
     by = {r["cost_quality"]: r for r in ev}
     unknown_n = by["unknown"]["n"] if "unknown" in by else 0
