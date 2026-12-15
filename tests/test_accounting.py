@@ -472,3 +472,29 @@ def test_openrouter_unproven_credit_is_never_booked_or_served(adb):
         pytest.fail("Ambiguous account reference was probed")
 
     assert BA.refresh_openrouter(adb, "b", credits_fn=unexpected_probe)["booked"] is False
+
+
+def test_read_openrouter_balance_reuses_only_exact_bound_credit(adb, monkeypatch):
+    from tollgate.accounting import balances
+
+    path = adb.execute("PRAGMA database_list").fetchone()["file"]
+    monkeypatch.setattr(balances.db, "db_path", lambda: Path(path))
+    AC.add_account(adb, "a", "openrouter", "api", credential_ref="env:KEY_A")
+    AC.add_account(adb, "b", "openrouter", "api", credential_ref="env:KEY_B")
+    amounts = {"KEY_A": 11, "KEY_B": 4}
+
+    def credits(*, force_env):
+        return {"ok": True, "env": force_env, "limit_remaining": amounts[force_env]}
+
+    balances.refresh_openrouter(adb, "a", credits)
+    unavailable = {"account_id": "b", "status": "unavailable"}
+    assert balances.read_openrouter_balance("b", credential_ref="env:KEY_B") == unavailable
+
+    balances.refresh_openrouter(adb, "b", credits)
+    status = balances.read_openrouter_balance("b", credential_ref="env:KEY_B")
+    assert status["account_id"] == "b" and status["remaining_microusd"] == 4_000_000
+    assert status["currency"] == "USD" and status["certain"] is True
+    assert balances.read_openrouter_balance("b", credential_ref="env:KEY_A") == unavailable
+    US.add_balance(adb, "b", amount_microusd=11_000_000, quality="measured", source="manual")
+    adb.commit()
+    assert balances.read_openrouter_balance("b", credential_ref="env:KEY_B") == unavailable

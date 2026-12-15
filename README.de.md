@@ -99,3 +99,5 @@ Produktidee und Architektur: **Daniel Filipek (landjunge)**. KI unterstützt Imp
 Ein vertrauenswürdiger lokaler Adapter kann nach einer bestätigten Budget- oder Freigabesperre vor dem Versand ausdrücklich einen Folgeversuch reservieren. Dieser bleibt an dieselbe Anfrage, denselben Zugang und dieselbe Kostenschätzung gebunden. TollGate prüft die Freigabe und reserviert den Betrag erneut. Nach Versand oder bei unklarem Ausgang ist diese Fortsetzung gesperrt.
 
 Mit `tollgate workflow-budget PROJEKT WORKFLOW WORKER` liest du das verbleibende Budget eines Workers im konkreten Workflow. `--consumer CONSUMER --limit-usd 10` setzt für diesen Workflow ein absolutes Limit von 10 USD. Verbuchter Verbrauch bleibt erhalten. Für die ausdrückliche Erhöhung eines bestehenden Limits ist zusätzlich `--authorize-increase` erforderlich.
+
+Die gespeicherte OpenRouter-Guthabenanzeige für KirOS prüft die Zugangsreferenz des gewählten Kontos gegen den neuesten Beleg. Sie zeigt den Zeitpunkt des Belegs und meldet das Guthaben als nicht verfügbar, wenn die Herkunft fehlt oder sich die Kontobindung geändert hat. Die Anzeige löst keine Anbieterabfrage aus.

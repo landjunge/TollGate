@@ -50,11 +50,13 @@ def add_balance(adb, account: str, *, amount_microusd: int | None, quality: str,
                        (account, as_of or now(), kind, amount_microusd, currency, quality, source)).lastrowid
 
 
-def credit_remaining(adb, account: str) -> dict:
+def credit_remaining(adb, account: str, *, expected_source: str | None = None) -> dict:
     """Last credit snapshot minus what was spent since. Uncertain whenever spend since then contains unknown/estimated costs."""
     s = adb.execute("SELECT * FROM balance_snapshot WHERE account_id=? AND kind='credit' ORDER BY as_of DESC, snap_id DESC LIMIT 1", (account,)).fetchone()
     if not s:
         return {"known": False, "reason": "no balance snapshot"}
+    if expected_source is not None and (s["source"] != expected_source or s["currency"] != "USD"):
+        return {"known": False, "reason": "account credit unavailable"}
     if s["source"] == accounts.LEGACY_OPENROUTER_CREDIT_SOURCE:
         return {"known": False, "reason": "account credit unavailable"}
     if s["source"].startswith(accounts.OPENROUTER_CREDIT_SOURCE):
