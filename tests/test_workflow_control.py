@@ -271,3 +271,59 @@ def test_final_zero_bill_is_still_evidenced_final_cost(tmp_path):
     c.dispatch(identity(), lambda: None)
     c.settle(identity(), 0, "zero-bill", "final-zero-evidence")
     assert c.status(SCOPE)["budgets"][0]["cost_kind"] == "evidenced_final"
+
+
+def test_named_openrouter_quotes_bind_account_without_resetting_actor_budget(tmp_path):
+    import hashlib
+    from contextlib import closing
+
+    from tollgate.accounting import accounts, db
+
+    refs = {"A": "env:OPENROUTER_API_KEY_A", "B": "env:OPENROUTER_API_KEY_B"}
+    with closing(db.connect(root=tmp_path)) as connection:
+        for name, reference in refs.items():
+            accounts.add_account(connection, name, "openrouter", "api", credential_ref=reference)
+
+    def quote(account, reference):
+        return Quote(
+            "route-" + account, "openrouter", "chat", account, 60, "synthetic",
+            credential_ref_sha256=hashlib.sha256(reference.encode()).hexdigest(),
+        )
+
+    a, b = (quote(name, refs[name]) for name in ("A", "B"))
+    mismatched = quote("B", refs["A"])
+
+    def controller(*quotes):
+        return WorkflowControl(
+            root=tmp_path, admission=lambda *_: True,
+            registered_quotes={item.adapter_id: item for item in quotes},
+        )
+
+    control = controller(a, b)
+    control.configure_budget(SCOPE, "codex", "codex-lane", 100)
+    assert controller(mismatched).reserve(identity("wrong"), mismatched)["state"] == "DENIED"
+
+    with ThreadPoolExecutor(2) as pool:
+        reservations = list(pool.map(
+            lambda pair: controller(a, b).reserve(identity(pair[0]), pair[1]),
+            [("a", a), ("b", b)],
+        ))
+    accepted = {name for name, result in zip(("a", "b"), reservations) if result["state"] == "RESERVED"}
+    assert len(accepted) == 1
+    winner, = accepted
+    assert {item["reason_code"] for item in reservations} == {"OK", "BUDGET_EXCEEDED"}
+    calls = []
+    assert control.dispatch(identity(winner), lambda: calls.append(winner))["state"] == "OUTCOME_UNKNOWN"
+    assert calls == [winner]
+    control.settle(identity(winner), 30, "settlement-1", "synthetic-usage")
+    assert control.status(SCOPE)["budgets"][0]["spent"] == 30
+    assert control.status(SCOPE)["budgets"][0]["reserved"] == 0
+
+    other = b if winner == "a" else a
+    assert control.reserve(identity("revoked"), other)["state"] == "RESERVED"
+    with closing(db.connect(root=tmp_path)) as connection:
+        accounts.update_account(connection, other.target_id, enabled=0)
+    assert control.dispatch(identity("revoked"), lambda: calls.append("revoked"))["state"] == "CANCELLED_NO_SEND"
+    assert calls == [winner]
+    assert control.status(SCOPE)["budgets"][0]["spent"] == 30
+    assert control.status(SCOPE)["budgets"][0]["reserved"] == 0
