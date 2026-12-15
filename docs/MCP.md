@@ -89,6 +89,23 @@ starten.
 | `keys_zen_chat` | OpenCode Zen free chat |
 | `keys_research` | Offline distill research |
 
+`keys_freeze` reads the admission state with `status`, freezes it with `on`,
+and opens it with `off`. An invalid action is rejected before changing the state.
+The local stdio operator can read accounting policies and spend with
+`keys_accounting_budget_status` and save a policy with
+`keys_accounting_budget_set_policy`. Limits are integer USD microdollars.
+A policy in `hard` mode returns a stop decision to the accounting budget check.
+These tools are available to the local stdio connection. Other transports keep
+their existing authorization and catalogues.
+
+`keys_freeze` liest mit `status` den Sperrzustand, sperrt mit `on` und öffnet
+mit `off`. Ungültige Aktionen werden vor einer Änderung abgewiesen. Über die
+lokale stdio-Verbindung lassen sich Budgetregeln und Ausgaben mit
+`keys_accounting_budget_status` lesen und Regeln mit
+`keys_accounting_budget_set_policy` speichern. Limits werden als ganze
+US-Mikrodollar angegeben. Im Modus `hard` liefert die Budgetprüfung eine
+Stoppentscheidung. Andere Transporte behalten ihre Berechtigungen und Kataloge.
+
 ### Resources
 
 | URI | Inhalt |

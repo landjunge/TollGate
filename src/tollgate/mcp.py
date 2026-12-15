@@ -19,8 +19,8 @@ Cursor mcp.json (no absolute machine paths)::
   }
 
 Protocol: MCP stdio with newline-delimited JSON-RPC 2.0 messages. The input
-reader also accepts the historical Content-Length framing; output is always
-standard newline-delimited JSON.
+reader also accepts the historical Content-Length framing and replies using
+the framing of the request.
 Methods: initialize, tools/list, tools/call, resources/list, resources/read, ping
 """
 
@@ -136,7 +136,7 @@ def dispatch(msg: dict[str, Any], *, catalog_only: bool = False) -> dict[str, An
                     ]
                 },
             )
-        return _ok(req_id, mcp_tools_list())
+        return _ok(req_id, mcp_tools_list(local_accounting=True))
     if method == "tools/call":
         name = str(params.get("name") or "")
         arguments = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
@@ -147,7 +147,7 @@ def dispatch(msg: dict[str, Any], *, catalog_only: bool = False) -> dict[str, An
                 "error": {"message": "tool unavailable in catalog-only mode"},
             }
         else:
-            out = mcp_call(name, arguments)
+            out = mcp_call(name, arguments, local_accounting=not catalog_only)
         if not out.get("ok"):
             # MCP tools/call still returns content; surface error text
             text = str(out.get("error") or out)

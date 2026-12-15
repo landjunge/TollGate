@@ -152,6 +152,16 @@ def _kiros_capabilities(
         db.close()
 
 
+def _freeze_action(action: str = "status", reason: str = "") -> dict[str, Any]:
+    from tollgate.freeze import freeze_status, set_frozen
+
+    if action == "status":
+        return freeze_status()
+    if action not in ("on", "off") or not isinstance(reason, str):
+        raise ValueError("freeze action must be status, on or off; reason must be text")
+    return set_frozen(action == "on", reason=reason, by="mcp")
+
+
 KEYS_MCP_TOOLS: list[dict[str, Any]] = [
     {
         "name": "keys_dashboard",
@@ -418,15 +428,7 @@ KEYS_MCP_TOOLS: list[dict[str, Any]] = [
                 "reason": {"type": "string", "default": ""},
             },
         },
-        "handler": lambda action="status", reason="", **_k: (
-            __import__("tollgate.freeze", fromlist=["freeze_status"]).freeze_status()
-            if str(action or "status") == "status"
-            else __import__("tollgate.freeze", fromlist=["set_frozen"]).set_frozen(
-                str(action or "") == "on",
-                reason=str(reason or ""),
-                by="mcp",
-            )
-        ),
+        "handler": _freeze_action,
     },
     {
         "name": "keys_circuits",
@@ -756,8 +758,11 @@ def _keys_call_dispatch(provider: str, op: str, **kw: Any) -> dict[str, Any]:
     return ks.call(pid, oname, **args)
 
 
-def mcp_tools_list() -> dict[str, Any]:
-    """MCP tools/list body for keys-only server."""
+def mcp_tools_list(*, local_accounting: bool = False) -> dict[str, Any]:
+    """MCP tools/list body, optionally including local operator accounting tools."""
+    from tollgate.mcp_accounting import LOCAL_ACCOUNTING_TOOLS
+
+    definitions = KEYS_MCP_TOOLS + LOCAL_ACCOUNTING_TOOLS if local_accounting else KEYS_MCP_TOOLS
     return {
         "tools": [
             {
@@ -767,7 +772,7 @@ def mcp_tools_list() -> dict[str, Any]:
                 or {"type": "object", "properties": {}},
                 **({"annotations": t["annotations"]} if "annotations" in t else {}),
             }
-            for t in KEYS_MCP_TOOLS
+            for t in definitions
         ]
     }
 
@@ -776,9 +781,15 @@ def mcp_tool_handlers() -> dict[str, Callable[..., Any]]:
     return {t["name"]: t["handler"] for t in KEYS_MCP_TOOLS}
 
 
-def mcp_call(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
-    """MCP tools/call-shaped result for a keys tool."""
+def mcp_call(
+    name: str, arguments: dict[str, Any] | None = None, *, local_accounting: bool = False
+) -> dict[str, Any]:
+    """MCP tools/call-shaped result for a tool exposed by the current transport."""
     handlers = mcp_tool_handlers()
+    if local_accounting:
+        from tollgate.mcp_accounting import LOCAL_ACCOUNTING_TOOLS
+
+        handlers.update((tool["name"], tool["handler"]) for tool in LOCAL_ACCOUNTING_TOOLS)
     nm = (name or "").strip()
     if nm not in handlers:
         return {
