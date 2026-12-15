@@ -5,7 +5,7 @@ from contextlib import closing
 import sqlite3
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from tollgate.accounting import budget, db
 
@@ -19,6 +19,13 @@ class BudgetPolicyInput(BaseModel):
     window: Literal["day", "month"] = "month"
     warn_ratio: float = Field(default=0.8, gt=0, le=1)
     mode: Literal["warn", "hard"] = "warn"
+
+
+    @model_validator(mode="after")
+    def check_scope_id(self):
+        if (self.scope == "global") != (not self.scope_id):
+            raise ValueError("scope_id is required for non-global policies only")
+        return self
 
 
 def budget_status() -> dict:
@@ -36,9 +43,11 @@ def budget_status() -> dict:
         return {"initialized": True, "policies": budget.evaluate(connection, record_alerts=False)}
 
 
-def _set_budget_policy(**arguments) -> dict:
+def set_budget_policy(**arguments) -> dict:
+    """Upsert one policy using the local accounting store."""
     policy = BudgetPolicyInput.model_validate(arguments)
-    with closing(db.connect()) as connection:
+    with closing(db.connect()) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
         policy_id = budget.set_policy(
             connection,
             policy.scope,
@@ -68,6 +77,6 @@ LOCAL_ACCOUNTING_TOOLS = [
         ),
         "inputSchema": BudgetPolicyInput.model_json_schema(),
         "annotations": {"readOnlyHint": False, "idempotentHint": True},
-        "handler": _set_budget_policy,
+        "handler": set_budget_policy,
     },
 ]

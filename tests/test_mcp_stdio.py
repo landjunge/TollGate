@@ -92,6 +92,9 @@ def test_local_accounting_policy_persists_across_connections(tmp_path):
     assert call_tool(tmp_path, status) == (False, {"initialized": False, "policies": []})
     assert not database.exists()
     assert call_tool(tmp_path, set_policy, {"scope": "global", "limit_microusd": True})[0]
+    assert call_tool(tmp_path, set_policy, {
+        "scope": "provider", "limit_microusd": 1000,
+    })[0]
     assert not database.exists()
 
     error, receipt = call_tool(tmp_path, set_policy, {
