@@ -55,8 +55,8 @@ def _err(req_id: Any, code: int, message: str) -> dict[str, Any]:
     }
 
 
-def _read_message() -> dict[str, Any] | None:
-    """Read one JSON-RPC message (Content-Length framing or bare line)."""
+def _read_message() -> tuple[dict[str, Any], bool] | None:
+    """Read a JSON-RPC message and record whether it used Content-Length."""
     header = b""
     while True:
         ch = sys.stdin.buffer.read(1)
@@ -72,7 +72,7 @@ def _read_message() -> dict[str, Any] | None:
                 header = b""
                 continue
             try:
-                return json.loads(line)
+                return json.loads(line), False
             except json.JSONDecodeError:
                 return None
     # parse Content-Length
@@ -88,14 +88,17 @@ def _read_message() -> dict[str, Any] | None:
     if not body:
         return None
     try:
-        return json.loads(body.decode("utf-8"))
+        return json.loads(body.decode("utf-8")), True
     except json.JSONDecodeError:
         return None
 
 
-def _write_message(msg: dict[str, Any]) -> None:
+def _write_message(msg: dict[str, Any], *, framed: bool) -> None:
     raw = json.dumps(msg, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    sys.stdout.buffer.write(raw + b"\n")
+    if framed:
+        sys.stdout.buffer.write(f"Content-Length: {len(raw)}\r\n\r\n".encode("ascii") + raw)
+    else:
+        sys.stdout.buffer.write(raw + b"\n")
     sys.stdout.buffer.flush()
 
 
@@ -213,9 +216,10 @@ def main(argv: list[str] | None = None) -> None:
     sys.stderr.flush()
 
     while True:
-        msg = _read_message()
-        if msg is None:
+        incoming = _read_message()
+        if incoming is None:
             break
+        msg, framed = incoming
         if not isinstance(msg, dict):
             continue
         try:
@@ -223,7 +227,7 @@ def main(argv: list[str] | None = None) -> None:
         except Exception as e:  # noqa: BLE001
             resp = _err(msg.get("id"), -32603, f"internal error: {e}")
         if resp is not None:
-            _write_message(resp)
+            _write_message(resp, framed=framed)
 
 
 if __name__ == "__main__":
