@@ -53,14 +53,14 @@ def allow_system_when_frozen() -> bool:
     return bool(adm.get("allow_system_when_frozen", True))
 
 
-def freeze_status() -> dict[str, Any]:
+def freeze_status(*, create_missing: bool = True) -> dict[str, Any]:
     from tollgate.app_config import load_config
 
-    cfg = load_config()
+    cfg = load_config(force=not create_missing, create_missing=create_missing)
     adm = cfg.get("admission") if isinstance(cfg.get("admission"), dict) else {}
     env = _env_frozen()
-    frozen = is_frozen()
     corrupt = bool(cfg.get("_corrupt"))
+    frozen = env if env is not None else corrupt or bool(adm.get("frozen"))
     if env is not None:
         source = "env"
         reason = "TOLLGATE_FROZEN env"
@@ -78,7 +78,7 @@ def freeze_status() -> dict[str, Any]:
         "reason": reason,
         "frozen_at": adm.get("frozen_at"),
         "frozen_by": str(adm.get("frozen_by") or ""),
-        "allow_system_when_frozen": allow_system_when_frozen(),
+        "allow_system_when_frozen": bool(adm.get("allow_system_when_frozen", True)),
         "config_corrupt": corrupt,
         "message": (
             "ADMISSION FROZEN — all billable traffic denied"

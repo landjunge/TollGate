@@ -276,7 +276,7 @@ def _deep_merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def load_config(*, force: bool = False, root: Path | None = None) -> dict[str, Any]:
+def load_config(*, force: bool = False, root: Path | None = None, create_missing: bool = True) -> dict[str, Any]:
     """Load config with defaults; auto-create file if missing."""
     global _CACHE, _CACHE_MTIME
     path = config_path(root)
@@ -309,6 +309,8 @@ def load_config(*, force: bool = False, root: Path | None = None) -> dict[str, A
                 cfg["_corrupt_reason"] = f"json_parse: {parse_err}"
         else:
             cfg = deepcopy(DEFAULT_CONFIG)
+            if not create_missing:
+                return cfg
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
