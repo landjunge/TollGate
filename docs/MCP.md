@@ -50,6 +50,17 @@ USB details: [PORTABLE.md](PORTABLE.md).
 
 Repo example: [`configs/mcp-tollgate.example.json`](../configs/mcp-tollgate.example.json).
 
+The local stdio server returns one JSON-RPC response per line for newline-delimited
+clients. Clients using `Content-Length` framing receive framed responses. The
+`tools/list` and `resources/list` results contain arrays of tool and resource
+entries. A client must launch the configured process on the host running TollGate.
+
+Der lokale stdio-Server antwortet bei zeilenbasierten Clients mit einer JSON-RPC-
+Antwort pro Zeile. Clients mit `Content-Length` erhalten Antworten im gleichen
+Format. `tools/list` und `resources/list` liefern Listen mit Werkzeugen und
+Ressourcen. Der Client muss den konfigurierten Prozess auf dem TollGate-Rechner
+starten.
+
 ### Tools (stdio) — names match `src/tollgate/mcp_tools.py`
 
 | Tool | Zweck |
