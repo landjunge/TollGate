@@ -21,7 +21,8 @@ class BudgetPolicyInput(BaseModel):
     mode: Literal["warn", "hard"] = "warn"
 
 
-def _budget_status() -> dict:
+def budget_status() -> dict:
+    """Read the local accounting budget snapshot without writing alerts."""
     path = db.db_path()
     if not path.exists():
         return {"initialized": False, "policies": []}
@@ -56,7 +57,7 @@ LOCAL_ACCOUNTING_TOOLS = [
         "description": "Read active accounting budget policies and observed spend without recording alerts.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True},
-        "handler": _budget_status,
+        "handler": budget_status,
     },
     {
         "name": "keys_accounting_budget_set_policy",
