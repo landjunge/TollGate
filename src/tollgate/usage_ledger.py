@@ -256,10 +256,12 @@ def record_usage(
     consumer: str = "",
     latency_ms: float = 0.0,
     count_call: bool = True,
+    work_id: str | None = None,
 ) -> dict[str, Any]:
     """
     Atomic-ish append to today's ledger.
 
+    An explicit work_id labels the usage audit row only, never the counters.
     Operational counters only. ``meta`` is sanitized — no chat/transcript/content
     (see ops_boundary.sanitize_meta). This is not agent memory.
 
@@ -378,6 +380,7 @@ def record_usage(
                     tokens=tin + tout,
                     usd=usd_v,
                     ok=not error,
+                    work_id=work_id,
                     error="error" if error else "",
                     root=root,
                 )

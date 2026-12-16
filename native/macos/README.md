@@ -46,7 +46,8 @@ Resultat; seine Peer-Prüfung bleibt davon getrennt.
 Das Bundle enthält Backend-**Sources**, keinen eigenständigen Python-Runtime.
 Erforderlich ist eine explizit gewählte vorhandene Python-3.11+-Umgebung mit
 FastAPI >= 0.110, Uvicorn >= 0.27 und Pydantic >= 2.0 aus `pyproject.toml`.
-Der Build und der Host prüfen die Imports, installieren aber nichts. Fehlt die
+Bei einem absoluten Interpreterpfad prüfen Build und Host die Imports.
+Beim Home-Pfad prüft der Host auf dem Zielgerät. Beide Wege installieren nichts. Fehlt die
 Umgebung oder eine Abhängigkeit, wird verständlich abgebrochen. Ein anderer
 Interpreter, ein globales pip oder ein fremder Server sind kein Fallback.
 Ein anderer Rechner benötigt diese Voraussetzung erneut; dieser Kandidat ist
@@ -70,6 +71,36 @@ Applications-Ziele sind gesperrt. Der Beleg nennt Quellcommit, `source_dirty:
 false`, tatsächliche Architektur, Binär-/Originalicon-Hashes, Signaturprüfung,
 externe Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
 Installer oder produktiver Schreibpfad gehört zum Build.
+
+### Intel-Kandidat
+
+Nach erfolgreichen Pflichtprüfungen legt der zuständige Maintainer einmalig
+den Remote-Branch `build/intel-<sha>` direkt am geprüften Commit an. Für
+`<sha>` die vollständige Commit-ID aus 40 Zeichen (`0–9`, `a–f`) einsetzen.
+Das ist der einzige manuelle Auslöser von `intel-candidate.yml`. Der Workflow
+kann so bereits vor der Aufnahme in den Standardbranch laufen.
+
+Nur der erste Versuch des Erstellungs-Pushs darf auf `macos-15-intel` bauen.
+Branchsuffix, Push-Ziel, `github.sha` und Checkout müssen übereinstimmen.
+Tags, Updates, Force-Pushs und Wiederholungen sind ausgeschlossen.
+Es gibt keinen zweiten Weg über `workflow_dispatch`. Den Branch dauerhaft
+behalten und gegen Löschen schützen. Eine Neuanlage nach dem Löschen wäre
+für GitHub wieder ein Erstellungsereignis.
+
+Der Workflow prüft sieben dunkle Original-PNGs aus Git und die daraus mit
+`iconutil` erzeugte ICNS-Datei. Nach dem Entpacken prüft er Signatur, Architektur
+und alle Dateihashes. Das Actions-Artefakt enthält ZIP, `verified.json` und
+`SHA256SUMS`. Nach dem Entpacken des Artefakts prüft `shasum -a 256 -c SHA256SUMS`
+das innere ZIP und den Bericht. Die Ad-hoc-Signatur ist keine Notarisierung.
+
+Der ausdrücklich gewählte Wert `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'`
+bleibt wörtlich im Bundle. Bei lokalem Aufruf von `build.sh` zusätzlich
+`TOLLGATE_BUILD_PYTHON` auf das vorhandene Build-Python 3.11+ setzen.
+Erst der Host ergänzt das aktuelle Benutzer-Home und prüft diesen einen
+Interpreter mit `-I -B backend_host.py --check`. Die Importprüfung ist deshalb
+beim Paketbau als ausstehend markiert. Die Suche nach anderen Interpretern
+und eine automatische Installation sind ausgeschlossen. Der absolute Pfad
+im Beispiel oben bleibt verfügbar.
 
 ## EN
 
@@ -144,7 +175,8 @@ The bundle ships backend **sources**, not a self-contained Python runtime. Suppl
 an existing Python 3.11+ environment with the `pyproject.toml` dependencies and the
 original existing ICNS via the build variables above. No installation or global
 pip fallback occurs. Missing prerequisites fail visibly. The external interpreter
-is required on the target machine; its observed dependency versions are recorded.
+is required on the target machine. With an explicit absolute path, the builder
+checks and records the observed dependency versions.
 
 Build requires clean committed source, full macOS typechecking, ad-hoc signing
 and strict signature verification. It refuses existing outputs and Applications
@@ -153,3 +185,31 @@ actual architecture, binary/icon hashes, runtime prerequisites and every bundle
 file hash. Building never launches or installs the product. Linux CI skips only
 the Cocoa host check; the actual Foundation Swift receipt/IPC fixture runs wherever
 Swift is available. On macOS the compiler and full host check are mandatory.
+
+### Intel candidate
+
+Once required checks pass, the designated maintainer creates the remote
+branch `build/intel-<sha>` once at the reviewed commit. Replace `<sha>` with
+the full 40-character commit ID (`0–9`, `a–f`). This is the only manual trigger
+for `intel-candidate.yml`. It works before the workflow reaches the default branch.
+
+Only the first attempt of the creation push can build on `macos-15-intel`.
+The branch suffix, push target, `github.sha` and checkout must match.
+Tags, updates, force pushes and reruns are excluded. There is no separate
+`workflow_dispatch` path. Keep the branch permanently and protect it from
+deletion. GitHub would treat recreation after deletion as a new creation event.
+
+Seven pinned dark PNGs feed `iconutil`. The required Intel ICNS SHA-256 is
+`b89fb85cfa4a0e9d6dcd432307adc9ef9063513283ec32fe416035ae8de57e7b`.
+The workflow checks the extracted app's signature, architecture and every
+file hash. Extract the Actions artifact and run `shasum -a 256 -c SHA256SUMS`
+to verify the inner ZIP and `verified.json`. The app is ad hoc signed and
+has no notarization. The workflow publishes no release.
+
+The explicit selector `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'` stays
+literal in the bundle. For local use with `build.sh`, also set
+`TOLLGATE_BUILD_PYTHON` to an existing Python 3.11+ build interpreter.
+The host resolves the selector against the current user's home and runs
+`-I -B backend_host.py --check` before backend launch. The package records
+this check as pending until launch. No interpreter search or installation
+occurs. The existing absolute path option remains available.

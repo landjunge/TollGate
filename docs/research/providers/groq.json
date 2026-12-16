@@ -1,0 +1,371 @@
+{
+  "schema": "tollgate-provider-data-v1.1",
+  "provider_id": "groq",
+  "access": [
+    {
+      "kind": "api",
+      "name": "Groq API",
+      "auth": "api_key",
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 131072,
+      "max_output_tokens": 65536,
+      "lifecycle": {
+        "state": "unknown"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_120b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "capabilities": [
+        "text",
+        "tools",
+        "reasoning",
+        "websearch"
+      ],
+      "context_tokens": 131072,
+      "max_output_tokens": 65536,
+      "lifecycle": {
+        "state": "unknown"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_20b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "llama-3.1-8b-instant",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": 131072,
+      "max_output_tokens": 131072,
+      "lifecycle": {
+        "state": "unknown"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_llama_3_1_8b_instant"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "llama-3.3-70b-versatile",
+      "capabilities": [
+        "text",
+        "tools"
+      ],
+      "context_tokens": 131072,
+      "max_output_tokens": 32768,
+      "lifecycle": {
+        "state": "unknown"
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_llama_3_3_70b_versatile"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    }
+  ],
+  "plans": [],
+  "prices": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "component": "input",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": "0.33",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard token rate, excluding separate tool fees."
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_120b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "component": "output",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": "0.71",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard token rate, excluding separate tool fees."
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_120b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "component": "cache_read",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": "0.17",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard token rate, excluding separate tool fees."
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_120b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "component": "input",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": "0.17",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard token rate, excluding separate tool fees."
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_20b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "component": "output",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": "0.36",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard token rate, excluding separate tool fees."
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_20b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "component": "cache_read",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": "0.09",
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Standard token rate, excluding separate tool fees."
+      },
+      "meta": {
+        "status": "official",
+        "source_ids": [
+          "groq_models",
+          "groq_gpt_oss_20b"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "llama-3.1-8b-instant",
+      "component": "input",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Enterprise only. Contact Sales. No public token rate listed."
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "groq_models",
+          "groq_llama_3_1_8b_instant"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "llama-3.1-8b-instant",
+      "component": "output",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Enterprise only. Contact Sales. No public token rate listed."
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "groq_models",
+          "groq_llama_3_1_8b_instant"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "llama-3.3-70b-versatile",
+      "component": "input",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Enterprise only. Contact Sales. No public token rate listed."
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "groq_models",
+          "groq_llama_3_3_70b_versatile"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    },
+    {
+      "model_id": "llama-3.3-70b-versatile",
+      "component": "output",
+      "quality_tier": null,
+      "variant": "",
+      "price": {
+        "amount": null,
+        "currency": "USD",
+        "unit": "1M_tokens",
+        "conditions": "Enterprise only. Contact Sales. No public token rate listed."
+      },
+      "meta": {
+        "status": "unknown",
+        "source_ids": [
+          "groq_models",
+          "groq_llama_3_3_70b_versatile"
+        ],
+        "checked_at": "2026-12-13T23:37:21Z",
+        "valid_from": null
+      }
+    }
+  ],
+  "limits": [],
+  "usage_interfaces": [],
+  "sources": [
+    {
+      "id": "groq_models",
+      "url": "https://console.groq.com/docs/models",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-13T23:37:21Z",
+      "content_sha256": null,
+      "fetch_kind": "summary",
+      "update_mechanism": "Review the public Groq documentation for changes."
+    },
+    {
+      "id": "groq_gpt_oss_120b",
+      "url": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-13T23:37:21Z",
+      "content_sha256": null,
+      "fetch_kind": "summary",
+      "update_mechanism": "Review the public Groq documentation for changes."
+    },
+    {
+      "id": "groq_gpt_oss_20b",
+      "url": "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-13T23:37:21Z",
+      "content_sha256": null,
+      "fetch_kind": "summary",
+      "update_mechanism": "Review the public Groq documentation for changes."
+    },
+    {
+      "id": "groq_llama_3_1_8b_instant",
+      "url": "https://console.groq.com/docs/model/llama-3.1-8b-instant",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-13T23:37:21Z",
+      "content_sha256": null,
+      "fetch_kind": "summary",
+      "update_mechanism": "Review the public Groq documentation for changes."
+    },
+    {
+      "id": "groq_llama_3_3_70b_versatile",
+      "url": "https://console.groq.com/docs/model/llama-3.3-70b-versatile",
+      "kind": "official_docs",
+      "retrieved_at": "2026-12-13T23:37:21Z",
+      "content_sha256": null,
+      "fetch_kind": "summary",
+      "update_mechanism": "Review the public Groq documentation for changes."
+    }
+  ]
+}

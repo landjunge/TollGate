@@ -59,7 +59,7 @@ def main():
     api_prices = j("/v1/prices")
     ref_prices = [dict(r) for r in ref.execute("SELECT provider_id,model_id,component,quality_tier,variant,amount,currency,unit,status,checked_at,rev_from FROM v_price ORDER BY 1,2,3,5")]
     key = lambda r: (r["provider_id"], r["model_id"], r["component"], r["quality_tier"], r["variant"], r["unit"], r["amount"], r["status"])  # noqa: E731
-    res["price rows = dataset (all)"] = len(api_prices) == len(ref_prices) == 451 and sorted(map(key, api_prices)) == sorted(map(key, ref_prices))
+    res["price rows = dataset (all)"] = len(api_prices) == len(ref_prices) > 0 and sorted(map(key, api_prices)) == sorted(map(key, ref_prices))
     res["unknown stays NULL (no estimates)"] = all((p["amount"] is None) == (p["status"] == "unknown") for p in api_prices) and not any(p["status"] == "estimated" for p in api_prices)
     # --- sync into a fresh client, offline copy readable afterwards
     client = P.connect(tmp / "client.db")
@@ -69,7 +69,7 @@ def main():
             raise ConnectionError(f"HTTP {s}")
         return json.loads(body)
     res["sync from server -> client copy"] = sync.client_sync(client, fetch) == "ok" and [tuple(r) for r in client.execute(Q)] == [tuple(r) for r in ref.execute(Q)]
-    res["offline: copy still readable, error recorded"] = sync.client_sync(client, lambda *x: (_ for _ in ()).throw(ConnectionError("down"))).startswith("failed") and client.execute("SELECT COUNT(*) FROM v_price").fetchone()[0] == 451
+    res["offline: copy still readable, error recorded"] = sync.client_sync(client, lambda *x: (_ for _ in ()).throw(ConnectionError("down"))).startswith("failed") and client.execute("SELECT COUNT(*) FROM v_price").fetchone()[0] == len(ref_prices)
     # --- operation
     st = j("/v1/admin/status")
     res["status reports resources, no warnings"] = st["warnings"] == [] and st["rss_kb"] > 0 and st["disk_free_bytes"] > 0

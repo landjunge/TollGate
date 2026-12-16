@@ -25,7 +25,7 @@ def test_import_counts_equal_source_and_verify_clean(db, records):
     assert I.import_dataset(db, records) == 1
     assert I.verify(db, records) == []
     c = I.actual_counts(db)
-    assert c["provider"] == 13 and c["model"] == 135 and c["plan"] == 58 and c["limit_rule"] == 88 and c["price"] == 451
+    assert c["provider"] == 14 and c["model"] == 139 and c["plan"] == 58 and c["limit_rule"] == 88 and c["price"] == 461
 
 
 def test_every_price_row_equals_the_source_exactly(db, records):
@@ -38,7 +38,7 @@ def test_every_price_row_equals_the_source_exactly(db, records):
             assert len(rows) >= 1, (d["provider_id"], r["model_id"], r["component"])
             assert any(x["amount"] == r["price"].get("amount") and x["currency"] == r["price"].get("currency") and x["status"] == r["meta"]["status"] for x in rows)
             n += 1
-    assert n == 451
+    assert n == 461
 
 
 def test_unknown_stays_unknown_never_estimated(db, records):
@@ -110,3 +110,41 @@ def test_records_without_variant_still_import_with_the_v1_fallback(db, records):
         for r in d["prices"]:
             r.pop("variant", None)
     assert I.import_dataset(db, old) == 1 and I.verify(db, old) == []
+
+
+def test_groq_sync_catalog_and_unknown_enterprise_cost(db, records, tmp_path, monkeypatch):
+    from tollgate.accounting import costing
+    from tollgate.mcp_tools import _kiros_capabilities
+    from tollgate.providerdb import client, sync
+
+    monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path / "client"))
+    assert I.import_dataset(db, records) == 1
+    assert I.verify(db, records) == []
+    status = client.sync_once(fetch=lambda *args: sync.server_bundle(db, *args))
+    assert status["synced"] and status["rev"] == 1 and not status["last_error"]
+    page = _kiros_capabilities(need=["text", "tools"], provider="groq")
+    models = {item["model"]: item for item in page["matches"]}
+    rates = {
+        "openai/gpt-oss-120b": {"input": "0.33", "output": "0.71", "cache_read": "0.17"},
+        "openai/gpt-oss-20b": {"input": "0.17", "output": "0.36", "cache_read": "0.09"},
+        "llama-3.1-8b-instant": {"input": None, "output": None},
+        "llama-3.3-70b-versatile": {"input": None, "output": None},
+    }
+    assert models.keys() == rates.keys()
+    local = client.open_local_readonly()
+    try:
+        for name, expected in rates.items():
+            item = models[name]
+            assert item["provider"] == "groq" and item["context_tokens"] == 131072
+            assert {p["component"]: p["amount"] for p in item["prices"]} == expected
+            for price in item["prices"]:
+                assert (price["currency"], price["unit"]) == ("USD", "1M_tokens")
+                assert price["status"] == ("unknown" if price["amount"] is None else "official")
+            cost = costing.cost(local, "groq", name, costing.tokens(1000, 1000), "estimated")
+            if expected["input"] is None:
+                assert cost["quality"] == "unknown" and cost["microusd"] is None
+            else:
+                assert "reasoning" in item["capabilities"]
+                assert cost["microusd"] == (1040 if name.endswith("120b") else 530)
+    finally:
+        local.close()

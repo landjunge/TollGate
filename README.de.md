@@ -9,13 +9,13 @@
 <p align="center">
   <a href="https://github.com/landjunge/KiraBridge/blob/main/README.de.md" title="KiraBridge"><img src="assets/readme/normalized/KiraBridge-small.svg" alt="KiraBridge" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/ThreadDesk#readme" title="ThreadDesk"><img src="assets/readme/normalized/ThreadDesk-small.svg" alt="ThreadDesk" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/ThreadDesk/blob/main/README.de.md" title="ThreadDesk"><img src="assets/readme/normalized/ThreadDesk-small.svg" alt="ThreadDesk" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/4AllPass#readme" title="4AllPass"><img src="assets/readme/normalized/4AllPass-small.svg" alt="4AllPass" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/4AllPass/blob/main/README.de.md" title="4AllPass"><img src="assets/readme/normalized/4AllPass-small.svg" alt="4AllPass" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/AgentAuthority#readme" title="Agent Authority"><img src="assets/readme/normalized/Agent-Authority-small.svg" alt="Agent Authority" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/AgentAuthority/blob/master/README.de.md" title="Agent Authority"><img src="assets/readme/normalized/Agent-Authority-small.svg" alt="Agent Authority" width="48" height="48"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/BlockDesign#readme" title="BlockDesign"><img src="assets/readme/normalized/BlockDesign-small.svg" alt="BlockDesign" width="48" height="48"></a>
+  <a href="https://github.com/landjunge/BlockDesign/blob/main/README.de.md" title="BlockDesign"><img src="assets/readme/normalized/BlockDesign-small.svg" alt="BlockDesign" width="48" height="48"></a>
   &nbsp;
   <a href="https://github.com/landjunge/KirOS/blob/main/README.de.md" title="KirOS"><img src="assets/readme/normalized/KirOS-small.svg" alt="KirOS" width="48" height="48"></a>
 </p>
@@ -36,6 +36,12 @@
 </p>
 <p align="center"><a href="https://github.com/landjunge/TollGate/archive/refs/heads/main.zip">Quellcode herunterladen / Download source ZIP</a></p>
 <!-- AUTO-DOWNLOADS:END -->
+
+### So startest du
+
+**Für TollGate gibt es noch kein fertiges Installationspaket.** Der Download oben enthält den Quellcode.
+
+Möchtest du die Kostenkontrolle ausprobieren? Folge der [Anleitung für die lokale Demo](#installation). Am Ende siehst du in der Übersicht, wo TollGate die wiederholten Aufrufe gestoppt hat.
 
 <p align="center"><strong>Eine Sicherheitsschranke für KI-Agenten.</strong></p>
 
@@ -62,13 +68,34 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 
 | Stand | Umfang |
 | --- | --- |
-| Im Quellcode verfügbar | **Protect** begrenzt und sperrt neue Aufrufe, **Route** nutzt den Zustand eingerichteter Anbieter und Ausweichwege, **Prove** simuliert Ausfälle und Wiederanlauf. Lokales Dashboard, OpenAI-kompatibler Gateway, MCP und n8n sind dokumentiert. |
+| Im Quellcode verfügbar | **Protect** begrenzt und sperrt neue Aufrufe, **Route** nutzt den Zustand eingerichteter Anbieter und Ausweichwege, **Prove** simuliert Ausfälle und Wiederanlauf. Lokales Dashboard, OpenAI-kompatibler Gateway, MCP und n8n sind dokumentiert. TollGates MCP bietet außerdem eine begrenzte, schreibgeschützte Seite des versionierten K03-Modellfähigkeitskatalogs; ein Katalogmodus lädt keine Anbieterzugangsdaten. |
 | Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Eine Anbieter-Tarifdatenbank mit Server, täglichen Aktualisierungen, Offline-Abgleich, Kosten- und Budgetbuchhaltung und einem Kostenbereich (`/workspace`) ist in Entwicklung und läuft nur, wenn sie eingerichtet ist. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
+
+### Herkunft eines Verbrauchsbelegs
+
+Eine [K07-Verbrauchsmeldung](docs/contracts/kiros-tollgate-v1.md) kann den KiraBridge-Auftrag als `work_id` angeben (`tw-` und 32 kleine Hexadezimalzeichen). TollGate speichert die Angabe separat bei der ersten Buchung. Nach einer verlorenen Antwort muss die Wiederholung dieselbe `evidence_ref` verwenden. Bei widersprüchlicher Zuordnung liefert TollGate `duplicate: true` und `work_id_status: conflict`. Belege ohne ursprüngliche Zuordnung bleiben ungebunden. Die Angabe erteilt keine Rechte und verändert weder Preise noch Abrechnung.
+
+Die lokale Python-Funktion `record_usage` übernimmt eine gültige Auftragskennung über das optionale Schlüsselwort `work_id` in den zugehörigen Audit-Eintrag. Freie Metadaten können die Kennung nicht setzen. Sie erteilt keine Rechte, verhindert keine Doppelbuchungen und ändert keine Zähler.
+
+### Modellkatalog und macOS-Dashboard
+
+Im [Katalogmodus](docs/MCP.md#central-model-catalogue) bietet TollGate mit `--catalog-only` ausschließlich die schreibgeschützte Abfrage `keys_kiros_capabilities` an. Der [Groq-Datensatz](docs/research/providers/groq.json) umfasst vier Modelle. Für GPT-OSS 120B und 20B enthält er veröffentlichte Preise. Für die beiden Llama-Modelle bleiben die Enterprise-Preise unbekannt. TollGate setzt dafür keine Nullkosten an.
+
+Im nativen macOS-Dashboard sitzt der Magnetschalter in der Kopfzeile neben „Weitere Werkzeuge“.
+
+**Buchung im Entwicklungsstand prüfen.** Die `work_id` verweist auf den Auftrag, die `evidence_ref` auf eine einzelne Verbrauchsmeldung. Zwei Aufrufe für denselben Auftrag können unterschiedliche Kosten verursachen. Vergleiche die Belege, bevor du die Beträge addierst.
+
+<details>
+<summary>Hinweise zu Downloads und Einrichtung</summary>
 
 ## Downloads
 
 Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.
+
+Der [manuelle Intel-Workflow](.github/workflows/intel-candidate.yml) akzeptiert nur die Erstanlage von `build/intel-<sha>` am geprüften Commit (40 kleine Hexadezimalzeichen). Der Branch bleibt dauerhaft reserviert. Nur der erste Versuch darf bauen. Das Actions-Artefakt enthält die ad hoc signierte App für macOS 13+ als ZIP, Prüfbericht und SHA-256-Prüfsummen. Es wird kein Release veröffentlicht. Die App erwartet ein vorhandenes `~/tollgate/.venv/bin/python` im Home des aktuellen Benutzers und führt vor dem Backendstart `--check` aus. [Laufzeit und Prüfung](native/macos/README.md#intel-kandidat)
+
+</details>
 
 ## Installation
 

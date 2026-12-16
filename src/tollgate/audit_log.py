@@ -9,6 +9,7 @@ making the daily counter file (keys_usage.json) immutable.
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,7 @@ def append_audit(
     usd: float = 0.0,
     ok: bool | None = None,
     extra: dict[str, Any] | None = None,
+    work_id: str | None = None,
     root: Path | None = None,
 ) -> None:
     """Append one JSON line. Failures are swallowed (audit must not crash calls)."""
@@ -50,6 +52,9 @@ def append_audit(
         "usd": float(usd or 0.0),
         "error": redact_secrets(error) if error else "",
     }
+    # Only an explicit usage reference is eligible. Free-form extras stay redacted.
+    if event == "usage" and isinstance(work_id, str) and re.fullmatch(r"tw-[0-9a-f]{32}", work_id):
+        row["work_id"] = work_id
     if extra:
         # only short scalars
         clean: dict[str, Any] = {}
