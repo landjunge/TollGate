@@ -104,3 +104,11 @@ def test_magnet_texts_are_translated_on_both_pages():
     for lang, marker in (("de", "Magnet an:"), ("en", "Magnet on:")):
         for page in (dashboard_html.dashboard_html(lang), workspace_html.workspace_html(lang)):
             assert marker in page and "{{ui.magnet" not in page
+
+
+def test_magnet_toggle_sits_inside_the_header_group_not_over_its_controls():
+    from tollgate import dashboard_html
+
+    bridge = dashboard_html._FAMILY_BRIDGE
+    assert 'document.querySelector(".header-right")' in bridge and "right.insertBefore(button" in bridge
+    assert ".tg-magnet-toggle.inline { position: static; }" in dashboard_html.dashboard_html("de")

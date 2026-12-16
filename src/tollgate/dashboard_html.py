@@ -115,6 +115,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
   .family-name-row { grid-column: 1 / -1; grid-row: 2; justify-self: center; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(680px, 100%); gap: 4px; }
   .family-name-row button { min-width: 0; height: 25px; padding: 0 3px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--fg); font-size: var(--text-sm); cursor: pointer; }
   .tg-magnet-toggle { position: fixed; top: 8px; right: 12px; z-index: 30; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--muted, var(--fg)); cursor: pointer; }
+  .tg-magnet-toggle.inline { position: static; }
   .tg-magnet-toggle[aria-pressed="true"] { color: #4fe08e; border-color: #4fe08e; }
   .tg-magnet-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .family-name-row button[aria-current="page"] { border-color: var(--tool-accent); }
@@ -1480,7 +1481,9 @@ window.__tgFamilySwitch = function(appId) {
     path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "2"); path.setAttribute("stroke-linecap", "round");
     svg.appendChild(path); button.appendChild(svg);
     button.addEventListener("click", function() { handler.postMessage({action: "toggle"}); });
-    document.body.appendChild(button);
+    // Inside the header's right group when the page has one (never over its controls), else in the corner.
+    var right = document.querySelector(".header-right");
+    if (right) { button.classList.add("inline"); right.insertBefore(button, right.firstChild); } else { document.body.appendChild(button); }
     if (last !== null) show(last);
   });
 })();
