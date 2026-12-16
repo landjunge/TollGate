@@ -97,6 +97,11 @@ def load_usage(*, root: Path | None = None) -> dict[str, Any]:
             return _load_unlocked(path)
 
 
+def read_usage(*, root: Path | None = None) -> dict[str, Any]:
+    """Observe the atomically replaced ledger without creating or rolling it over."""
+    return _load_unlocked(usage_path(root), persist_rollover=False)
+
+
 def _corrupt_day(reason: str) -> dict[str, Any]:
     """Fail-closed marker — never treat as empty (would reset budgets)."""
     d = _empty_day()
@@ -109,7 +114,7 @@ def is_ledger_corrupt(data: dict[str, Any] | None) -> bool:
     return bool(data and data.get("_corrupt"))
 
 
-def _load_unlocked(path: Path) -> dict[str, Any]:
+def _load_unlocked(path: Path, *, persist_rollover: bool = True) -> dict[str, Any]:
     if not path.is_file():
         return _empty_day()
     try:
@@ -122,6 +127,8 @@ def _load_unlocked(path: Path) -> dict[str, Any]:
     if data.get("_corrupt"):
         return data
     if data.get("day") != _today():
+        if not persist_rollover:
+            return {"_stale": True, "day": data.get("day"), "updated_at": data.get("updated_at")}
         # intentional day rollover — not corruption
         data = _empty_day()
         _write_unlocked(path, data)

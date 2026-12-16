@@ -28,7 +28,9 @@ def _as_str_list(val: Any) -> list[str]:
     return []
 
 
-def consumer_envelope(consumer: str) -> dict[str, Any]:
+def consumer_envelope(
+    consumer: str, *, config: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """
     Resolve day + agent-protection caps + scopes for a consumer id.
 
@@ -36,7 +38,7 @@ def consumer_envelope(consumer: str) -> dict[str, Any]:
     Values of 0 / missing mean unlimited at that dimension.
     Empty scope lists mean unrestricted on that axis.
     """
-    cfg = load_config()
+    cfg = load_config() if config is None else config
     envelopes = cfg.get("consumer_envelopes") or {}
     if not isinstance(envelopes, dict):
         return {}

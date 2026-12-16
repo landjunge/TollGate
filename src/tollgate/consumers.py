@@ -30,6 +30,7 @@ from tollgate.paths import user_dir
 _LOCK = threading.RLock()
 _CACHE: dict[str, Any] | None = None
 _CACHE_MTIME: float | None = None
+_CACHE_PATH: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -152,15 +153,17 @@ def consumers_path() -> Path:
 
 
 def _load_raw() -> dict[str, Any]:
-    global _CACHE, _CACHE_MTIME
+    global _CACHE, _CACHE_MTIME, _CACHE_PATH
     path = consumers_path()
     with _LOCK:
         mtime = path.stat().st_mtime if path.is_file() else None
-        if _CACHE is not None and mtime is not None and mtime == _CACHE_MTIME:
+        if (_CACHE is not None and path == _CACHE_PATH
+                and mtime is not None and mtime == _CACHE_MTIME):
             return dict(_CACHE)
         if not path.is_file():
             _CACHE = {"version": 1, "consumers": []}
             _CACHE_MTIME = mtime
+            _CACHE_PATH = path
             return dict(_CACHE)
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
@@ -174,14 +177,16 @@ def _load_raw() -> dict[str, Any]:
             raw = {"version": 1, "consumers": [], "_corrupt": True}
         _CACHE = raw
         _CACHE_MTIME = mtime
+        _CACHE_PATH = path
         return dict(raw)
 
 
 def clear_cache() -> None:
-    global _CACHE, _CACHE_MTIME
+    global _CACHE, _CACHE_MTIME, _CACHE_PATH
     with _LOCK:
         _CACHE = None
         _CACHE_MTIME = None
+        _CACHE_PATH = None
 
 
 def list_consumers() -> list[Consumer]:
@@ -415,9 +420,10 @@ def add_consumer(
         )
         raw = {"version": 1, "consumers": rows}
         path.write_text(json.dumps(raw, indent=2) + "\n", encoding="utf-8")
-        global _CACHE, _CACHE_MTIME
+        global _CACHE, _CACHE_MTIME, _CACHE_PATH
         _CACHE = raw
         _CACHE_MTIME = path.stat().st_mtime
+        _CACHE_PATH = path
     out: dict[str, Any] = {
         "ok": True,
         "id": cid,

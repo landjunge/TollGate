@@ -44,6 +44,38 @@ ENVIRONMENT_VARIABLES = ("TOLLGATE_LANG", "LC_ALL", "LC_MESSAGES", "LANG")
 NEUTRAL_LOCALES = {"c", "posix", ""}
 
 CATALOG: dict[str, dict[str, str]] = {
+    "ui.family_marker_title": {
+        "de": "In KiraBridge anzeigen",
+        "en": "Show in KiraBridge",
+    },
+    "ui.family_marker_help": {
+        "de": "Wähle die Tabs, in denen das Konto erscheinen soll. Die Markierung ändert keine Berechtigungen.",
+        "en": "Choose the tabs where the account should appear. Markers do not change permissions.",
+    },
+    "ui.family_marker_sign_in": {
+        "de": "Melde dich mit einem TollGate-Kontoschlüssel an, um Tabs auszuwählen.",
+        "en": "Sign in with a TollGate account key to choose tabs.",
+    },
+    "ui.family_marker_empty": {
+        "de": "Keine auswählbaren Konten.",
+        "en": "No accounts available to select.",
+    },
+    "ui.family_marker_load_error": {
+        "de": "Die Markierungen konnten nicht geladen werden.",
+        "en": "Could not load markers.",
+    },
+    "ui.family_marker_saving": {
+        "de": "Markierung wird gespeichert …",
+        "en": "Saving marker…",
+    },
+    "ui.family_marker_saved": {
+        "de": "Markierung gespeichert.",
+        "en": "Marker saved.",
+    },
+    "ui.family_marker_save_error": {
+        "de": "Die Markierung konnte nicht gespeichert werden.",
+        "en": "Could not save the marker.",
+    },
     "ui.control.scope_title": {
         "de": "Was hier kontrolliert wird",
         "en": "What is controlled here",

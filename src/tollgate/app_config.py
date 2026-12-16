@@ -19,6 +19,7 @@ from tollgate.paths import user_dir
 _LOCK = threading.RLock()
 _CACHE: dict[str, Any] | None = None
 _CACHE_MTIME: float | None = None
+_CACHE_PATH: Path | None = None
 
 CONFIG_NAME = "keys_app.json"
 
@@ -276,15 +277,18 @@ def _deep_merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def load_config(*, force: bool = False, root: Path | None = None) -> dict[str, Any]:
+def load_config(
+    *, force: bool = False, root: Path | None = None, persist_defaults: bool = True
+) -> dict[str, Any]:
     """Load config with defaults; auto-create file if missing."""
-    global _CACHE, _CACHE_MTIME
+    global _CACHE, _CACHE_MTIME, _CACHE_PATH
     path = config_path(root)
     with _LOCK:
         mtime = path.stat().st_mtime if path.is_file() else None
         if (
             not force
             and _CACHE is not None
+            and path == _CACHE_PATH
             and mtime is not None
             and mtime == _CACHE_MTIME
         ):
@@ -309,16 +313,17 @@ def load_config(*, force: bool = False, root: Path | None = None) -> dict[str, A
                 cfg["_corrupt_reason"] = f"json_parse: {parse_err}"
         else:
             cfg = deepcopy(DEFAULT_CONFIG)
-            try:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(
-                    json.dumps(cfg, indent=2, ensure_ascii=False) + "\n",
-                    encoding="utf-8",
-                )
-            except Exception as e:  # noqa: BLE001
-                from tollgate.soft_fail import soft_fail
+            if persist_defaults:
+                try:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(
+                        json.dumps(cfg, indent=2, ensure_ascii=False) + "\n",
+                        encoding="utf-8",
+                    )
+                except Exception as e:  # noqa: BLE001
+                    from tollgate.soft_fail import soft_fail
 
-                soft_fail("config_write_default", e)
+                    soft_fail("config_write_default", e)
 
         # Soft validate (warnings only unless TOLLGATE_STRICT_CONFIG=1)
         try:
@@ -338,6 +343,7 @@ def load_config(*, force: bool = False, root: Path | None = None) -> dict[str, A
             soft_fail("config_validate", e)
 
         _CACHE = cfg
+        _CACHE_PATH = path
         _CACHE_MTIME = path.stat().st_mtime if path.is_file() else None
         return deepcopy(cfg)
 
@@ -359,7 +365,7 @@ def save_config(
     When ``validate=True`` (default), runs the same schema/semantic checks as
     process start so a live PATCH cannot leave a broken keys_app.json.
     """
-    global _CACHE, _CACHE_MTIME
+    global _CACHE, _CACHE_MTIME, _CACHE_PATH
     path = config_path(root)
     incoming = cfg if isinstance(cfg, dict) else {}
     incoming = {
@@ -383,6 +389,7 @@ def save_config(
     tmp.replace(path)
     with _LOCK:
         _CACHE = merged
+        _CACHE_PATH = path
         _CACHE_MTIME = path.stat().st_mtime
     return deepcopy(merged)
 
