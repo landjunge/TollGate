@@ -100,7 +100,12 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     sub.add_parser("serve", help=t("cmd.serve"))
-    sub.add_parser("mcp", help=t("cmd.mcp"))
+    mcp_parser = sub.add_parser("mcp", help=t("cmd.mcp"))
+    mcp_parser.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Expose only the read-only model catalogue without loading provider keys.",
+    )
     sub.add_parser("health", help=t("cmd.health"))
     sub.add_parser(
         "control",
@@ -466,7 +471,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "mcp" or (args.cmd is None and len(sys.argv) == 1):
         from tollgate.mcp import main as mcp_main
 
-        mcp_main()
+        mcp_main(["--catalog-only"] if getattr(args, "catalog_only", False) else [])
         return
 
     if args.cmd == "serve":
