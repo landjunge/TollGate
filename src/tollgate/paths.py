@@ -16,7 +16,7 @@ Layout options
 
 3. Desk (default when not portable)::
 
-     ~/.tollgate/User/…
+     Family application data/TollGate/User (existing ~/.tollgate is preserved)
 
 Detection
 ---------
@@ -30,6 +30,8 @@ Portable if any of:
 from __future__ import annotations
 
 import os
+
+from tollgate.family_paths import internal_dir, work_dir
 from pathlib import Path
 
 DEFAULT_WS_NAME = "WS-tollgate"
@@ -126,7 +128,7 @@ def data_home() -> Path:
       1. TOLLGATE_HOME
       2. GNOM_WS (compat while migrating from gnom)
       3. portable/USB layout (sibling WS-tollgate or colocated)
-      4. ~/.tollgate
+      4. Existing ~/.tollgate or the platform Family application data directory
     """
     for env in ("TOLLGATE_HOME", "GNOM_WS"):
         v = (os.environ.get(env) or "").strip()
@@ -134,7 +136,10 @@ def data_home() -> Path:
             return Path(v).expanduser().resolve()
     if is_portable_mode():
         return resolve_portable_home()
-    return (Path.home() / ".tollgate").resolve()
+    legacy = Path.home() / ".tollgate"
+    if legacy.exists() or legacy.is_symlink():
+        return legacy.resolve()
+    return internal_dir(Path.home()).resolve()
 
 
 def user_dir(root: Path | None = None) -> Path:
@@ -145,7 +150,7 @@ def user_dir(root: Path | None = None) -> Path:
 
 
 def personal_workspace(root: Path | None = None) -> Path:
-    return data_home() if root is None else Path(root).resolve()
+    return work_dir() if root is None else Path(root).resolve()
 
 
 def pin_data_home_env() -> Path:

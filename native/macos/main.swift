@@ -163,7 +163,33 @@ if CommandLine.arguments.dropFirst().first == NativeFamilyBackend.argument {
     dispatchMain()
 }
 
+// Claim the desktop before launching its backend, including from another copy.
+@MainActor
+private func claimDesktop() throws -> Int32 {
+    let root = try FileManager.default.url(for: .applicationSupportDirectory,
+        in: .userDomainMask, appropriateFor: nil, create: true)
+        .appendingPathComponent("KiraBridge Family/TollGate", isDirectory: true)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    let fd = open(root.appendingPathComponent("desktop.lock").path,
+                  O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
+    guard fd >= 0 else { exit(1) }
+    let owns = flock(fd, LOCK_EX | LOCK_NB) == 0
+    if !owns && errno != EWOULDBLOCK { exit(1) }
+    if let id = Bundle.main.bundleIdentifier,
+       let other = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        .first(where: { !$0.isTerminated && $0.processIdentifier != getpid() &&
+            (!owns || $0.isFinishedLaunching) }) {
+        other.unhide()
+        _ = other.activate(options: [.activateIgnoringOtherApps])
+        exit(0)
+    }
+    guard owns else { exit(0) }
+    return fd
+}
+
 MainActor.assumeIsolated {
+    guard let owner = try? claimDesktop() else { exit(1) }
+    defer { close(owner) }
     let host = TollGateHost()
     let app = NSApplication.shared
     app.delegate = host
