@@ -39,6 +39,21 @@
 
 <p align="center"><strong>A safety gate for AI agents.</strong></p>
 
+<!-- family-discovery-v1 -->
+## Start here
+
+**Set limits for what your AI can call and spend.**
+
+Think of TollGate as a spending limit and a checkpoint in front of connected AI services. For example, if an agent keeps asking the same tool for help, TollGate can stop repeated calls that pass through it. It can also explain why a call was allowed or blocked. Calls made directly to a provider outside TollGate are not covered.
+
+In the Family, [4AllPass](https://github.com/landjunge/4AllPass) handles credentials and TollGate handles call limits and model routing. You can try TollGate from source, including a demo without provider keys. The coordinated workflow across the Family is still in development.
+
+[KiraBridge Family overview](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
+
+**Contribute:** [See open tasks and report issues](https://github.com/landjunge/TollGate/issues).
+
+**Good first issues:** [Try the demo without credentials](https://github.com/landjunge/TollGate/issues/98) · [Clarify the source download](https://github.com/landjunge/TollGate/issues/99).
+
 ## What TollGate does
 
 TollGate checks model and tool calls routed through its configured gateway. It can stop repeated calls, apply usage limits and show why a call was allowed or blocked. This is useful when an agent keeps retrying the same tool. Provider invoices and unrelated terminal processes are outside that control.
