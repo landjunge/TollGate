@@ -62,9 +62,15 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 
 | Stand | Umfang |
 | --- | --- |
-| Im Quellcode verfügbar | **Protect** begrenzt und sperrt neue Aufrufe, **Route** nutzt den Zustand eingerichteter Anbieter und Ausweichwege, **Prove** simuliert Ausfälle und Wiederanlauf. Lokales Dashboard, OpenAI-kompatibler Gateway, MCP und n8n sind dokumentiert. |
+| Im Quellcode verfügbar | **Protect** begrenzt und sperrt neue Aufrufe, **Route** nutzt den Zustand eingerichteter Anbieter und Ausweichwege, **Prove** simuliert Ausfälle und Wiederanlauf. Lokales Dashboard, OpenAI-kompatibler Gateway, MCP und n8n sind dokumentiert. TollGates MCP bietet außerdem eine begrenzte, schreibgeschützte Seite des versionierten K03-Modellfähigkeitskatalogs; ein Katalogmodus lädt keine Anbieterzugangsdaten. |
 | Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Eine Anbieter-Tarifdatenbank mit Server, täglichen Aktualisierungen, Offline-Abgleich, Kosten- und Budgetbuchhaltung und einem Kostenbereich (`/workspace`) ist in Entwicklung und läuft nur, wenn sie eingerichtet ist. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
+
+### Modellkatalog und macOS-Dashboard
+
+Im [Katalogmodus](docs/MCP.md#central-model-catalogue) bietet TollGate mit `--catalog-only` ausschließlich die schreibgeschützte Abfrage `keys_kiros_capabilities` an. Der [Groq-Datensatz](docs/research/providers/groq.json) umfasst vier Modelle. Für GPT-OSS 120B und 20B enthält er veröffentlichte Preise. Für die beiden Llama-Modelle bleiben die Enterprise-Preise unbekannt. TollGate setzt dafür keine Nullkosten an.
+
+Im nativen macOS-Dashboard sitzt der Magnetschalter in der Kopfzeile neben „Weitere Werkzeuge“.
 
 ## Downloads
 

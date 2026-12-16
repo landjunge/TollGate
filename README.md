@@ -62,9 +62,15 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 
 | Status | Scope |
 | --- | --- |
-| Available from source | **Protect** limits and freezes new calls, **Route** uses configured provider health and failover, and **Prove** simulates outages and recovery. The local dashboard, OpenAI-compatible gateway, MCP and n8n are documented. |
+| Available from source | **Protect** limits and freezes new calls, **Route** uses configured provider health and failover, and **Prove** simulates outages and recovery. The local dashboard, OpenAI-compatible gateway, MCP and n8n are documented. TollGate MCP also exposes a bounded, read-only page of its versioned K03 model-capability catalogue, with a catalog-only mode that skips provider-key loading. |
 | Experimental | The workflow guard records reservations, stops and usage for connected adapters. Its synthetic demo runs without provider keys. A provider tariff database with a server, daily updates, offline sync, cost and budget accounting and a cost workspace (`/workspace`) is in development and runs only when configured. The macOS AppKit host and Family embedding are development work. |
 | Planned | A live, coordinated workflow with KiraBridge and 4AllPass, plus verified usage visibility for additional provider plans. |
+
+### Model catalogue and macOS dashboard
+
+In [catalogue mode](docs/MCP.md#central-model-catalogue), `--catalog-only` exposes just the read-only `keys_kiros_capabilities` query. The [Groq dataset](docs/research/providers/groq.json) covers four models. It includes published rates for GPT-OSS 120B and 20B. Enterprise rates for both Llama models remain unknown. TollGate does not count them as zero cost.
+
+In the native macOS dashboard, the magnet toggle sits in the header alongside “More tools”.
 
 ## Downloads
 
