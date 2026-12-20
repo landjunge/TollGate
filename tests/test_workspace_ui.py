@@ -167,3 +167,12 @@ def test_showbox_assets_are_served_from_the_fixed_whitelist():
         r = client.get(f"/static/np/{name}")
         assert r.status_code == 200 and kind in r.headers["content-type"], name
     assert client.get("/static/np/showbox.mjs.bak").status_code == 404
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_family_panel_fit_preserves_center_and_requested_state():
+    assert _logic("fitPanels(1256, LAYOUT_DEFAULT)") == {"left": True, "right": True}
+    for width in (1255, 963):
+        assert _logic(f"fitPanels({width}, LAYOUT_DEFAULT)") == {"left": True, "right": False}
+    assert _logic("fitPanels(962, LAYOUT_DEFAULT)") == {"left": False, "right": False}
+    assert _logic("fitPanels(963, {...LAYOUT_DEFAULT, leftVisible:false})") == {"left": False, "right": True}

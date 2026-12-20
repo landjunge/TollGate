@@ -103,8 +103,6 @@ struct FamilyMagnetStore {
     }
 }
 
-/// Magnet mode (shared family window frame), ported from KiraBridge `FamilyWindowMagnet.swift`.
-/// Work plan 7bb627e45ec3, design d08b73529010. Protocol: KiraBridge docs/UI-SCHEMA.md.
 final class FamilyWindowMagnet {
     static let minimumFrameSize = NSSize(width: 820, height: 640)
     static let bundleIDs: [String: String] = [
@@ -115,6 +113,14 @@ final class FamilyWindowMagnet {
         "agent-authority": "de.agentauthority.observer",
         "kiros": "de.netzwerkpunkt.kiros",
     ]
+
+    static func centeredFrame(size: NSSize, in workArea: NSRect) -> NSRect {
+        let width = min(size.width, workArea.width).rounded()
+        let height = min(size.height, workArea.height).rounded()
+        return NSRect(x: (workArea.midX - width / 2).rounded(),
+                      y: (workArea.midY - height / 2).rounded(),
+                      width: width, height: height)
+    }
 
     static let icon: NSImage = {
         let image = NSImage(size: NSSize(width: 17, height: 17), flipped: false) { _ in
@@ -157,6 +163,108 @@ final class FamilyWindowMagnet {
         }
     }
 
+    static func launchTarget(
+        preferredBundle: URL?,
+        runningBundles: [URL],
+        installedBundle: URL?
+    ) -> (bundle: URL?, createsNewInstance: Bool) {
+        guard runningBundles.count <= 1 else { return (nil, false) }
+        return (runningBundles.first ?? preferredBundle ?? installedBundle, false)
+    }
+
+    static func runningOwners(_ product: String) -> [NSRunningApplication] {
+        guard let id = bundleIDs[product] else { return [] }
+        return NSRunningApplication.runningApplications(withBundleIdentifier: id)
+            .filter { $0.processIdentifier != getpid() && !$0.isTerminated }
+    }
+
+    static func runningKirOS() -> [NSRunningApplication] { runningOwners("kiros") }
+
+    /// The release-independent descriptor is held until the AppKit process exits.
+    /// A snapshot has no live workspace and does not participate.
+    static func claimKirOS(directory: URL) throws -> Int32? {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        let path = directory.appendingPathComponent("owner.lock").path
+        let fd = open(path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0o600)
+        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        var keep = false
+        defer { if !keep { close(fd) } }
+        var info = stat()
+        guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              info.st_uid == getuid(), info.st_mode & 0o077 == 0 else {
+            throw POSIXError(.EACCES)
+        }
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            if errno == EWOULDBLOCK { return nil }
+            if errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        }
+        keep = true
+        return fd
+    }
+
+    static let kirOSReopen = Notification.Name("de.netzwerkpunkt.kiros.reopen")
+
+    static let bridgeReopen = Notification.Name("de.netzwerkpunkt.kirabridge.reopen")
+
+    static func reopenKirOS(_ application: NSRunningApplication, completion: @escaping (Bool) -> Void) {
+        guard !application.isTerminated else { completion(false); return }
+        if application.isHidden { _ = application.unhide() }
+        let pid = application.processIdentifier
+        DistributedNotificationCenter.default().postNotificationName(
+            application.bundleIdentifier == bundleIDs["kirabridge"] ? bridgeReopen : kirOSReopen, object: String(pid), userInfo: nil, deliverImmediately: true
+        )
+        guard application.isActive || application.activate(options: [.activateIgnoringOtherApps]) else {
+            completion(false)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            completion(!application.isTerminated && NSWorkspace.shared.frontmostApplication?.processIdentifier == pid)
+        }
+    }
+
+    /// The user's native icon click uses Launch Services only for fixed Family bundle identities.
+    /// The authenticated WebKit and MCP switch path retains its existing contract.
+    static func focus(_ product: String, preferredBundle: URL? = nil,
+                      completion: @escaping (Bool) -> Void) {
+        guard let id = bundleIDs[product] else { completion(false); return }
+        let workspace = NSWorkspace.shared
+        let instances = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+            .filter { !$0.isTerminated && $0.bundleURL != nil }
+        if (product == "kiros" || product == "kirabridge"), !instances.isEmpty {
+            let peers = runningOwners(product)
+            if NSRunningApplication.current.bundleIdentifier == id {
+                completion(peers.isEmpty && NSRunningApplication.current.isActive)
+            } else if peers.count == 1, let peer = peers.first {
+                reopenKirOS(peer, completion: completion)
+            } else {
+                completion(false)
+            }
+            return
+        }
+        let target = launchTarget(
+            preferredBundle: preferredBundle,
+            runningBundles: instances.compactMap(\.bundleURL),
+            installedBundle: workspace.urlForApplication(withBundleIdentifier: id)
+        )
+        guard let url = target.bundle, Bundle(url: url)?.bundleIdentifier == id else {
+            completion(false)
+            return
+        }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        configuration.createsNewApplicationInstance = target.createsNewInstance
+        workspace.openApplication(at: url, configuration: configuration) { application, error in
+            DispatchQueue.main.async {
+                completion(
+                    error == nil
+                        && application?.bundleIdentifier == id
+                        && application?.bundleURL?.standardizedFileURL == url.standardizedFileURL
+                )
+            }
+        }
+    }
+
     init(window: NSWindow, store: FamilyMagnetStore = .standard(),
          initialFrame: NSRect, hasPeers: Bool,
          isForeground: @escaping () -> Bool = { NSApp.isActive },
@@ -165,9 +273,9 @@ final class FamilyWindowMagnet {
         self.store = store
         self.isForeground = isForeground
         self.workAreas = workAreas
-        window.minSize = NSSize(width: max(window.minSize.width, Self.minimumFrameSize.width),
-                                height: max(window.minSize.height, Self.minimumFrameSize.height))
-        if !initialFrame.isEmpty { window.setFrame(initialFrame, display: false) }
+        window.minSize = NSSize(width: min(Self.minimumFrameSize.width, initialFrame.width),
+                                height: min(Self.minimumFrameSize.height, initialFrame.height))
+        window.setFrame(initialFrame, display: false)
         state = try? store.join(at: initialFrame, hasPeers: hasPeers)
         applyState()
         watch()

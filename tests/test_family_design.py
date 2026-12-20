@@ -74,6 +74,7 @@ def test_native_host_typechecks():
             "x86_64-apple-macos13.0",
             "-typecheck",
             "FamilySwitch.swift",
+            "FamilyShell.swift",
             "FamilyWindowMagnet.swift",
             "NativeBackend.swift",
             "main.swift",

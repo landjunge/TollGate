@@ -4,7 +4,7 @@ import Cocoa
 import Darwin
 
 @MainActor
-final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, NSWindowDelegate {
+final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, NSWindowDelegate, NSToolbarDelegate {
     var window: NSWindow!
     var webView: WKWebView!
     var backend: Process?
@@ -12,6 +12,8 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     var documentGeneration = 0
     var terminating = false
     let familyGate = FamilySwitchGate()
+    private weak var magnetButton: NSButton?
+    private var workspaceItems: [NSToolbarItem] = []
     var magnet: FamilyWindowMagnet?
     let contentController = WKUserContentController()
     var english: Bool { Locale.preferredLanguages.first?.hasPrefix("de") != true }
@@ -27,24 +29,107 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         configuration.userContentController = contentController
         contentController.add(self, name: "familySwitch")
         contentController.add(self, name: "magnet")
+        contentController.addUserScript(WKUserScript(source: "window.__tgNative = true;",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         configuration.websiteDataStore = .nonPersistent()
         configuration.applicationNameForUserAgent = "TollGateDesktop"
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.uiDelegate = self; webView.navigationDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.setFrame(NSRect(x: 0, y: 0, width: 1360, height: 780), display: false)
-        window.title = "TollGate"; window.minSize = NSSize(width: 820, height: 620)
-        window.contentView = webView; window.isReleasedWhenClosed = false; window.delegate = self
-        window.center()
-        // Magnet mode: shared family window frame (default on); this window's own frame is the join frame.
-        let shared = FamilyWindowMagnet(window: window, initialFrame: window.frame,
+        window.title = "TollGate"
+        window.contentView = FamilyShell(content: webView)
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.tabbingMode = .disallowed
+        let toolbar = NSToolbar(identifier: "TollGateFamilyToolbar")
+        toolbar.delegate = self
+        toolbar.displayMode = .iconOnly
+        toolbar.centeredItemIdentifier = .init("toolbar.magnet")
+        window.toolbar = toolbar
+        window.toolbarStyle = .unifiedCompact
+        window.titleVisibility = .hidden
+        let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? window.frame
+        let available = window.contentRect(forFrameRect: area).size
+        window.setContentSize(FamilyLayout.startupSize(requested: NSSize(width: 1360, height: 780),
+                                                       available: available, divider: 1))
+        window.contentMinSize = NSSize(width: min(FamilyLayout.minWindowWidth, available.width),
+                                       height: min(FamilyLayout.minWindowHeight, available.height))
+        let initialFrame = FamilyWindowMagnet.centeredFrame(size: window.frame.size, in: area)
+        let shared = FamilyWindowMagnet(window: window, initialFrame: initialFrame,
                                         hasPeers: FamilyWindowMagnet.hasRunningPeers())
         shared.onStateChange = { [weak self] _ in self?.pushMagnetState() }
         magnet = shared
+        pushMagnetState()
         window.makeKeyAndOrderFront(nil)
         Task { await startBackendAndLoad() }
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        (window?.contentView as? FamilyShell)?.products.refreshInstallations()
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        [.init("toolbar.sidebar"), .flexibleSpace, .init("toolbar.magnet"), .flexibleSpace,
+         .init("toolbar.settings"), .init("toolbar.inspector")]
+    }
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarDefaultItemIdentifiers(toolbar)
+    }
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        let item = NSToolbarItem(itemIdentifier: id)
+        item.target = self
+        item.autovalidates = false
+        let symbol: String
+        switch id.rawValue {
+        case "toolbar.sidebar":
+            symbol = "sidebar.left"
+            item.label = text("Anbieter ein- oder ausblenden", "Toggle providers")
+            item.action = #selector(toggleLeft)
+        case "toolbar.inspector":
+            symbol = "sidebar.right"
+            item.label = text("Details ein- oder ausblenden", "Toggle details")
+            item.action = #selector(toggleRight)
+        case "toolbar.settings":
+            symbol = "gearshape"
+            item.label = text("Einstellungen", "Settings")
+            item.action = #selector(toggleSettings)
+        case "toolbar.magnet":
+            item.label = text("Fenstermagnet", "Window magnet")
+            let button = NSButton(image: FamilyWindowMagnet.icon, target: self, action: #selector(toggleMagnet))
+            button.bezelStyle = .toolbar
+            button.setButtonType(.pushOnPushOff)
+            magnetButton = button
+            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            let pin = Bundle.main.object(forInfoDictionaryKey: "TollGateSourceCommit") as? String ?? ""
+            let title = NSTextField(labelWithString: "TollGate \(version) · \(pin.prefix(8))")
+            title.font = .systemFont(ofSize: 13, weight: .semibold)
+            title.textColor = .secondaryLabelColor
+            let group = NSStackView(views: [button, title])
+            group.orientation = .horizontal
+            group.alignment = .centerY
+            group.spacing = 6
+            item.view = group
+            return item
+        default: return nil
+        }
+        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: item.label)
+        item.toolTip = item.label
+        item.isEnabled = false
+        workspaceItems.append(item)
+        return item
+    }
+
+    @objc private func toggleMagnet() { magnet?.toggle() }
+    @objc private func toggleLeft() { workspaceAction("document.getElementById('toggleLeft').click()") }
+    @objc private func toggleRight() { workspaceAction("document.getElementById('toggleRight').click()") }
+    @objc private func toggleSettings() { workspaceAction("document.querySelector('#settings summary').click()") }
+    private func workspaceAction(_ script: String) {
+        guard backend?.isRunning == true, origin?.permits(webView.url) == true,
+              webView.url?.path == "/workspace" else { return }
+        webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
     func startBackendAndLoad() async {
@@ -60,7 +145,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
             backend = process
             if await owned.confirm(whileWanted: { !self.terminating }) {
                 origin = DashboardOrigin(port: owned.port)
-                webView.load(URLRequest(url: URL(string: owned.origin + "/dashboard")!))
+                webView.load(URLRequest(url: URL(string: owned.origin + "/workspace")!))
             } else if owned.dataInUse {
                 loadErrorPage(text("Eine andere native TollGate-Instanz verwendet diesen Datenordner.",
                                    "Another native TollGate instance is using this data folder."))
@@ -80,11 +165,21 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
 
     /// The page learns the Magnet state only from the host; it can only ask for a toggle.
     func pushMagnetState() {
-        guard let enabled = magnet?.state?.enabled, backend?.isRunning == true, let origin, origin.permits(webView.url) else { return }
+        let enabled = magnet?.state?.enabled == true
+        magnetButton?.isEnabled = magnet?.state != nil
+        magnetButton?.state = enabled ? .on : .off
+        magnetButton?.contentTintColor = enabled ? Palette.hex("7bdaa7") : .secondaryLabelColor
+        magnetButton?.toolTip = enabled ? text("Fenstermagnet ausschalten", "Disable window magnet")
+                                        : text("Fenstermagnet einschalten", "Enable window magnet")
+        magnetButton?.setAccessibilityLabel(text("Fenstermagnet", "Window magnet"))
+        guard backend?.isRunning == true, let origin, origin.permits(webView.url) else { return }
         webView.evaluateJavaScript("window.__tgMagnet && window.__tgMagnet(\(enabled));", completionHandler: nil)
     }
     func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
-        if view === webView { pushMagnetState() }
+        if view === webView {
+            for item in workspaceItems { item.isEnabled = view.url?.path == "/workspace" }
+            pushMagnetState()
+        }
     }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard controller === contentController, message.webView === webView,

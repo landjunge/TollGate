@@ -55,6 +55,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<script>if (window.__tgNative) document.documentElement.classList.add("native");</script>
 <title>TollGate · __TITLE__</title>
 __FAMILY_CSS__
 <link rel="stylesheet" href="/static/np/showbox.css"/>
@@ -114,6 +115,60 @@ table { width:100%; border-collapse:collapse; font-size:var(--np-meta); } th,td 
 .statusbar .warn { color:var(--warn); } .statusbar .bad { color:var(--bad); } .statusbar .grow { margin-left:auto; }
 @media (max-width:900px) { .body { grid-template-columns:0 minmax(0,1fr) 0; } #left,#right { display:none; } .body.over-left #left,.body.over-right #right { display:block; position:fixed; z-index:30; top:110px; bottom:34px; width:min(86vw,360px); } .body.over-left #left { left:0; } .body.over-right #right { right:0; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+/* AppKit owns the Family header and window toolbar. The web and embed routes keep their own chrome. */
+.native header, .native .tg-magnet-toggle, .native .titlebar .icon,
+.native .settings > summary { display:none; }
+.native { --np-focus:#edf0f4; --np-radius:5px; }
+.native .titlebar { min-height:34px; padding:3px 16px; gap:4px; }
+.native .titlebar h1 { font-size:13px; margin:0 auto 0 0; }
+.native .lang { display:flex; gap:4px; }
+.native .lang a, .native .dashboard-link, .native .statusbar button,
+.native .settings-panel button, .native #panel button, .native #tabs button,
+.native .sbtabs button {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  min-height:25px; height:25px; padding:0 10px; border:1px solid var(--np-control-border);
+  background:#25282e; color:var(--fg); border-radius:5px; font:500 12px var(--np-font);
+  text-decoration:none; white-space:nowrap; cursor:pointer;
+}
+.dashboard-link { display:none; }
+.native .dashboard-link { margin-right:12px; }
+.native .statusbar button, .native .settings-panel button, .native #panel button { height:28px; }
+.native :is(.lang a,.dashboard-link,button:not(.node)):hover:not(:disabled) { background:#353940; }
+.native .lang a.on, .native #tabs button[aria-selected=true],
+.native .sbtabs button[aria-selected=true], .native #panel button[aria-pressed=true],
+.native ul.tree li > button.node[aria-current=true] {
+  border-color:var(--brand); background:#483630; font-weight:700; color:#fff;
+}
+.native ul.tree li > button.node[aria-current=true] { box-shadow:inset 3px 0 var(--brand); }
+.native #panel button { margin-right:4px; }
+.native button:disabled { opacity:.45; cursor:default; }
+.native .settings-panel { top:15px; right:0; width:290px; }
+.native input:not([type=checkbox]) { height:25px; border:1px solid var(--line2); border-radius:5px;
+  padding:0 7px; color:var(--fg); background:var(--bg); font:13px var(--np-font); min-width:0; }
+.native .body { position:relative; }
+.native :is(aside,main) { grid-row:1; padding:0 16px 16px; font-size:13px; }
+.native .body:not(.no-left) #center { margin-left:1px; }
+.native .body:not(.no-right) #center { margin-right:1px; }
+.native #left { box-shadow:1px 0 var(--line); }
+.native #right { box-shadow:-1px 0 var(--line); }
+.native :is(#tabs,.sbtabs) { height:34px; padding:4px 0; margin:0 0 8px; top:0; gap:4px; border:0; }
+.native #tabs { background:var(--bg); }
+.native :is(#sbTabsleft,#sbTabsright) { gap:0; }
+.native .sbtabs button { height:26px; }
+.native .sbtabs button:first-child { border-radius:5px 0 0 5px; }
+.native .sbtabs button:last-child { border-radius:0 5px 5px 0; }
+.native .sbtabs[hidden] + div { padding-top:12px; }
+.native ul.tree { margin-top:8px; }
+.native ul.tree li > button.node { min-height:29px; margin-bottom:5px; align-items:center; overflow-wrap:anywhere; }
+.native ul.tree li > button.node:not([aria-current=true]):hover { background:#353940; }
+.native .count { flex:none; }
+.native #detail { overflow-wrap:anywhere; }
+.native .showbox-button { min-height:26px; }
+.native .statusbar { padding:3px 16px; gap:8px; }
+.native .body.over-left #left, .native .body.over-right #right {
+  display:block; position:absolute; z-index:5; inset:0 auto 0 0; width:var(--side); grid-column:1 / -1;
+}
+.native .body.over-right #right { left:auto; right:0; }
 </style>
 </head>
 <body class="np-ui" data-workspace data-showbox-base="__SHOWBOX_BASE__">
@@ -121,6 +176,7 @@ __HEADER__
 <div class="titlebar" role="toolbar" aria-label="__TITLE__">
   <button type="button" class="icon" id="toggleLeft" aria-pressed="true" aria-controls="left" title="__TOGGLE_LEFT__" aria-label="__TOGGLE_LEFT__">&#9703;</button>
   <h1>__TITLE__</h1>
+  <a class="dashboard-link" href="/dashboard?embed=1">__DASHBOARD__</a>
   <nav class="lang" aria-label="Language"><a href="?lang=de__EMB__" class="__DE_ON__" hreflang="de">DE</a> <a href="?lang=en__EMB__" class="__EN_ON__" hreflang="en">EN</a></nav>
   <details class="settings" id="settings"><summary aria-label="__SETTINGS__" title="__SETTINGS__">&#9881;</summary>
     <div class="settings-panel"><button type="button" id="resetLayout">__RESET_LAYOUT__</button>
@@ -175,6 +231,12 @@ function normLayout(raw){
 function loadLayout(store){ try { return normLayout(JSON.parse(store.getItem(LS_KEY))); } catch (_) { return normLayout(null); } }
 function saveLayout(store, st){ try { store.setItem(LS_KEY, JSON.stringify(st)); return true; } catch (_) { return false; } }
 function fmtUsd(micro){ if (micro === null || micro === undefined) return T.unknown; const d = Math.abs(micro) / 1e6; const body = d >= 1 ? d.toFixed(2) : d.toFixed(6).replace(/0+$/, "").replace(/\.$/, ".00"); return (micro < 0 ? "-" : "") + "$" + (body === "0" ? "0.00" : body); }
+// 292 pt per sidebar plus a divider and a 670 pt center, as in FamilyShell.
+function fitPanels(width, state){
+  const left = state.leftVisible && width >= 963;
+  const right = state.rightVisible && width >= (left ? 1256 : 963);
+  return {left, right};
+}
 function isNarrow(){ return typeof matchMedia === "function" && matchMedia("(max-width:900px)").matches; }
 function qualityLabel(q){ return T["q_" + q] || q; }
 function ageText(s){ if (s === null || s === undefined) return T.never; if (s < 90) return s + " s"; if (s < 5400) return Math.round(s/60) + " min"; if (s < 129600) return Math.round(s/3600) + " h"; return Math.round(s/86400) + " d"; }
@@ -192,20 +254,53 @@ async function api(path, opt){ const r = await fetch(path, Object.assign({header
 function chip(q){ return h("span", {class:"q q-" + q}, qualityLabel(q)); }
 function applyLayout(){
   const b = $("body");
-  b.classList.toggle("no-left", !st.leftVisible); b.classList.toggle("no-right", !st.rightVisible);
-  $("toggleLeft").setAttribute("aria-pressed", String(st.leftVisible)); $("toggleRight").setAttribute("aria-pressed", String(st.rightVisible));
+  const fit = window.__tgNative ? fitPanels(b.clientWidth, st) :
+    {left: !isNarrow() && st.leftVisible, right: !isNarrow() && st.rightVisible};
+  for (const side of ["left","right"]) {
+    b.classList.toggle("no-" + side, !fit[side]);
+    const shown = fit[side] || b.classList.contains("over-" + side);
+    $(side === "left" ? "toggleLeft" : "toggleRight").setAttribute("aria-pressed", String(shown));
+  }
 }
 function wireLayout(){
-  // wide window: persistent show/hide; narrow window: the panes are overlays that the switches open and close (not persisted)
-  $("toggleLeft").onclick = () => { if (isNarrow()) { $("body").classList.remove("over-right"); $("body").classList.toggle("over-left"); } else { st.leftVisible = !st.leftVisible; applyLayout(); persist(); } };
-  $("toggleRight").onclick = () => { if (isNarrow()) { $("body").classList.remove("over-left"); $("body").classList.toggle("over-right"); } else { st.rightVisible = !st.rightVisible; applyLayout(); persist(); } };
-  $("resetLayout").onclick = () => { st = normLayout(null); applyLayout(); persist(); renderAll(); };
+  const b = $("body");
+  const dismiss = () => { b.classList.remove("over-left","over-right"); applyLayout(); };
+  function toggle(side){
+    const wasOpen = b.classList.contains("over-" + side);
+    dismiss();
+    if (wasOpen) return;
+    const key = side + "Visible";
+    const fits = window.__tgNative ? fitPanels(b.clientWidth, {...st, [key]: true})[side] : !isNarrow();
+    if (fits) { st[key] = !st[key]; persist(); }
+    else b.classList.add("over-" + side);
+    applyLayout();
+  }
+  $("toggleLeft").onclick = () => toggle("left");
+  $("toggleRight").onclick = () => toggle("right");
+  window.addEventListener("resize", dismiss);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { $("settings").open = false; dismiss(); }
+  });
+  document.addEventListener("pointerdown", e => {
+    if (!$("settings").contains(e.target)) $("settings").open = false;
+    if (!e.target.closest("aside, .titlebar") && b.matches(".over-left,.over-right")) dismiss();
+  });
+  $("resetLayout").onclick = () => { st = normLayout(null); $("settings").open = false; dismiss(); persist(); renderAll(); };
   $("apiKey").value = localStorage.getItem("tollgate_api_key") || "";
   $("apiKey").addEventListener("change", e => { try { localStorage.setItem("tollgate_api_key", e.target.value.trim()); } catch (_) {} renderAll(); });
 }
 let data = {models:[], accounts:[], status:null};
 function selMatch(type, id){ return st.selected && st.selected.type === type && st.selected.id === id; }
-function select(type, id){ st.selected = {type, id}; persist(); renderTree(); renderDetail(); renderPanel(); }
+function select(type, id){
+  if (window.__tgNative) {
+    const b = $("body");
+    b.classList.remove("over-left");
+    if (b.classList.contains("no-right")) b.classList.add("over-right");
+    $("sbMainright").click();
+    applyLayout();
+  }
+  st.selected = {type, id}; persist(); renderTree(); renderDetail(); renderPanel();
+}
 function renderTree(){
   const q = ($("filter").value || "").toLowerCase();
   const byProv = {};
@@ -340,7 +435,7 @@ def workspace_html(language: str = i18n.DEFAULT_LANGUAGE, *, embedded: bool = Fa
     repl = {
         "__LANG__": code, "__FAMILY_CSS__": "" if embedded else _FAMILY_CSS, "__HEADER__": header, "__BRIDGE__": "" if embedded else bridge, "__MODULE__": "" if embedded else _FAMILY_MODULE, "__TABS__": tabs,
         "__EMB__": "&amp;embed=1" if embedded else "", "__DE_ON__": "on" if code == "de" else "", "__EN_ON__": "on" if code == "en" else "",
-        "__TITLE__": t["title"], "__LEFT__": t["left"], "__RIGHT__": t["right"], "__CENTER__": t["center"], "__TOGGLE_LEFT__": t["toggle_left"], "__TOGGLE_RIGHT__": t["toggle_right"],
+        "__DASHBOARD__": "Dashboard", "__TITLE__": t["title"], "__LEFT__": t["left"], "__RIGHT__": t["right"], "__CENTER__": t["center"], "__TOGGLE_LEFT__": t["toggle_left"], "__TOGGLE_RIGHT__": t["toggle_right"],
         "__SETTINGS__": t["settings"], "__RESET_LAYOUT__": t["reset_layout"], "__SEARCH__": t["search"], "__LOADING__": t["loading"], "__SELECT_HINT__": t["select_hint"],
         "__SYNC_NOW__": t["sync_now"], "__AUTH_HINT__": t["auth_hint"], "__KEY__": "Key" if code == "en" else "Schlüssel", "__SB_LEFT_MAIN__": t["sb_left_main"], "__SB_RIGHT_MAIN__": t["sb_right_main"], "__SB_TAB__": t["sb_tab"], "__SB_SETTING_LEFT__": t["sb_setting_left"], "__SB_SETTING_RIGHT__": t["sb_setting_right"], "__SHOWBOX_BASE__": "" if embedded else showbox_base_url(),
         "__TAB_IDS__": json.dumps(list(TABS)), "__LOGIC__": LOGIC_PURE + LOGIC_DOM,
