@@ -94,7 +94,7 @@ final class FamilySwitchGate {
 // A timeout kills only this invocation, never the broker's persistent helper or
 // any GUI/process group. Its possibly admitted effect remains UNKNOWN.
 enum NativeIPC {
-    struct Result { let data: Data; let status: Int32; let confirmed: Bool }
+    struct Result { let data: Data; let status: Int32; let confirmed: Bool; let timedOut: Bool }
     static func run(executable: URL, arguments: [String], timeout: TimeInterval = 30.5,
                     limit: Int = 65536) async -> Result? {
         guard timeout.isFinite, timeout > 0, timeout <= 30.5, limit > 0, limit <= 65536 else { return nil }
@@ -110,10 +110,11 @@ enum NativeIPC {
             var data = Data(), errorData = Data()
             var valid = fcntl(out, F_SETFL, O_NONBLOCK) == 0 && fcntl(err, F_SETFL, O_NONBLOCK) == 0
             let deadline = ProcessInfo.processInfo.systemUptime + timeout
+            var timedOut = false
             while valid {
                 valid = drain(out, into: &data, limit: limit) && drain(err, into: &errorData, limit: limit)
                 if !valid || !process.isRunning { break }
-                if ProcessInfo.processInfo.systemUptime >= deadline { valid = false; break }
+                if ProcessInfo.processInfo.systemUptime >= deadline { timedOut = true; valid = false; break }
                 usleep(5_000)
             }
             if process.isRunning {
@@ -126,11 +127,11 @@ enum NativeIPC {
                 if process.isRunning {
                     // Cleanup is unconfirmed; never wait without a bound or
                     // inspect a termination status while the child is alive.
-                    return Result(data: data, status: -999, confirmed: false)
+                    return Result(data: data, status: -999, confirmed: false, timedOut: timedOut)
                 }
             }
             let complete = drain(out, into: &data, limit: limit) && drain(err, into: &errorData, limit: limit)
-            return Result(data: data, status: process.terminationStatus, confirmed: valid && complete && process.terminationReason == .exit)
+            return Result(data: data, status: process.terminationStatus, confirmed: valid && complete && process.terminationReason == .exit, timedOut: timedOut)
         }.value
     }
     private static func drain(_ fd: Int32, into data: inout Data, limit: Int) -> Bool {

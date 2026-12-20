@@ -53,12 +53,17 @@ struct NativeBackendRuntime {
         bootstrap = resources.appendingPathComponent("backend/backend_host.py").path
     }
 
-    func check() async -> Bool {
-        guard let result = await NativeIPC.run(executable: executable, arguments: ["-I", "-B", bootstrap, "--check"], timeout: 5) else {
-            return false
-        }
-        return result.confirmed && result.status == 0
+    enum Prerequisites { case ready, timedOut, failed }
+
+    func prerequisites(timeout: TimeInterval) async -> Prerequisites {
+        guard let result = await NativeIPC.run(executable: executable,
+            arguments: ["-I", "-B", bootstrap, "--check"], timeout: timeout) else { return .failed }
+        if result.timedOut { return .timedOut }
+        return result.confirmed && result.status == 0 ? .ready : .failed
     }
+
+    // The headless Family helper retains its own startup contract.
+    func check() async -> Bool { await prerequisites(timeout: 5) == .ready }
 
     func launch() throws -> NativeBackendProcess {
         let listener = try ReservedLoopback(), process = Process(), nonce = UUID().uuidString
@@ -87,19 +92,19 @@ struct NativeBackendProcess {
         !process.isRunning && process.terminationReason == .exit && process.terminationStatus == 75
     }
 
-    func confirm(whileWanted: () -> Bool) async -> Bool {
-        await Self.confirm(port: port, nonce: nonce, pid: process.processIdentifier) {
+    func confirm(timeout: TimeInterval, whileWanted: () -> Bool) async -> Bool {
+        await Self.confirm(port: port, nonce: nonce, pid: process.processIdentifier, timeout: timeout) {
             whileWanted() && process.isRunning
         }
     }
 
-    static func confirm(port: Int, nonce: String, pid: Int32, whileWanted: () -> Bool) async -> Bool {
+    static func confirm(port: Int, nonce: String, pid: Int32, timeout: TimeInterval = 12, whileWanted: () -> Bool) async -> Bool {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 0.5
         configuration.timeoutIntervalForResource = 0.5
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let deadline = ProcessInfo.processInfo.systemUptime + 12
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
         let readyURL = URL(string: "http://127.0.0.1:\(port)/_native/ready")!
         while whileWanted() && ProcessInfo.processInfo.systemUptime < deadline {
             if let (data, response) = try? await session.data(from: readyURL), data.count <= 4096,

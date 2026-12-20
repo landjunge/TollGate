@@ -136,21 +136,31 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         guard let runtime = NativeBackendRuntime(resources: Bundle.main.resourceURL) else {
             loadErrorPage(text("Konfiguriertes Python fehlt. Siehe native/macos/README.md.", "Configured Python is missing. See native/macos/README.md.")); return
         }
-        guard await runtime.check() else {
+        // These are separate, bounded startup phases. Never retry a failed launch.
+        let startupTimeout: TimeInterval = 20
+        switch await runtime.prerequisites(timeout: startupTimeout) {
+        case .ready: break
+        case .timedOut:
+            loadErrorPage(text("Die Python-Prüfung hat nach 20 Sekunden das Zeitlimit erreicht.",
+                               "The Python check timed out after 20 seconds.")); return
+        case .failed:
             loadErrorPage(text("Python-Abhängigkeiten fehlen; kein automatischer Installationsversuch.", "Python dependencies are missing; no automatic installation attempted.")); return
         }
         guard !terminating else { return }
         do {
             let owned = try runtime.launch(), process = owned.process
             backend = process
-            if await owned.confirm(whileWanted: { !self.terminating }) {
+            if await owned.confirm(timeout: startupTimeout, whileWanted: { !self.terminating }) {
                 origin = DashboardOrigin(port: owned.port)
                 webView.load(URLRequest(url: URL(string: owned.origin + "/workspace")!))
             } else if owned.dataInUse {
                 loadErrorPage(text("Eine andere native TollGate-Instanz verwendet diesen Datenordner.",
                                    "Another native TollGate instance is using this data folder."))
-            } else {
-                if process.isRunning { process.terminate() }
+            } else if process.isRunning && !terminating {
+                process.terminate()
+                loadErrorPage(text("Der lokale TollGate-Dienst war nach 20 Sekunden noch nicht bereit.",
+                                   "The local TollGate service timed out after 20 seconds."))
+            } else if !terminating {
                 loadErrorPage(text("Eigenes Backend nicht bestätigt.", "Owned backend could not be confirmed."))
             }
         } catch {
