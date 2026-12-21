@@ -1,6 +1,7 @@
 """T03: provider accounts (access kind, subscription plan, credential REFERENCE). Keys live in 4AllPass/env, never here."""
 from __future__ import annotations
 
+import hashlib
 import re
 import sqlite3
 from typing import Callable
@@ -9,6 +10,9 @@ from tollgate.accounting.db import now
 
 REF = re.compile(r"(env|4allpass|keyfile):[A-Za-z0-9_.\-]{1,128}\Z")
 ID = re.compile(r"[A-Za-z0-9_.\-]{1,64}\Z")
+ENV_REF = re.compile(r"env:([A-Za-z_][A-Za-z0-9_]{0,127})\Z")
+OPENROUTER_CREDIT_SOURCE = "openrouter /key ref:"
+LEGACY_OPENROUTER_CREDIT_SOURCE = "openrouter /key limit_remaining"
 
 
 class AccountError(ValueError):
@@ -81,3 +85,18 @@ def list_accounts(adb, pdb=None, resolver: Callable[[str], bool | None] = defaul
             a["plan"] = dict(plan) if plan else None
         out.append(a)
     return out
+
+
+def openrouter_credit_binding(adb: sqlite3.Connection, account_id: str) -> tuple[str, str] | None:
+    """Return the exact service environment name and snapshot provenance for this account."""
+    row = adb.execute(
+        "SELECT a.credential_ref FROM account a WHERE a.account_id=? "
+        "AND a.provider_id='openrouter' AND a.enabled=1 "
+        "AND NOT EXISTS (SELECT 1 FROM account other WHERE other.account_id<>a.account_id "
+        "AND other.provider_id=a.provider_id AND other.enabled=1 AND other.credential_ref=a.credential_ref)",
+        (account_id,),
+    ).fetchone()
+    if row is None or not (match := ENV_REF.fullmatch(row["credential_ref"])):
+        return None
+    ref_digest = hashlib.sha256(row["credential_ref"].encode()).hexdigest()
+    return match[1], OPENROUTER_CREDIT_SOURCE + ref_digest

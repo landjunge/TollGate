@@ -11,10 +11,11 @@ import json
 import math
 import os
 import re
+import sqlite3
 import tempfile
 import uuid
-from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from contextlib import closing, contextmanager
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -109,11 +110,24 @@ class Quote:
     target_id: str
     max_cost_microusd: int
     price_basis: str
+    credential_ref_sha256: str | None = None
 
     def __post_init__(self):
         for key in ("adapter_id", "provider", "operation", "target_id", "price_basis"):
             _id(getattr(self, key))
         _money(self.max_cost_microusd)
+        if self.credential_ref_sha256 is not None and (
+            self.provider != "openrouter"
+            or not isinstance(self.credential_ref_sha256, str)
+            or not _HASH.fullmatch(self.credential_ref_sha256)
+        ):
+            raise ControlError("INVALID_ACCOUNT_BINDING")
+
+    def journal_record(self) -> dict[str, Any]:
+        record = asdict(self)
+        if self.credential_ref_sha256 is None:
+            record.pop("credential_ref_sha256")
+        return record
 
 
 def _provider_admit(identity: AttemptIdentity, quote: Quote) -> bool:
@@ -249,6 +263,21 @@ class WorkflowControl:
 
     def _admitted(self, identity: AttemptIdentity, quote: Quote) -> bool:
         try:
+            if quote.credential_ref_sha256 is not None:
+                from tollgate.accounting.accounts import openrouter_credit_binding
+                from tollgate.accounting.db import db_path
+
+                path = db_path(self.root)
+                if not path.is_file():
+                    return False
+                with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+                    db.row_factory = sqlite3.Row
+                    binding = openrouter_credit_binding(db, quote.target_id)
+                if binding is None:
+                    return False
+                reference = "env:" + binding[0]
+                if hashlib.sha256(reference.encode()).hexdigest() != quote.credential_ref_sha256:
+                    return False
             return self.admission(identity, quote) is True
         except Exception:
             # Dependency text may contain credentials; never expose or audit it.
@@ -256,7 +285,7 @@ class WorkflowControl:
 
     @staticmethod
     def _binding(identity: AttemptIdentity, quote: Quote) -> dict[str, Any]:
-        return {"identity": asdict(identity), "quote": asdict(quote)}
+        return {"identity": asdict(identity), "quote": quote.journal_record()}
 
     @staticmethod
     def _existing(data: dict[str, Any], identity: AttemptIdentity,
@@ -264,7 +293,7 @@ class WorkflowControl:
         attempt = data["attempts"].get(identity.attempt_id)
         if attempt is None:
             raise ControlError("ATTEMPT_NOT_FOUND")
-        if attempt["identity"] != asdict(identity) or (quote and attempt["quote"] != asdict(quote)):
+        if attempt["identity"] != asdict(identity) or (quote and attempt["quote"] != quote.journal_record()):
             raise ControlError("IDEMPOTENCY_CONFLICT")
         return attempt
 
@@ -307,9 +336,33 @@ class WorkflowControl:
         self._audit("budget", scope)
 
     def reserve(self, identity: AttemptIdentity, quote: Quote) -> dict[str, Any]:
+        return self._reserve(identity, quote)
+
+    def reserve_after_denial(
+        self, previous: AttemptIdentity, quote: Quote,
+    ) -> tuple[AttemptIdentity, dict[str, Any]]:
+        """Reserve one successor for an explicit continuation of a proven unsent call."""
+        successor_id = hashlib.sha256(
+            f"tollgate:resume:v1:{previous.attempt_id}".encode("ascii")
+        ).hexdigest()
+        identity = replace(previous, attempt_id=successor_id)
+        return identity, self._reserve(identity, quote, previous=previous)
+
+    def _reserve(
+        self, identity: AttemptIdentity, quote: Quote, *, previous: AttemptIdentity | None = None,
+    ) -> dict[str, Any]:
         with self._transaction(identity.scope) as (path, data):
             if data.get("dispatch_mode") == "stop_only":
                 raise ControlError("CONTROL_MODE_CONFLICT")
+            if previous is not None:
+                original = self._existing(data, previous, quote)
+                if (
+                    original["state"] not in {"DENIED", "CANCELLED_NO_SEND"}
+                    or original["reason_code"] not in {
+                        "BUDGET_EXCEEDED", "ADMISSION_DENIED", "DAY_LIMIT_DENIED",
+                    }
+                ):
+                    raise ControlError("CONTINUATION_DENIED")
             if identity.attempt_id in data["attempts"]:
                 return self._project_attempt(self._existing(data, identity, quote))
             if len(data["attempts"]) >= 10_000:
