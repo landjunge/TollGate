@@ -126,12 +126,19 @@ def test_e2e_timeout_unknown_blocks_second_dispatch_and_keeps_reservation(tmp_pa
     assert g.control.status(SCOPE)["budgets"][0]["reserved"] == 60
     assert g.control.status(SCOPE)["budgets"][0]["spent"] == 0
 
-    g.control.reserve(identity("b"), QUOTE)
+    assert g.control.reserve(identity("b"), QUOTE)["reason_code"] == "PROJECT_OUTCOME_UNKNOWN"
     r2 = g.dispatch(identity("b"), lambda: sent.append(2))
     assert sent == [1]
     assert r2["state"] == "GUARD_BLOCKED" and r2["reason"] == "UNRESOLVED_UNKNOWN"
-    assert g.control.status(SCOPE)["budgets"][0]["reserved"] == 120
+    assert g.control.status(SCOPE)["budgets"][0]["reserved"] == 60
     assert g.control.status(SCOPE)["budgets"][0]["spent"] == 0
+
+
+    g.control.settle(identity("a"), 0, "confirmed-no-charge", "final-receipt")
+    g.dispatch(identity("b"), lambda: sent.append(2))
+    assert g.control.reserve(identity("new"), QUOTE)["state"] == "RESERVED"
+    g.dispatch(identity("new"), lambda: sent.append(3))
+    assert sent == [1, 3]
 
 
 def test_e2e_success_records_measured_usage_attribution(tmp_path):

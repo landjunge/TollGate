@@ -68,6 +68,8 @@ Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden wer
 | Experimentell | Die Workflow-Kontrolle erfasst Reservierungen, Stopps und Nutzung für angeschlossene Adapter. Die synthetische Demo läuft ohne Anbieterschlüssel. Eine Anbieter-Tarifdatenbank mit Server, täglichen Aktualisierungen, Offline-Abgleich, Kosten- und Budgetbuchhaltung und einem Kostenbereich (`/workspace`) ist in Entwicklung und läuft nur, wenn sie eingerichtet ist. Der macOS-AppKit-Host und die Einbettung in die Family sind Entwicklungsstand. |
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
 
+Angebundene kostenpflichtige Workflows teilen sich ein [Projektbudget](docs/WORKFLOW-CONTROL.md#project-budget). Ein ungeklärter Versand sperrt weitere bezahlte Aufträge dieses Projekts bis zum abschließenden Beleg. Angemeldete Nutzer können eigene Aufträge geräteunabhängig freigeben.
+
 ## Downloads
 
 Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.
