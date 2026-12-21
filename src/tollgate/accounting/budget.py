@@ -64,7 +64,7 @@ def evaluate(adb, n: datetime.datetime | None = None, *, record_alerts: bool = T
         used = sp["firm_microusd"] + sp["estimated_microusd"] + sp["unknown_floor_microusd"]    # conservative: everything we know at least
         state = "exceeded" if used >= p["limit_microusd"] else ("warn" if used >= p["warn_ratio"] * p["limit_microusd"] else "ok")
         row = {"policy_id": p["policy_id"], "scope": p["scope"], "scope_id": p["scope_id"], "window": p["win"], "limit_microusd": p["limit_microusd"], "mode": p["mode"],
-               "state": state, "stop": state == "exceeded" and p["mode"] == "hard", "used_at_least_microusd": used, **sp}
+               "warn_ratio": p["warn_ratio"], "state": state, "stop": state == "exceeded" and p["mode"] == "hard", "used_at_least_microusd": used, **sp}
         if record_alerts and state != "ok":
             adb.execute("INSERT OR IGNORE INTO budget_alert(policy_id,period,level,created_at,detail) VALUES(?,?,?,?,?)",
                         (p["policy_id"], sp["period"], state, now(), f"used at least {used} of {p['limit_microusd']} microUSD"))

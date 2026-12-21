@@ -110,7 +110,7 @@ def test_registry_applies_config_defaults(monkeypatch, tmp_path):
     from tollgate import app_config
 
     app_config._CACHE = None
-    app_config._CACHE_MTIME = None
+    app_config._CACHE_FILE = None
 
     r = CircuitRegistry(root=tmp_path, persist=False)
     c = r.get("openrouter", model="free")
@@ -122,7 +122,7 @@ def test_registry_applies_config_defaults(monkeypatch, tmp_path):
 
     reset_circuits_for_tests()
     app_config._CACHE = None
-    app_config._CACHE_MTIME = None
+    app_config._CACHE_FILE = None
 
 
 def test_circuit_defaults_helper_clamps():

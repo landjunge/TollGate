@@ -52,7 +52,7 @@ def test_export_import_roundtrip(monkeypatch, tmp_path):
     from tollgate import app_config
 
     app_config._CACHE = None
-    app_config._CACHE_MTIME = None
+    app_config._CACHE_FILE = None
 
     plan = import_snapshot(arch, dry_run=True, root=home2)
     assert plan["ok"]

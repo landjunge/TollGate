@@ -83,6 +83,8 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 
 Die Demo zeigt eine blockierte Werkzeugschleife und das Ergebnis im lokalen Dashboard unter `http://127.0.0.1:8787/dashboard`. Echte Anbieteraufrufe benötigen eingerichtete Konten. [Schnellstart](docs/QUICKSTART.md)
 
+Der lokale Abrechnungsadapter meldet Richtlinien und Warnschwellen ohne neue Alarme. Änderungen der Richtlinien und Worker-Reservierungen bleiben getrennt.
+
 ## Dokumentation
 
 [Benutzerhandbuch](docs/USER_GUIDE.md) · [Workflow-Kontrolle](docs/WORKFLOW-CONTROL.md) · [Anbieterdaten und Kosten](docs/server/README.md) · [MCP](docs/MCP.md) · [macOS-Entwicklungshost](native/macos/README.md) · [Technische und historische Referenz](docs/README-REFERENCE-20261130.de.md) · [Webseite](https://tollgate.netzwerkpunkt.de/)
