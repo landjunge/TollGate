@@ -193,3 +193,35 @@ def test_cli_freeze(monkeypatch, tmp_path, capsys):
     except SystemExit:
         pass
     assert is_frozen() is False
+
+
+def test_gateway_freeze_observes_distinct_configs_and_atomic_replace(monkeypatch, tmp_path):
+    import os
+
+    from tollgate.freeze import is_frozen
+    from tollgate.gateway.admit import admit
+
+    for name in ("TOLLGATE_FROZEN", "TOLLGATE_ADMISSION_FROZEN", "TOLLGATE_CONFIG", "GNOM_KEYS_CONFIG"):
+        monkeypatch.delenv(name, raising=False)
+
+    def write_config(path, frozen):
+        value = "true " if frozen else "false"
+        path.write_text('{"admission":{"frozen":' + value + "}}")
+        os.utime(path, ns=(1700000000000000000, 1700000000000000000))
+
+    first = tmp_path / "first.json"
+    second = tmp_path / "second.json"
+    write_config(first, False)
+    write_config(second, True)
+
+    monkeypatch.setenv("TOLLGATE_CONFIG", str(first))
+    assert is_frozen() is False
+    monkeypatch.setenv("TOLLGATE_CONFIG", str(second))
+    result = admit("synthetic-offline")
+    assert result.allowed is False
+    assert result.limits["protection"] == "freeze"
+
+    replacement = tmp_path / "replacement.json"
+    write_config(replacement, False)
+    replacement.replace(second)
+    assert is_frozen() is False

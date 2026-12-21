@@ -83,6 +83,8 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 
 The demo exercises a blocked tool loop and shows the result in the local dashboard at `http://127.0.0.1:8787/dashboard`. Real provider calls require configured provider accounts. [Quick start](docs/QUICKSTART.md)
 
+The local accounting adapter reports policy thresholds without recording alerts. Policy changes and worker reservations remain separate.
+
 ## Documentation
 
 [User guide](docs/USER_GUIDE.md) · [Workflow control](docs/WORKFLOW-CONTROL.md) · [Provider data and costs](docs/server/README.md) · [MCP](docs/MCP.md) · [macOS development host](native/macos/README.md) · [Technical and historical reference](docs/README-REFERENCE-20261130.md) · [Website](https://tollgate.netzwerkpunkt.de/)
