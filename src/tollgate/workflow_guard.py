@@ -123,6 +123,7 @@ class WorkflowGuard:
         identity: AttemptIdentity,
         send: Callable[[], Any],
         *,
+        expected_project_journal_id: str | None = None,
         usage_kind: UsageKind = UsageKind.OBSERVED,
         tokens_in: int = 0,
         tokens_out: int = 0,
@@ -179,7 +180,9 @@ class WorkflowGuard:
                         "attempt_id": identity.attempt_id,
                     }
 
-                result = self.control.dispatch(identity, _send)
+                result = self.control.dispatch(
+                    identity, _send, expected_project_journal_id=expected_project_journal_id
+                )
                 state = str(result.get("state") or "")
 
                 if called["sent"]:
@@ -300,6 +303,10 @@ class WorkflowGuard:
                 continue
             state = attempt.get("state")
             if state in ("DENIED", "CANCELLED_NO_SEND"):
+                # This transient refusal stays final for that attempt. The
+                # project barrier itself is rechecked in control.dispatch.
+                if attempt.get("reason_code") == "PROJECT_OUTCOME_UNKNOWN":
+                    continue
                 return "DECISION_DENIED"
             if state == "OUTCOME_UNKNOWN":
                 return "UNRESOLVED_UNKNOWN"

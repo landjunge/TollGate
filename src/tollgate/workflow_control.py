@@ -228,7 +228,8 @@ class WorkflowControl:
                                         "SETTLED", "CANCELLED_NO_SEND", "DENIED"}:
                 raise ValueError("state")
             _money(attempt["held"])
-            if attempt["held"] > quote.max_cost_microusd:
+            active = attempt["state"] in {"RESERVED", "DISPATCH_ATTEMPTED", "OUTCOME_UNKNOWN"}
+            if attempt["held"] != (quote.max_cost_microusd if active else 0):
                 raise ValueError("held")
 
     @staticmethod
@@ -310,6 +311,127 @@ class WorkflowControl:
                     for a in data["attempts"].values()) else "no_final_cost",
                 "incident": budget.get("incident", False)}
 
+    def _project_path(self, project_id: str) -> Path:
+        _id(project_id)
+        digest = hashlib.sha256(project_id.encode()).hexdigest()
+        return self.directory / "projects" / (digest + ".json")
+
+    @contextmanager
+    def _project(self, project_id: str, *, configure: bool = False):
+        """Lock order: project before workflow. Only workflow journals own money.
+
+        No dual-write of charges. Stop/release only reduce holds, and still use
+        the workflow lock independently. Dispatch holds both through the send.
+        """
+        path = self._project_path(project_id)
+        with FileLock(path, timeout_s=self.lock_timeout_s):
+            try:
+                if path.exists():
+                    if path.stat().st_size > 8_000_000:
+                        raise ValueError("size")
+                    index = json.loads(path.read_text(), object_pairs_hook=_unique_pairs)
+                    if (index["schema"] != 1 or index["project_id"] != project_id
+                            or type(index["seq"]) is not int or index["seq"] < 1
+                            or not isinstance(index["members"], dict)):
+                        raise ValueError("index")
+                    _journal_id(index["journal_id"])
+                    if index["limit"] is not None:
+                        _money(index["limit"])
+                elif configure:
+                    # First registration also includes bounded v1 journals, even
+                    # if a prior attempt never received a final acknowledgement.
+                    index = {"schema": 1, "project_id": project_id, "seq": 0,
+                             "members": {}, "limit": None, "journal_id": uuid.uuid4().hex}
+                    for source in self.directory.glob("*.json"):
+                        if source.stat().st_size > 8_000_000:
+                            raise ValueError("size")
+                        row = json.loads(source.read_text(), object_pairs_hook=_unique_pairs)
+                        scope = WorkflowScope(**row["scope"])
+                        if scope.project_id == project_id and row["budgets"]:
+                            self._validate(row, scope)
+                            if self._path(scope) != source or "project_journal_id" in row:
+                                raise ValueError("project index missing")
+                            index["members"][scope.workflow_id] = row["journal_id"]
+                else:
+                    raise ValueError("missing project")
+                rows = {}
+                for workflow, expected in index["members"].items():
+                    scope = WorkflowScope(project_id, workflow)
+                    _journal_id(expected)
+                    source = self._path(scope)
+                    if source.stat().st_size > 8_000_000:
+                        raise ValueError("size")
+                    row = json.loads(source.read_text(), object_pairs_hook=_unique_pairs)
+                    self._validate(row, scope)
+                    if (row["journal_id"] != expected or not row["budgets"]
+                            or row.get("project_journal_id", index["journal_id"]) != index["journal_id"]):
+                        raise ValueError("changed journal")
+                    rows[workflow] = row
+            except Exception as exc:
+                raise ControlError("PROJECT_JOURNAL_UNAVAILABLE") from exc
+            yield path, index, rows
+
+    def configure_project_budget(self, project_id: str, limit_microusd: int, *,
+                                 authorize_increase: bool = False) -> str:
+        """Trusted operator only. Return a persistent binding, never an authorization."""
+        _money(limit_microusd)
+        with self._project(project_id, configure=True) as (path, index, _):
+            if (index["limit"] is not None and limit_microusd > index["limit"]
+                    and authorize_increase is not True):
+                raise ControlError("BUDGET_INCREASE_NOT_AUTHORIZED")
+            index["limit"] = limit_microusd
+            self._commit(path, index)
+            return index["journal_id"]
+
+    @staticmethod
+    def _project_totals(index, rows):
+        attempts = [a for row in rows.values() for a in row["attempts"].values()]
+        held = sum(a["held"] for a in attempts)
+        spent = sum(b["spent"] for row in rows.values() for b in row["budgets"].values())
+        unresolved = sum(a["state"] in {"DISPATCH_ATTEMPTED", "OUTCOME_UNKNOWN"}
+                         and a["quote"]["max_cost_microusd"] > 0 for a in attempts)
+        # A legacy single workflow retains its existing lane limits. Never
+        # infer a shared cap by adding limits from several workflows.
+        return {"spent": spent, "reserved": held, "limit": index["limit"], "unit": UNIT,
+                "unresolved": unresolved, "journal_id": index["journal_id"],
+                "blocked": bool(unresolved or (index["limit"] is None and len(rows) > 1))}
+
+    def project_status(self, project_id: str) -> dict[str, Any]:
+        with self._project(project_id) as (_, index, rows):
+            return self._project_totals(index, rows)
+
+    @contextmanager
+    def _paid_transaction(self, identity, expected_project_journal_id=None):
+        scope = identity.scope
+        # A stop-only scope does not require or create a monetary journal.
+        if not self._project_path(scope.project_id).exists():
+            with self._transaction(scope) as (_, existing):
+                if existing.get("dispatch_mode") == "stop_only":
+                    raise ControlError("CONTROL_MODE_CONFLICT")
+        with self._project(scope.project_id) as (_, index, rows):
+            if expected_project_journal_id is not None:
+                _journal_id(expected_project_journal_id)
+                if expected_project_journal_id != index["journal_id"] or index["limit"] is None:
+                    raise ControlError("PROJECT_BINDING_MISMATCH")
+            with self._transaction(scope) as (path, data):
+                if data.get("dispatch_mode") == "stop_only":
+                    raise ControlError("CONTROL_MODE_CONFLICT")
+                if scope.workflow_id not in rows or data.get("journal_id") != index["members"][scope.workflow_id]:
+                    raise ControlError("PROJECT_BINDING_MISMATCH")
+                rows[scope.workflow_id] = data
+                yield path, data, self._project_totals(index, rows), rows
+
+    @staticmethod
+    def _project_denial(project, additional):
+        if project["unresolved"]:
+            return "PROJECT_OUTCOME_UNKNOWN"
+        if project["blocked"]:
+            return "PROJECT_LIMIT_REQUIRED"
+        if (project["limit"] is not None
+                and project["spent"] + project["reserved"] + additional > project["limit"]):
+            return "PROJECT_BUDGET_EXCEEDED"
+        return ""
+
     def configure_budget(self, scope: WorkflowScope, actor_id: str, consumer_id: str,
                          limit_microusd: int, *, authorize_increase: bool = False) -> None:
         """Trusted operator configuration, not an agent tool. Existing lane never migrates."""
@@ -318,7 +440,10 @@ class WorkflowControl:
         if not consumer_id_is_valid(consumer_id):
             raise ControlError("INVALID_CONSUMER")
         _money(limit_microusd)
-        with self._transaction(scope) as (path, data):
+        with (
+            self._project(scope.project_id, configure=True) as (project_path, index, _),
+            self._transaction(scope) as (path, data),
+        ):
             if data.get("dispatch_mode") == "stop_only":
                 raise ControlError("CONTROL_MODE_CONFLICT")
             data["dispatch_mode"] = "bounded"
@@ -332,11 +457,20 @@ class WorkflowControl:
             else:
                 data["budgets"][actor_id] = {"consumer_id": consumer_id,
                                              "limit": limit_microusd, "spent": 0}
+            # Persist the binding first. A crash before enrollment leaves
+            # this new lane unusable until configure_budget is retried.
+            if index["seq"] == 0:
+                self._commit(project_path, index)
+            data["project_journal_id"] = index["journal_id"]
             self._commit(path, data)
+            if scope.workflow_id not in index["members"]:
+                index["members"][scope.workflow_id] = data["journal_id"]
+                self._commit(project_path, index)
         self._audit("budget", scope)
 
-    def reserve(self, identity: AttemptIdentity, quote: Quote) -> dict[str, Any]:
-        return self._reserve(identity, quote)
+    def reserve(self, identity: AttemptIdentity, quote: Quote, *,
+                expected_project_journal_id: str | None = None) -> dict[str, Any]:
+        return self._reserve(identity, quote, expected_project_journal_id=expected_project_journal_id)
 
     def reserve_after_denial(
         self, previous: AttemptIdentity, quote: Quote,
@@ -350,8 +484,9 @@ class WorkflowControl:
 
     def _reserve(
         self, identity: AttemptIdentity, quote: Quote, *, previous: AttemptIdentity | None = None,
+        expected_project_journal_id: str | None = None,
     ) -> dict[str, Any]:
-        with self._transaction(identity.scope) as (path, data):
+        with self._paid_transaction(identity, expected_project_journal_id) as (path, data, project, rows):
             if data.get("dispatch_mode") == "stop_only":
                 raise ControlError("CONTROL_MODE_CONFLICT")
             if previous is not None:
@@ -365,11 +500,14 @@ class WorkflowControl:
                     raise ControlError("CONTINUATION_DENIED")
             if identity.attempt_id in data["attempts"]:
                 return self._project_attempt(self._existing(data, identity, quote))
+            if any(identity.attempt_id in row["attempts"] for row in rows.values()):
+                raise ControlError("IDEMPOTENCY_CONFLICT")
             if len(data["attempts"]) >= 10_000:
                 raise ControlError("JOURNAL_CAPACITY")
             budget = data["budgets"].get(identity.actor_id)
             if not budget or budget["consumer_id"] != identity.consumer_id:
                 raise ControlError("BUDGET_LANE_CONFLICT")
+            project_reason = self._project_denial(project, quote.max_cost_microusd)
             reason = "OK"
             if self.registered_quotes.get(quote.adapter_id) != quote:
                 reason = "UNBOUNDED_COST"
@@ -377,6 +515,8 @@ class WorkflowControl:
                 reason = "WORKFLOW_STOPPED"
             elif budget.get("incident"):
                 reason = "ACCOUNTING_MISMATCH"
+            elif quote.max_cost_microusd and project_reason:
+                reason = project_reason
             elif quote.max_cost_microusd > self._summary(data, identity.actor_id)["available"]:
                 reason = "BUDGET_EXCEEDED"
             elif not self._admitted(identity, quote):
@@ -391,14 +531,15 @@ class WorkflowControl:
         self._audit("reserve", identity.scope, code=reason)
         return result
 
-    def dispatch(self, identity: AttemptIdentity, send: Callable[[], Any]) -> dict[str, Any]:
+    def dispatch(self, identity: AttemptIdentity, send: Callable[[], Any], *,
+                 expected_project_journal_id: str | None = None) -> dict[str, Any]:
         """Exactly one *local attempt*. No replay even after a crash before actual send.
 
         Lock spans the real bounded send. Stop can return PENDING while it is held;
         only a committed stop barrier confirms that further dispatch is blocked.
         Callback return value is deliberately not persisted or returned.
         """
-        with self._transaction(identity.scope) as (path, data):
+        with self._paid_transaction(identity, expected_project_journal_id) as (path, data, project, _):
             attempt = self._existing(data, identity)
             if attempt.get("control_mode") == "stop_only":
                 raise ControlError("CONTROL_MODE_CONFLICT")
@@ -407,11 +548,14 @@ class WorkflowControl:
             quote = Quote(**attempt["quote"])
             budget = data["budgets"][identity.actor_id]
             summary = self._summary(data, identity.actor_id)
+            project_reason = self._project_denial(project, 0)
             deny = ""
             if data["stopped"]:
                 deny = "WORKFLOW_STOPPED"
             elif budget.get("incident"):
                 deny = "ACCOUNTING_MISMATCH"
+            elif quote.max_cost_microusd and project_reason:
+                deny = project_reason
             elif summary["spent"] + summary["reserved"] > summary["limit"]:
                 deny = "BUDGET_EXCEEDED"
             elif self.registered_quotes.get(quote.adapter_id) != quote:
@@ -455,7 +599,7 @@ class WorkflowControl:
         _money(actual_microusd)
         _id(settlement_id)
         _id(evidence_ref)
-        with self._transaction(identity.scope) as (path, data):
+        with self._paid_transaction(identity) as (path, data, _, rows):
             attempt = self._existing(data, identity)
             if attempt.get("control_mode") == "stop_only":
                 raise ControlError("CONTROL_MODE_CONFLICT")
@@ -466,7 +610,7 @@ class WorkflowControl:
                     raise ControlError("SETTLEMENT_CONFLICT")
                 return self._project_attempt(attempt)
             if any(other is not attempt and other.get("settlement", {}).get("settlement_id") == settlement_id
-                   for other in data["attempts"].values()):
+                   for row in rows.values() for other in row["attempts"].values()):
                 raise ControlError("SETTLEMENT_CONFLICT")
             if attempt["state"] not in {"DISPATCH_ATTEMPTED", "OUTCOME_UNKNOWN"}:
                 raise ControlError("SETTLEMENT_NOT_ALLOWED")

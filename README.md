@@ -68,6 +68,8 @@ Workflow reservations can bind an OpenRouter account reference. Only an eligible
 | Experimental | The workflow guard records reservations, stops and usage for connected adapters. Its synthetic demo runs without provider keys. A provider tariff database with a server, daily updates, offline sync, cost and budget accounting and a cost workspace (`/workspace`) is in development and runs only when configured. The macOS AppKit host and Family embedding are development work. |
 | Planned | A live, coordinated workflow with KiraBridge and 4AllPass, plus verified usage visibility for additional provider plans. |
 
+Connected paid workflows share a [project budget](docs/WORKFLOW-CONTROL.md#project-budget). An unconfirmed dispatch blocks further paid sends in that project until final evidence arrives. Approval follows the signed-in user across devices.
+
 ## Downloads
 
 The source version is **1.0.12**. The [announcement release](https://github.com/landjunge/TollGate/releases/tag/announce-public) has no installer assets. The source ZIP above is the starting point for a local setup.

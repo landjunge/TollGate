@@ -192,3 +192,31 @@ Run the disposable demo/tests above. Full KiraBridge/4AllPass/Gnom adapters,
 production provider price evidence and process-cancellation acceptance are still
 separate gates. Existing B0/Goldenrules from ThreadDesk PRs #64/#65 informed this
 bounded implementation; their larger corporate protocol is not claimed complete.
+
+## Project budget
+
+Configure one trusted WorkflowControl authority per project. Pause all older
+writers before enrollment. Back up the entire workflow_control directory,
+including projects/, as one unit. Call configure_project_budget(project_id,
+limit_microusd) on the trusted host and retain its journal ID with each reviewed
+order. First configuration indexes existing bounded journals. Reconcile any
+unresolved legacy attempts before use. Configure each actor lane with
+configure_budget. Legacy single-workflow lane limits remain local. Multiple
+workflows require an explicit shared cap. Do not mix independent journal copies.
+A journal ID detects misrouting and does not authenticate a user or a server.
+
+Authenticated clients on macOS and Debian must use the same authority.
+Pass expected_project_journal_id on reserve and dispatch. The host resolves
+owner, attempt and quote. No direct remote endpoint is exposed here.
+The project lock serializes bounded sends, reservations and final settlements.
+Workflow journals remain the sole source of charges and holds. Stop and release
+can only reduce pending reservations. An unconfirmed positive-cost dispatch
+blocks new paid reservations and sends, including previously reserved work.
+Neither HTTP success nor elapsed time clears the barrier. A trusted reconciler
+calls settle with a unique billing ID, final evidence reference and actual cost
+(zero only for evidenced zero cost). Identical receipts are idempotent.
+A refusal stays final for that attempt. Request a fresh approval after resolution.
+
+If reverting, keep paid traffic paused, retain the current index, all journals
+and receipts, and reconcile outstanding amounts before allowing any old writer.
+Restoring an old copy alone can lose charges or replay an uncertain effect.

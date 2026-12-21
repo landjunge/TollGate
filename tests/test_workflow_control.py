@@ -199,8 +199,8 @@ def test_lowered_limit_or_accounting_incident_blocks_prior_reservation(tmp_path)
     # Lowering does not silently erase commitments; the other reservation remains.
     assert c.status(SCOPE)["budgets"][0]["reserved"] == 60
     c.configure_budget(SCOPE, "codex", "codex-lane", 200, authorize_increase=True)
-    c.dispatch(identity("b"), lambda: None)
     c.reserve(identity("c"), QUOTE)
+    c.dispatch(identity("b"), lambda: None)
     c.settle(identity("b"), 61, "bill-over", "final-over")
     assert c.dispatch(identity("c"), lambda: calls.append(1))["reason_code"] == "ACCOUNTING_MISMATCH"
     assert not calls
@@ -228,12 +228,17 @@ def test_existing_real_admission_freeze_blocks_workflow_dispatch(tmp_path, monke
 
 def test_same_billing_id_cannot_settle_two_attempts_and_dependency_is_redacted(tmp_path):
     c = setup(tmp_path, 200)
-    for name in ("a", "b"):
-        c.reserve(identity(name), QUOTE)
-        c.dispatch(identity(name), lambda: None)
+    c.reserve(identity(), QUOTE)
+    c.dispatch(identity(), lambda: None)
     c.settle(identity(), 40, "one-bill", "receipt")
+    c.reserve(identity("b"), QUOTE)
+    c.dispatch(identity("b"), lambda: None)
     with pytest.raises(ControlError, match="SETTLEMENT_CONFLICT"):
         c.settle(identity("b"), 40, "one-bill", "receipt")
+    assert c.status(SCOPE)["budgets"][0]["reserved"] == 60
+    assert c.reserve(identity("blocked"), QUOTE)["reason_code"] == "PROJECT_OUTCOME_UNKNOWN"
+    c.settle(identity("b"), 40, "second-bill", "second-receipt")
+    c.reserve(identity("held"), QUOTE)
     def broken(*_):
         raise RuntimeError("must-not-leak-secret")
     broken_control = WorkflowControl(root=tmp_path, admission=broken, registered_quotes={QUOTE.adapter_id: QUOTE})
@@ -253,6 +258,7 @@ def test_actual_daily_call_reservation_is_not_bypassed(tmp_path, monkeypatch):
     c.reserve(identity("b"), QUOTE)
     calls = []
     assert c.dispatch(identity(), lambda: calls.append(1))["day_call_reserved"] is True
+    c.settle(identity(), 40, "first", "confirmed")
     assert c.dispatch(identity("b"), lambda: calls.append(2))["reason_code"] == "DAY_LIMIT_DENIED"
     assert calls == [1]
 

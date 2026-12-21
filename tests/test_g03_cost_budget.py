@@ -173,7 +173,7 @@ def test_released_attempt_cannot_dispatch_and_concurrent_release_vs_dispatch_has
     for i in range(20):
         receipt = ctl.reserve(ident(f"c{i}"), quote)
         if receipt["state"] == "DENIED":
-            # Ten unresolved dispatches can consume the entire smaller test budget.
+            # Ten confirmed charges can consume the entire smaller test budget.
             assert len(sent) == capacity and receipt["reason_code"] == "BUDGET_EXCEEDED"
             assert ctl.dispatch(ident(f"c{i}"), lambda: sent.append(i))["state"] == "DENIED"
             assert i not in sent
@@ -202,6 +202,8 @@ def test_released_attempt_cannot_dispatch_and_concurrent_release_vs_dispatch_has
                 break
             ctl.release(ident(f"c{i}"))
         final.append((i, ctl.get_attempt(ident(f"c{i}"))["state"], r))
+        if i in sent:
+            ctl.settle(ident(f"c{i}"), quote.max_cost_microusd, f"bill-{i}", f"final-{i}")
     # the invariant, independent of timing: an attempt is EITHER released (and never sent) OR dispatched (and then not releasable) - never both
     for i, st, r in final:
         if st == "CANCELLED_NO_SEND":
@@ -213,7 +215,8 @@ def test_released_attempt_cannot_dispatch_and_concurrent_release_vs_dispatch_has
     assert len(final) >= capacity
     dispatched = sum(1 for _, st, _ in final if st != "CANCELLED_NO_SEND")
     assert len(sent) == dispatched <= capacity
-    assert status(ctl)["reserved"] == quote.max_cost_microusd * dispatched
+    assert status(ctl)["spent"] == quote.max_cost_microusd * dispatched
+    assert status(ctl)["reserved"] == 0
 
 
 # ------------------------------------------------------------------ unknown consumption, overrun, outage
@@ -231,9 +234,10 @@ def test_unknown_outcome_keeps_the_maximum_held_until_evidence_arrives(pdb, quot
     assert ctl.get_attempt(ident("u1"))["state"] == "OUTCOME_UNKNOWN" and status(ctl)["reserved"] == quote.max_cost_microusd        # conservative: still held, no TTL
     US.record(adb, pdb, provider="openrouter", model=model_of(pdb), units={}, usage_quality="unknown", task="u1")                # accounting records it as unknown, never as 0
     assert adb.execute("SELECT cost_quality,cost_microusd FROM usage_event").fetchone()[:] == ("unknown", None)
-    assert ctl.reserve(ident("u2"), quote)["state"] == "RESERVED" and ctl.reserve(ident("u3"), quote)["state"] == "DENIED"      # only the rest of the budget is usable
+    assert ctl.reserve(ident("u2"), quote)["reason_code"] == "PROJECT_OUTCOME_UNKNOWN"
     ctl.settle(ident("u1"), 1234, "set-u", "late-usage-report")                                                      # evidence arrives later: held amount becomes the real cost
-    assert status(ctl)["spent"] == 1234 and status(ctl)["reserved"] == quote.max_cost_microusd
+    assert status(ctl)["spent"] == 1234 and status(ctl)["reserved"] == 0
+    assert ctl.reserve(ident("u3"), quote)["state"] == "RESERVED"
 
 
 def test_overrun_blocks_the_lane_and_other_lanes_continue(quote, tmp_path):
