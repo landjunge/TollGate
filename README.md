@@ -60,6 +60,8 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 
 ## Features and status
 
+Workflow reservations can bind an OpenRouter account reference. Only an eligible, proven unsent denial can receive a deterministic successor. A catalog service alone cannot authorize paid requests.
+
 | Status | Scope |
 | --- | --- |
 | Available from source | **Protect** limits and freezes new calls, **Route** uses configured provider health and failover, and **Prove** simulates outages and recovery. The local dashboard, OpenAI-compatible gateway, MCP and n8n are documented. |

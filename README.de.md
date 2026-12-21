@@ -60,6 +60,8 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 
 ## Funktionen und Stand
 
+Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden werden. Nur eine zulässige, nachweislich unversandte Ablehnung erlaubt einen eindeutigen Folgeversuch. Der Katalogdienst allein gibt keine kostenpflichtigen Anfragen frei.
+
 | Stand | Umfang |
 | --- | --- |
 | Im Quellcode verfügbar | **Protect** begrenzt und sperrt neue Aufrufe, **Route** nutzt den Zustand eingerichteter Anbieter und Ausweichwege, **Prove** simuliert Ausfälle und Wiederanlauf. Lokales Dashboard, OpenAI-kompatibler Gateway, MCP und n8n sind dokumentiert. |
