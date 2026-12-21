@@ -161,16 +161,26 @@ def test_release_is_refused_once_dispatch_started_or_settled(quote, tmp_path):
     assert status(ctl)["spent"] == 10
 
 
-def test_released_attempt_cannot_dispatch_and_concurrent_release_vs_dispatch_has_one_winner(quote, tmp_path):
+@pytest.mark.parametrize("capacity", [10, 20])
+def test_released_attempt_cannot_dispatch_and_concurrent_release_vs_dispatch_has_one_winner(quote, tmp_path, capacity):
     ctl = mkctl(tmp_path, quote)
-    ctl.configure_budget(SCOPE, "agent-a", "lane-a", quote.max_cost_microusd * 10)
+    ctl.configure_budget(SCOPE, "agent-a", "lane-a", quote.max_cost_microusd * capacity)
     ctl.reserve(ident("x1"), quote); ctl.release(ident("x1"))
     sent = []
     assert ctl.dispatch(ident("x1"), lambda: sent.append(1))["state"] == "CANCELLED_NO_SEND" and not sent              # a released reservation never sends
     sent.clear()
     final = []
     for i in range(20):
-        ctl.reserve(ident(f"c{i}"), quote)
+        receipt = ctl.reserve(ident(f"c{i}"), quote)
+        if receipt["state"] == "DENIED":
+            # Ten unresolved dispatches can consume the entire smaller test budget.
+            assert len(sent) == capacity and receipt["reason_code"] == "BUDGET_EXCEEDED"
+            assert ctl.dispatch(ident(f"c{i}"), lambda: sent.append(i))["state"] == "DENIED"
+            assert i not in sent
+            with pytest.raises(ControlError, match="RELEASE_NOT_ALLOWED"):
+                ctl.release(ident(f"c{i}"))
+            continue
+        assert receipt["state"] == "RESERVED" and len(sent) < capacity
         r = {}
 
         def rel(i=i, r=r):
@@ -200,7 +210,9 @@ def test_released_attempt_cannot_dispatch_and_concurrent_release_vs_dispatch_has
             assert st in ("OUTCOME_UNKNOWN", "DISPATCH_ATTEMPTED", "SETTLED") and i in sent, (i, st, r)
             with pytest.raises(ControlError, match="RELEASE_NOT_ALLOWED"):
                 ctl.release(ident(f"c{i}"))
+    assert len(final) >= capacity
     dispatched = sum(1 for _, st, _ in final if st != "CANCELLED_NO_SEND")
+    assert len(sent) == dispatched <= capacity
     assert status(ctl)["reserved"] == quote.max_cost_microusd * dispatched
 
 
