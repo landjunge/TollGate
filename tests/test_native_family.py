@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import select
+import shlex
 import shutil
 import signal
 import socket
@@ -13,6 +14,7 @@ import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -269,12 +271,20 @@ def test_runtime_preflight_does_not_start_product_or_write_state(tmp_path):
     assert not state.exists()
 
 
-def test_builder_preserves_existing_candidate_and_refuses_production_paths(tmp_path):
+@pytest.fixture
+def candidate_builder():
     spec = importlib.util.spec_from_file_location(
         "build_candidate", NATIVE / "build_candidate.py"
     )
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
+    return builder
+
+
+def test_builder_preserves_existing_candidate_and_refuses_production_paths(
+    candidate_builder, tmp_path
+):
+    builder = candidate_builder
     old = tmp_path / "TollGate.app"
     old.mkdir()
     marker = old / "keep"
@@ -286,6 +296,217 @@ def test_builder_preserves_existing_candidate_and_refuses_production_paths(tmp_p
         builder.output_paths(
             Path("/Applications/TollGate.app"), tmp_path / "proof.json"
         )
+
+
+@pytest.mark.parametrize("mode", ["bundled", "absolute", "home"])
+def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_path, mode):
+    builder = candidate_builder
+    bundled = mode == "bundled"
+    root = tmp_path / "source"
+    native = root / "native/macos"
+    native.mkdir(parents=True)
+    for name in ("Info.plist", "backend_host.py"):
+        shutil.copy2(NATIVE / name, native / name)
+    (root / "src/tollgate").mkdir(parents=True)
+    if mode == "home":
+        shutil.copytree(ROOT / "src/tollgate/static/np", root / "src/tollgate/static/np")
+    (root / "LICENSE").write_text("fixture license")
+    icon = tmp_path / "TollGate.icns"
+    icon.write_bytes(b"icns fixture")
+    external = tmp_path / "external-python"
+    external.touch(mode=0o700)
+    supplied = tmp_path / "prepared-runtime"
+    (supplied / "bin").mkdir(parents=True)
+    (supplied / "bin/interpreter").touch(mode=0o700)
+    (supplied / "bin/python3.14").symlink_to("interpreter")
+    out = tmp_path / "Moved TollGate.app"
+    evidence = tmp_path / "evidence.json"
+    monkeypatch.setattr(builder, "ROOT", root)
+    monkeypatch.setattr(builder, "sys", SimpleNamespace(platform="darwin", version_info=(3, 11)))
+    monkeypatch.setattr(builder, "clean_source", lambda: "a" * 40)
+    monkeypatch.setenv("TOLLGATE_APP_OUT", str(out))
+    monkeypatch.setenv("TOLLGATE_EVIDENCE_OUT", str(evidence))
+    monkeypatch.setenv("TOLLGATE_ICNS", str(icon))
+    monkeypatch.setenv(
+        "TOLLGATE_PYTHON", "~/tollgate/.venv/bin/python" if mode == "home" else str(external)
+    )
+    if bundled:
+        monkeypatch.setenv("TOLLGATE_BUNDLED_RUNTIME", str(supplied))
+    else:
+        monkeypatch.delenv("TOLLGATE_BUNDLED_RUNTIME", raising=False)
+    checked = []
+    arch_checks = []
+
+    def fake_run(*args, cwd=None):
+        stdout = ""
+        if args[-1] == "--check":
+            checked.append(Path(args[0]))
+            assert args[1:] == ("-I", "-B", str(native / "backend_host.py"), "--check")
+            stdout = '{"python":"3.14.4","dependencies":{}}'
+        elif args[0] == "swiftc":
+            assert cwd == native and "NativeBackend.swift" in args
+            if "-o" in args:
+                Path(args[-1]).write_bytes(b"mock Swift output")
+        elif args[0] == "lipo":
+            if args[1] == "-archs":
+                stdout = "x86_64"
+            else:
+                assert args[2:] == ("-verify_arch", "x86_64")
+                arch_checks.append(Path(args[1]))
+        else:
+            assert args[0] == "codesign"
+        return SimpleNamespace(stdout=stdout, stderr="")
+
+    monkeypatch.setattr(builder, "run", fake_run)
+    builder.main()
+
+    resources = out / "Contents/Resources"
+    result = json.loads(evidence.read_text())
+    assert result["runtime_bundled"] is bundled
+    if bundled:
+        assert len(checked) == 1
+        runtime = resources / "runtime/bin/python3.14"
+        assert runtime.readlink() == Path("interpreter")
+        assert os.access(runtime, os.X_OK)
+        assert not (resources / "runtime-python.txt").exists()
+        assert result["runtime_python"] == str(runtime.relative_to(out))
+        assert checked[0].parts[-3:] == ("runtime", "bin", "python3.14")
+        assert checked[0] != supplied / "bin/python3.14"
+        assert arch_checks == checked
+    elif mode == "absolute":
+        assert (resources / "runtime-python.txt").read_text() == f"{external}\n"
+        assert not (resources / "runtime").exists()
+        assert result["runtime_python"] == str(external)
+        assert checked == [external] and not arch_checks
+    else:
+        literal = "~/tollgate/.venv/bin/python"
+        assert (resources / "runtime-python.txt").read_text() == f"{literal}\n"
+        assert not (resources / "runtime").exists()
+        assert result["runtime_python"] == literal
+        assert result["runtime_prerequisites"] == {
+            "check": "required_at_launch",
+            "minimum_python": "3.11",
+        }
+        assert not checked and not arch_checks
+
+
+def test_candidate_builder_refuses_escaping_runtime_link(candidate_builder, tmp_path):
+    source = tmp_path / "runtime"
+    (source / "bin").mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.touch(mode=0o700)
+    (source / "bin/python3.14").symlink_to("../../outside")
+    resources = tmp_path / "Resources"
+    resources.mkdir()
+    with pytest.raises(ValueError, match="Runtime symlink must stay inside"):
+        candidate_builder.stage_runtime(resources, source, str(outside))
+    assert not list(resources.iterdir())
+
+
+INVALID_RUNTIME_SELECTORS = (
+    "python3",
+    "./venv/bin/python",
+    "~/other/bin/python",
+    "~/tollgate/.venv/bin/../bin/python",
+    "~other/tollgate/.venv/bin/python",
+    "$HOME/tollgate/.venv/bin/python",
+    "/bin/sh\n/bin/bash",
+)
+
+
+def test_candidate_builder_rejects_unrecognised_runtime_selectors(candidate_builder, tmp_path):
+    for selected in INVALID_RUNTIME_SELECTORS:
+        with pytest.raises(ValueError, match="absolute path or"):
+            candidate_builder.stage_runtime(tmp_path, None, selected)
+    assert not list(tmp_path.iterdir())
+
+
+def test_candidate_build_launcher_separates_build_python_from_home_selector(tmp_path):
+    selector = "~/tollgate/.venv/bin/python"
+    env = {"PATH": os.defpath, "TOLLGATE_PYTHON": selector}
+    command = ["/bin/bash", str(NATIVE / "build.sh")]
+    rejected = subprocess.run(
+        command, env=env, capture_output=True, text=True, check=False, timeout=5
+    )
+    assert rejected.returncode == 2 and "TOLLGATE_BUILD_PYTHON" in rejected.stderr
+    build_python = tmp_path / "build-python"
+    build_python.write_text('#!/bin/sh\nprintf "%s\\n" "$TOLLGATE_PYTHON" "$1"\n')
+    build_python.chmod(0o700)
+    ran = subprocess.run(
+        command, env={**env, "TOLLGATE_BUILD_PYTHON": str(build_python)},
+        capture_output=True, text=True, check=True, timeout=5,
+    )
+    assert ran.stdout.splitlines() == [selector, str(NATIVE / "build_candidate.py")]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Native backend resolver is macOS-only")
+def test_native_resolves_bundled_and_legacy_runtime_with_check_stub(native_fixture, tmp_path):
+    resources = tmp_path.resolve() / "Moved TollGate.app/Contents/Resources"
+    resources.mkdir(parents=True)
+    external = tmp_path.resolve() / "external-python"
+    bootstrap = shlex.quote(str(resources / "backend/backend_host.py"))
+    check_stub = (
+        "#!/bin/sh\n"
+        f'[ "$#" -eq 4 ] && [ "$1" = -I ] && [ "$2" = -B ] && [ "$3" = {bootstrap} ] && [ "$4" = --check ]\n'
+    )
+    external.write_text(check_stub)
+    external.chmod(0o700)
+    legacy = resources / "runtime-python.txt"
+    legacy.write_text("external-python\n")
+    assert invoke(native_fixture, "runtime-path", resources) == "unavailable"
+    legacy.write_text(f"{external}\n")
+    assert invoke(native_fixture, "runtime-path", resources) == str(external)
+    assert invoke(native_fixture, "runtime-check", resources) == "confirmed"
+
+    runtime = resources / "runtime/bin/python3.14"
+    runtime.parent.mkdir(parents=True)
+    assert invoke(native_fixture, "runtime-path", resources) == "unavailable"
+    runtime.touch(mode=0o600)
+    assert invoke(native_fixture, "runtime-path", resources) == "unavailable"
+    runtime.unlink()
+    interpreter = runtime.with_name("interpreter")
+    interpreter.write_text(check_stub)
+    interpreter.chmod(0o700)
+    runtime.symlink_to(interpreter.name)
+    assert invoke(native_fixture, "runtime-path", resources) == str(runtime)
+    assert invoke(native_fixture, "runtime-check", resources) == "confirmed"
+    runtime.unlink()
+    runtime.symlink_to(external)
+    assert invoke(native_fixture, "runtime-path", resources) == "unavailable"
+    assert invoke(native_fixture, "runtime-check", resources) == "rejected"
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Native backend resolver is macOS-only")
+def test_native_home_selector_preserves_venv_path_and_rejects_other_expansions(
+    native_fixture, tmp_path
+):
+    root = tmp_path.resolve()
+    resources = root / "Resources"
+    resources.mkdir()
+    marker = resources / "runtime-python.txt"
+    home = root / "Target Home"
+    runtime = home / "tollgate/.venv/bin/python"
+    runtime.parent.mkdir(parents=True)
+    external = root / "python-stub"
+    external.write_text('#!/bin/sh\n[ "$4" = "--check" ]\n')
+    external.chmod(0o700)
+    runtime.symlink_to(external)
+
+    marker.write_text("~/tollgate/.venv/bin/python\n")
+    assert invoke(native_fixture, "runtime-path", resources, home) == str(runtime)
+    assert invoke(native_fixture, "runtime-check", resources, home) == "confirmed"
+    assert invoke(native_fixture, "runtime-path", resources, root / "Other Home") == "unavailable"
+    bundled = resources / "runtime/bin/python3.14"
+    bundled.parent.mkdir(parents=True)
+    bundled.symlink_to(external)
+    assert invoke(native_fixture, "runtime-path", resources, home) == "unavailable"
+    bundled.unlink()
+    bundled.parent.rmdir()
+    bundled.parent.parent.rmdir()
+
+    for selected in INVALID_RUNTIME_SELECTORS:
+        marker.write_text(selected + "\n")
+        assert invoke(native_fixture, "runtime-path", resources, home) == "unavailable"
 
 
 def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch, tmp_path):
@@ -359,6 +580,10 @@ def test_backend_bootstrap_passes_its_listener_and_preserves_asgi(monkeypatch, t
 def staged_backend(tmp_path):
     backend = tmp_path / "backend"
     shutil.copytree(ROOT / "src/tollgate", backend / "src/tollgate")
+    runtime = tmp_path / "runtime/bin/python3.14"
+    runtime.parent.mkdir(parents=True)
+    runtime.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} "$@"\n')
+    runtime.chmod(0o700)
     return shutil.copy2(NATIVE / "backend_host.py", backend)
 
 
@@ -487,7 +712,6 @@ def test_only_one_native_backend_can_start_for_the_same_data(staged_backend, tmp
 @contextmanager
 def family_backend(native_fixture, staged_backend, data, *, pass_fds=()):
     resources = Path(staged_backend).parents[1]
-    (resources / "runtime-python.txt").write_text(sys.executable + "\n")
     challenge = secrets.token_hex(16)
     process = subprocess.Popen(
         [str(native_fixture), "family-backend", challenge, str(resources)],

@@ -32,14 +32,33 @@ struct NativeBackendRuntime {
     let executable: URL
     let bootstrap: String
 
-    init?(resources: URL?) {
-        guard let resources,
-              let runtime = try? String(contentsOf: resources.appendingPathComponent("runtime-python.txt"), encoding: .utf8)
+    init?(resources: URL?, home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+        guard let resources else { return nil }
+        let files = FileManager.default
+        let bundled = resources.appendingPathComponent("runtime", isDirectory: true)
+        let runtime: URL
+        if files.fileExists(atPath: bundled.path)
+            || (try? files.destinationOfSymbolicLink(atPath: bundled.path)) != nil {
+            runtime = bundled.appendingPathComponent("bin/python3.14")
+            let bundlePath = resources.resolvingSymlinksInPath().appendingPathComponent("runtime").path
+            guard runtime.resolvingSymlinksInPath().path.hasPrefix(bundlePath + "/") else { return nil }
+        } else {
+            guard let selected = try? String(contentsOf: resources.appendingPathComponent("runtime-python.txt"), encoding: .utf8)
                 .trimmingCharacters(in: .whitespacesAndNewlines),
-              runtime.hasPrefix("/"), FileManager.default.isExecutableFile(atPath: runtime) else {
-            return nil
+                selected.rangeOfCharacter(from: CharacterSet(charactersIn: "\r\n\0")) == nil
+            else { return nil }
+            if selected == "~/tollgate/.venv/bin/python" {
+                runtime = home.appendingPathComponent("tollgate/.venv/bin/python")
+            } else if selected.hasPrefix("/") {
+                runtime = URL(fileURLWithPath: selected)
+            } else {
+                return nil
+            }
         }
-        executable = URL(fileURLWithPath: runtime)
+        var directory: ObjCBool = false
+        guard files.fileExists(atPath: runtime.path, isDirectory: &directory), !directory.boolValue,
+              files.isExecutableFile(atPath: runtime.path) else { return nil }
+        executable = runtime
         bootstrap = resources.appendingPathComponent("backend/backend_host.py").path
     }
 

@@ -13,6 +13,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+BUNDLED_PYTHON = Path("runtime/bin/python3.14")
+HOME_RUNTIME = "~/tollgate/.venv/bin/python"
 
 
 def run(*args, cwd=None):
@@ -46,6 +48,91 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def stage_runtime(
+    resources: Path, bundled_source: Path | None, external: str | None
+) -> Path | None:
+    if bundled_source is not None:
+        source = bundled_source.resolve(strict=True)
+        if not source.is_dir():
+            raise ValueError(
+                "TOLLGATE_BUNDLED_RUNTIME must be a prepared runtime directory"
+            )
+        # Preserve internal relative links. Absolute or escaping links would
+        # turn a moved bundle into a reference back to the build machine.
+        for path in source.rglob("*"):
+            if path.is_symlink() and (
+                path.readlink().is_absolute()
+                or not path.resolve(strict=True).is_relative_to(source)
+            ):
+                raise ValueError(f"Runtime symlink must stay inside the bundle: {path}")
+        shutil.copytree(source, resources / BUNDLED_PYTHON.parts[0], symlinks=True)
+        runtime = resources / BUNDLED_PYTHON
+    else:
+        selected = (external or "").strip()
+        marker = resources / "runtime-python.txt"
+        if selected == HOME_RUNTIME:
+            marker.write_text(HOME_RUNTIME + "\n")
+            return None  # The target user's Host checks this venv at launch.
+        if not selected.startswith("/") or any(char in selected for char in "\r\n\0"):
+            raise ValueError(
+                f"TOLLGATE_PYTHON must be an absolute path or {HOME_RUNTIME}"
+            )
+        runtime = Path(selected)
+    if not runtime.is_file() or not os.access(runtime, os.X_OK):
+        raise ValueError(f"Expected an executable Python interpreter: {runtime}")
+    if bundled_source is None:
+        (resources / "runtime-python.txt").write_text(str(runtime) + "\n")
+    return runtime
+
+
+def portable_appbar(directory):
+    # Keep upstream asset provenance and hashes, excluding local checkout names.
+    manifest = directory / "networkpunkt-appbar-assets.json"
+    checksums = directory / "networkpunkt-appbar-SHA256SUMS"
+    old = sha(manifest) + "  " + manifest.name
+    lines = checksums.read_text().splitlines()
+    if lines.count(old) != 1:
+        raise ValueError("Unexpected appbar manifest checksum")
+    data = json.loads(manifest.read_text())
+    for item in data["files"]:
+        item.pop("originalLocalRepository", None)
+    manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    lines[lines.index(old)] = sha(manifest) + "  " + manifest.name
+    checksums.write_text("\n".join(lines) + "\n")
+
+
+def check_portable_paths(app):
+    paths = {"/Users/", "/home/", "/private/var/folders/", "/var/folders/", str(ROOT)}
+    for name in (
+        "RUNNER_TEMP",
+        "RUNNER_WORKSPACE",
+        "GITHUB_WORKSPACE",
+        "RUNNER_TOOL_CACHE",
+    ):
+        if value := os.environ.get(name):
+            paths.add(value)
+    forbidden = [
+        p.encode(encoding)
+        for p in paths
+        for encoding in ("utf-8", "utf-16le", "utf-16be")
+    ]
+    for path in app.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Unexpected bundle symlink")
+        if path.is_file():
+            content = path.read_bytes()
+            if any(marker in content for marker in forbidden):
+                raise ValueError(f"Local path in {path.relative_to(app)}")
+
+
+def runtime_contract(runtime: Path | None, native: Path):
+    if runtime is None:
+        return {"check": "required_at_launch", "minimum_python": "3.11"}
+    return json.loads(
+        run(str(runtime), "-I", "-B", str(native / "backend_host.py"), "--check").stdout
+    )
+
+
 def main():
     if sys.version_info < (3, 11):  # noqa: UP036 - separate external build interpreter
         raise SystemExit("Build requires Python 3.11+; set TOLLGATE_BUILD_PYTHON")
@@ -60,31 +147,48 @@ def main():
     pin = clean_source()
     if sys.platform != "darwin":
         raise ValueError("Native macOS build required")
-    runtime = Path(os.environ["TOLLGATE_PYTHON"]).absolute()
+    bundled = os.environ.get("TOLLGATE_BUNDLED_RUNTIME")
+    external = os.environ.get("TOLLGATE_PYTHON")
     icon = Path(os.environ["TOLLGATE_ICNS"]).absolute()
-    if (
-        not os.access(runtime, os.X_OK)
-        or not icon.is_file()
-        or icon.read_bytes()[:4] != b"icns"
-    ):
-        raise ValueError("Explicit existing Python and original ICNS are required")
+    if not icon.is_file() or icon.read_bytes()[:4] != b"icns":
+        raise ValueError("An existing original ICNS is required")
     original_icon_sha = sha(icon)
     original_license_sha = sha(ROOT / "LICENSE")
-    prerequisites = json.loads(
-        run(str(runtime), "-I", "-B", str(native / "backend_host.py"), "--check").stdout
+    source_files = (
+        "FamilySwitch.swift",
+        "FamilyWindowMagnet.swift",
+        "NativeBackend.swift",
+        "main.swift",
     )
-    source_files = [
-        str(native / name)
-        for name in ("FamilySwitch.swift", "FamilyWindowMagnet.swift", "NativeBackend.swift", "main.swift")
-    ]
     with tempfile.TemporaryDirectory(prefix="tollgate-candidate-") as temporary:
         app = Path(temporary) / "TollGate.app"
         macos, resources = app / "Contents/MacOS", app / "Contents/Resources"
         macos.mkdir(parents=True)
         resources.mkdir()
+        runtime = stage_runtime(
+            resources,
+            Path(bundled) if bundled else None,
+            external,
+        )
+        if bundled:
+            run("lipo", str(runtime), "-verify_arch", "x86_64")
+        selector = (
+            HOME_RUNTIME
+            if runtime is None
+            else str(runtime.relative_to(app) if bundled else runtime)
+        )
+        prerequisites = runtime_contract(runtime, native)
         target = ["-target", "x86_64-apple-macos13.0"]
-        run("swiftc", *target, "-typecheck", *source_files)
-        run("swiftc", *target, "-O", *source_files, "-o", str(macos / "TollGateHost"))
+        run("swiftc", *target, "-typecheck", *source_files, cwd=native)
+        run(
+            "swiftc",
+            *target,
+            "-O",
+            *source_files,
+            "-o",
+            str(macos / "TollGateHost"),
+            cwd=native,
+        )
         shutil.copy2(native / "Info.plist", app / "Contents/Info.plist")
         shutil.copy2(icon, resources / "TollGate.icns")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")
@@ -93,9 +197,10 @@ def main():
             resources / "backend/src/tollgate",
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
+        if runtime is None:
+            portable_appbar(resources / "backend/src/tollgate/static/np")
         shutil.copy2(native / "backend_host.py", resources / "backend/backend_host.py")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE")
-        (resources / "runtime-python.txt").write_text(str(runtime) + "\n")
         (resources / "runtime-prerequisite.json").write_text(
             json.dumps(prerequisites, indent=2) + "\n"
         )
@@ -112,12 +217,14 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.mkdir()  # atomic exclusive claim; never rm/move over an existing bundle
         for child in app.iterdir():
-            shutil.copytree(child, out / child.name)
+            shutil.copytree(child, out / child.name, symlinks=True)
         run("codesign", "--verify", "--deep", "--strict", "--verbose=2", str(out))
         if sha(out / "Contents/Resources/TollGate.icns") != original_icon_sha:
             raise ValueError("Original ICNS changed during build")
         if sha(out / "Contents/Resources/LICENSE-TollGate.txt") != original_license_sha:
             raise ValueError("Product LICENSE changed during build")
+        if runtime is None:
+            check_portable_paths(out)
         result = {
             "kind": "local-macos-candidate",
             "source_pin": pin,
@@ -137,8 +244,8 @@ def main():
             "codesign_verified": True,
             "codesign_verify": verified.stderr,
             "codesign_display": signature.stderr,
-            "runtime_bundled": False,
-            "runtime_python": str(runtime),
+            "runtime_bundled": bool(bundled),
+            "runtime_python": selector,
             "runtime_prerequisites": prerequisites,
             "files": [
                 {"path": str(p.relative_to(out)), "sha256": sha(p)}
