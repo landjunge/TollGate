@@ -19,7 +19,16 @@ export TOLLGATE_PORTABLE=1
 
 python -m tollgate
 # same: tollgate mcp
+
+# Optional model-catalog-only client (read-only; does not load provider keys):
+TOLLGATE_HOME=/path/to/WS-tollgate python -m tollgate --catalog-only
+# same through the installed CLI:
+tollgate mcp --catalog-only
 ```
+
+The stdio transport writes standard newline-delimited JSON-RPC messages. The
+reader also accepts the historical `Content-Length` input framing for existing
+local callers.
 
 ### Cursor `mcp.json` (no machine-local absolute paths)
 
@@ -56,6 +65,7 @@ Repo example: [`configs/mcp-tollgate.example.json`](../configs/mcp-tollgate.exam
 | `keys_alert_test` | Webhook probe or event catalog |
 | `keys_diagnose` | Issues + actions |
 | `keys_status` | Inventory / one provider |
+| `keys_kiros_capabilities` | Read-only, paged projection of the existing `tollgate.kiros.v1` K03 model catalogue |
 | `keys_route` | Intent → provider + fallbacks |
 | `keys_preflight` | Spend-gate before a call |
 | `keys_usage` | Today’s token/call ledger |
@@ -76,6 +86,29 @@ Repo example: [`configs/mcp-tollgate.example.json`](../configs/mcp-tollgate.exam
 | `keys://app/usage` | `keys_usage.json` |
 | `keys://app/dashboard` | Dashboard snapshot |
 | `keys://app/research` | Research notes |
+
+### Central model catalogue
+
+`keys_kiros_capabilities` exposes the existing TollGate K03 capability query and
+current K01 price rows over the same local provider database used by
+`/v1/kiros/capabilities`. It accepts
+optional `need` (capability names), `provider`, and `min_context` filters, plus
+an exact `model_ids` candidate set (up to 20) and `offset`/`limit` pagination
+(`limit` 1–20). The response keeps published
+capability matches separate from models whose capabilities are unknown and
+includes the provider-database epoch/revision and sync freshness fields so
+clients can invalidate a local cache. It is read-only and advisory: it does not
+choose, launch, authorize, or budget a model, and it does not claim live CLI
+availability. The owning client checks its own executable, permissions and
+runtime before offering a model.
+
+This MCP tool is a transport projection of the existing K03 domain function,
+not a second model database. Resource/usage details remain available through the
+existing K02/K04 interfaces; MCP exposure for those operations and
+the family MCP/ACP, tool, skill and workflow registries is not implied here.
+Use `--catalog-only` for clients that need this read surface but must not receive
+the ordinary keys dashboard, configuration, provider-call or webhook tools; the
+process skips key-file import and lists only `keys_kiros_capabilities`.
 
 ---
 
