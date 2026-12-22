@@ -1,4 +1,4 @@
-"""Bundled sources + explicit existing Python prerequisite, NOT a bundled runtime.
+"""Native backend bootstrap for the selected bundled or external Python runtime.
 
 --check imports only dependency modules; it never imports/starts TollGate or reads
 its state. Serving is used only by the native host, on its inherited listener.

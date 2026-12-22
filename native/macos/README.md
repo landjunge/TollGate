@@ -43,14 +43,29 @@ Resultat; seine Peer-Prüfung bleibt davon getrennt.
 
 ## Voraussetzungen und Build
 
-Das Bundle enthält Backend-**Sources**, keinen eigenständigen Python-Runtime.
-Erforderlich ist eine explizit gewählte vorhandene Python-3.11+-Umgebung mit
-FastAPI >= 0.110, Uvicorn >= 0.27 und Pydantic >= 2.0 aus `pyproject.toml`.
-Der Build und der Host prüfen die Imports, installieren aber nichts. Fehlt die
-Umgebung oder eine Abhängigkeit, wird verständlich abgebrochen. Ein anderer
-Interpreter, ein globales pip oder ein fremder Server sind kein Fallback.
-Ein anderer Rechner benötigt diese Voraussetzung erneut; dieser Kandidat ist
-kein portables, vollständig gebündeltes Runtime-Paket.
+Der Standardaufruf verwendet die explizit gewählte Python-3.11+-Umgebung
+`TOLLGATE_PYTHON` mit FastAPI, Uvicorn und Pydantic aus `pyproject.toml`.
+Diese Umgebung muss auch am Zielrechner unter demselben Pfad verfügbar sein.
+
+Für das Intel-Bundle-Layout `TOLLGATE_BUILD_PYTHON` auf den Build-Interpreter
+und `TOLLGATE_BUNDLED_RUNTIME` auf eine vorbereitete, verschiebbare
+x86_64-Python-3.14-Laufzeit mit Abhängigkeiten setzen. Der Eingabeordner enthält
+`bin/python3.14` und wird nach `Contents/Resources/runtime` kopiert. Interne
+relative Symlinks bleiben erhalten. Absolute oder herausführende Symlinks werden
+abgewiesen. Der Host verwendet diesen Bundle-Pfad, wenn `runtime` vorhanden ist.
+Eine fehlerhafte gebündelte Laufzeit stoppt den Start. Ohne `runtime` liest der
+Host eine einzelne Auswahl aus `runtime-python.txt`: einen expliziten absoluten
+Pfad oder genau `~/tollgate/.venv/bin/python`. Nur diese Home-Auswahl wird
+relativ zum Benutzerverzeichnis des angemeldeten Benutzers aufgelöst.
+Beliebige relative Pfade, Tilde-Erweiterungen und PATH-Suche sind ausgeschlossen.
+Der Host startet die gewählte venv über ihren Pfad und erhält damit ihren Kontext,
+auch wenn ihr Interpreter ein Symlink ist.
+
+Für den Home-Modus `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'` wörtlich
+übergeben und `TOLLGATE_BUILD_PYTHON` separat setzen. Der Build speichert nur
+die Auswahl. Der Host prüft die Python-Voraussetzungen beim Start im Zielkonto.
+Für die anderen Modi erfolgt zusätzlich die bestehende Importprüfung beim
+Build. Der Builder installiert keine Abhängigkeiten.
 
 Außerdem: ein Intel-Mac (x86_64, Ziel macOS 13+), Swift/Cocoa/WebKit und die vorhandene originale `TollGate.icns`.
 Beispiel (alle Pfade müssen bereits passend vorhanden sein):
@@ -68,8 +83,33 @@ signiert den **neuen** Kandidaten ad hoc. `codesign --verify --deep --strict`
 muss bestehen. Vorhandene Kandidaten und Belege werden nie ersetzt;
 Applications-Ziele sind gesperrt. Der Beleg nennt Quellcommit, `source_dirty:
 false`, tatsächliche Architektur, Binär-/Originalicon-Hashes, Signaturprüfung,
-externe Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
+gewählte Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
 Installer oder produktiver Schreibpfad gehört zum Build.
+
+### Intel-Kandidat
+
+Nach erfolgreichen Pflichtprüfungen legt der zuständige Maintainer einmalig
+den Remote-Branch `build/intel-<sha>` direkt am geprüften Commit an. Für
+`<sha>` die vollständige Commit-ID aus 40 Zeichen (`0–9`, `a–f`) einsetzen.
+Das ist der einzige manuelle Auslöser von `intel-candidate.yml`. Der Workflow
+kann so bereits vor der Aufnahme in den Standardbranch laufen.
+
+Nur der erste Versuch des Erstellungs-Pushs darf auf `macos-15-intel` bauen.
+Branchsuffix, Push-Ziel, `github.sha` und Checkout müssen übereinstimmen.
+Tags, Updates, Force-Pushs und Wiederholungen sind ausgeschlossen.
+Es gibt keinen zweiten Weg über `workflow_dispatch`. Den Branch dauerhaft
+behalten und gegen Löschen schützen. Eine Neuanlage nach dem Löschen wäre
+für GitHub wieder ein Erstellungsereignis.
+
+Der Workflow prüft sieben dunkle Original-PNGs aus Git und die daraus mit
+`iconutil` erzeugte ICNS-Datei. Nach dem Entpacken prüft er Signatur, Architektur
+und alle Dateihashes. Das Actions-Artefakt enthält ZIP, `verified.json` und
+`SHA256SUMS`. Nach dem Entpacken des Artefakts prüft `shasum -a 256 -c SHA256SUMS`
+das innere ZIP und den Bericht. Die Ad-hoc-Signatur ist keine Notarisierung.
+
+Der Archivprüfer akzeptiert ausschließlich die Home-Auswahl. Ein vorhandener
+Eintrag `Contents/Resources/runtime` schließt das Archiv aus. Bundle-Laufzeit
+und absoluter Altpfad benötigen eine getrennte Abnahme.
 
 ## EN
 
@@ -140,11 +180,21 @@ exit status, one visible window and finite positive outer bounds. Navigation
 invalidates callbacks to the former document. Shared module 1.2.2 allows 31 seconds
 for native completion, separately from peer checks.
 
-The bundle ships backend **sources**, not a self-contained Python runtime. Supply
-an existing Python 3.11+ environment with the `pyproject.toml` dependencies and the
-original existing ICNS via the build variables above. No installation or global
-pip fallback occurs. Missing prerequisites fail visibly. The external interpreter
-is required on the target machine; its observed dependency versions are recorded.
+The default build uses the explicit Python 3.11+ environment in `TOLLGATE_PYTHON`.
+That environment must be available at the same path on the target machine.
+For the Intel bundled layout, set `TOLLGATE_BUILD_PYTHON` and supply a prepared,
+relocatable x86_64 Python 3.14 tree with dependencies through
+`TOLLGATE_BUNDLED_RUNTIME`. The builder copies it to `Contents/Resources/runtime`.
+The host uses `runtime/bin/python3.14` when the runtime directory is present and
+rejects an invalid bundled runtime. Without that directory the host reads one
+selector from `runtime-python.txt`: an explicit absolute path or exactly
+`~/tollgate/.venv/bin/python`. The latter uses the current user's home directory.
+The host retains the selected venv path when executing it and never searches PATH.
+
+For home mode, pass `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'` literally
+and set `TOLLGATE_BUILD_PYTHON` separately. The builder records that literal
+selector. The host checks dependencies in the target account at launch. The
+other two modes also check imports at build time.
 
 Build requires clean committed source, full macOS typechecking, ad-hoc signing
 and strict signature verification. It refuses existing outputs and Applications
@@ -153,3 +203,35 @@ actual architecture, binary/icon hashes, runtime prerequisites and every bundle
 file hash. Building never launches or installs the product. Linux CI skips only
 the Cocoa host check; the actual Foundation Swift receipt/IPC fixture runs wherever
 Swift is available. On macOS the compiler and full host check are mandatory.
+
+### Intel candidate
+
+Once required checks pass, the designated maintainer creates the remote
+branch `build/intel-<sha>` once at the reviewed commit. Replace `<sha>` with
+the full 40-character commit ID (`0–9`, `a–f`). This is the only manual trigger
+for `intel-candidate.yml`. It works before the workflow reaches the default branch.
+
+Only the first attempt of the creation push can build on `macos-15-intel`.
+The branch suffix, push target, `github.sha` and checkout must match.
+Tags, updates, force pushes and reruns are excluded. There is no separate
+`workflow_dispatch` path. Keep the branch permanently and protect it from
+deletion. GitHub would treat recreation after deletion as a new creation event.
+
+Seven pinned dark PNGs feed `iconutil`. The required Intel ICNS SHA-256 is
+`b89fb85cfa4a0e9d6dcd432307adc9ef9063513283ec32fe416035ae8de57e7b`.
+The workflow checks the extracted app's signature, architecture and every
+file hash. Extract the Actions artifact and run `shasum -a 256 -c SHA256SUMS`
+to verify the inner ZIP and `verified.json`. The app is ad hoc signed and
+has no notarization. The workflow publishes no release.
+
+The explicit selector `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'` stays
+literal in the bundle. For local use with `build.sh`, also set
+`TOLLGATE_BUILD_PYTHON` to an existing Python 3.11+ build interpreter.
+The host resolves the selector against the current user's home and runs
+`-I -B backend_host.py --check` before backend launch. The package records
+this check as pending until launch. No interpreter search or installation
+occurs. The existing absolute path option remains available.
+
+The archive verifier accepts only the Home selector. Any entry at
+`Contents/Resources/runtime` disqualifies the archive. Bundled and absolute
+runtimes require separate acceptance.

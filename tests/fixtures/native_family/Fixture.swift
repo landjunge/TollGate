@@ -51,6 +51,17 @@ struct Fixture {
             precondition(FamilySwitch.arguments(target: "tollgate", sourcePid: 123) == ["--principal", "local", "family", "switch", "tollgate", "--source-pid", "123"])
             print("origin frame port callback argv")
         #if canImport(Darwin)
+        case "runtime-path", "runtime-check":
+            let resources = URL(fileURLWithPath: args[2], isDirectory: true)
+            let home = args.count > 3
+                ? URL(fileURLWithPath: args[3], isDirectory: true)
+                : FileManager.default.homeDirectoryForCurrentUser
+            let runtime = NativeBackendRuntime(resources: resources, home: home)
+            if args[1] == "runtime-path" {
+                print(runtime?.executable.path ?? "unavailable")
+            } else {
+                print(await runtime?.check() == true ? "confirmed" : "rejected")
+            }
         case "family-backend":
             exit(await NativeFamilyBackend.run(challenge: args[2],
                                                 resources: URL(fileURLWithPath: args[3], isDirectory: true)))
