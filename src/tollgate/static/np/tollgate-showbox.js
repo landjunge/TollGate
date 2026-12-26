@@ -19,7 +19,7 @@ export function mountSideShowboxes(root) {
     const read = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
     const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } };
     let enabled = Boolean(base) && read(keyOn, "true") !== "false";
-    let selected = read(keyTab, "main") === "showbox" ? "showbox" : "main";
+    let selected = read(keyTab, "showbox") === "showbox" ? "showbox" : "main";
     let player = null;
     toggle.checked = enabled;
     toggle.disabled = !base;
@@ -35,7 +35,7 @@ export function mountSideShowboxes(root) {
       }
       const wanted = enabled && selected === "showbox" && visible();
       if (wanted && !player) {
-        player = mountFamilyShowbox(host, { app: "tollgate", locale, baseUrl: base,
+        player = mountFamilyShowbox(host, { app: "tollgate", side: seite, locale, baseUrl: base,
           helpUrl: "/static/np/hilfe-tollgate.json",
           mountProgram: (container, programOpen) => mountShowbox(container, { app: "tollgate", seite, baseUrl: base, locale,
             canSync: () => programOpen() && selected === "showbox" && visible() }) });

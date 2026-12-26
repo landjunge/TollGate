@@ -28,6 +28,13 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         configuration.userContentController = contentController
         contentController.add(self, name: "familySwitch")
         contentController.add(self, name: "magnet")
+        contentController.addScriptMessageHandler(StoryChapter("tollgate") { [weak self] message in
+            guard let self, message.webView === self.webView, let origin = self.origin else { return false }
+            return origin.permitsMessage(mainFrame: message.frameInfo.isMainFrame,
+                scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
+                port: message.frameInfo.securityOrigin.port, frameURL: message.frameInfo.request.url,
+                documentURL: self.webView.url)
+        }, contentWorld: .page, name: "storyChapter")
         configuration.websiteDataStore = .nonPersistent()
         configuration.applicationNameForUserAgent = "TollGateDesktop"
         webView = WKWebView(frame: .zero, configuration: configuration)
@@ -182,4 +189,49 @@ MainActor.assumeIsolated {
     let app = NSApplication.shared
     app.delegate = host
     withExtendedLifetime(host) { app.run() }
+}
+
+// A panel can only read its own continuation and mark the next chapter.
+// No URLs, file names, user content or app launches are accepted from JavaScript.
+@MainActor
+private final class StoryChapter: NSObject, WKScriptMessageHandlerWithReply {
+    let product: String
+    let owns: (WKScriptMessage) -> Bool
+    init(_ product: String, owns: @escaping (WKScriptMessage) -> Bool) {
+        self.product = product
+        self.owns = owns
+    }
+
+    func userContentController(_ controller: WKUserContentController,
+                               didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        let routes = ["kirabridge":"threaddesk", "threaddesk":"kiros", "kiros":"tollgate",
+                      "tollgate":"4allpass", "4allpass":"agent-authority", "agent-authority":"blockdesign"]
+        guard message.frameInfo.isMainFrame, owns(message),
+              let target = routes[product], let op = message.body as? String else {
+            replyHandler(false, nil)
+            return
+        }
+        let base = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/KirasShowbox")
+        do {
+            if op == "complete" {
+                try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+                try Data(UUID().uuidString.utf8).write(to: base.appendingPathComponent(target), options: .atomic)
+                replyHandler(true, nil)
+                return
+            }
+            if op == "read" {
+                let file = try FileHandle(forReadingFrom: base.appendingPathComponent(product))
+                defer { try? file.close() }
+                let data = try file.read(upToCount: 37) ?? Data()
+                if let token = String(data: data, encoding: .utf8), token.count <= 36,
+                   !token.isEmpty, token.allSatisfy({ $0.isHexDigit || $0 == "-" }) {
+                    replyHandler(token, nil)
+                    return
+                }
+            }
+        } catch { /* No pending chapter or local storage unavailable. */ }
+        replyHandler(false, nil)
+    }
 }

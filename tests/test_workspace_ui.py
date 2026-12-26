@@ -172,7 +172,7 @@ def test_showbox_assets_are_served_from_the_fixed_whitelist():
     from tollgate.server_v1 import app
 
     client = TestClient(app)
-    for name, kind in (("showbox.mjs", "javascript"), ("showbox.css", "css"), ("tollgate-showbox.js", "javascript")):
+    for name, kind in (("family-story.mjs", "javascript"), ("showbox.mjs", "javascript"), ("showbox.css", "css"), ("tollgate-showbox.js", "javascript")):
         r = client.get(f"/static/np/{name}")
         assert r.status_code == 200 and kind in r.headers["content-type"], name
     assert client.get("/static/np/showbox.mjs.bak").status_code == 404
