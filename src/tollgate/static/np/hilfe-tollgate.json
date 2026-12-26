@@ -3,13 +3,147 @@
   "name": "TollGate",
   "kurz": "Das Gateway zwischen deinen Agenten und den KI-Anbietern: harte Budget- und Schleifengrenzen, Anbieterstatus und ein Nachweis, dass es wirkt.",
   "stand": "TollGate origin/main 227bbbf",
-  "quelle": "src/tollgate/dashboard_html.py, src/tollgate/i18n.py",
+  "quelle": "src/tollgate/workspace_html.py, src/tollgate/dashboard_html.py, src/tollgate/i18n.py",
   "gruppen": [
     {
-      "titel": "Kopf und Ansichten",
+      "titel": "Kosten & Anbieter",
       "eintraege": [
         {
-          "name": "Überblick · Agenten · Anbieter · Nachweis · Protokoll · Kosten & Anbieter",
+          "name": "Kosten",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Zeigt Kosten je Zeitraum und Anbieter.",
+          "bedienung": "Reiter anklicken; „Tag“ oder „Monat“ wählt den Zeitraum.",
+          "ergebnis": "Die Tabelle trennt feste, geschätzte und unbekannte Beträge.",
+          "status": "ok",
+          "beleg": "workspace_html.py",
+          "knoepfe": [
+            "Tag",
+            "Monat"
+          ]
+        },
+        {
+          "name": "Verbrauch",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Zeigt Restguthaben je Konto und Grenzen des gewählten Anbieters.",
+          "bedienung": "Reiter anklicken, links einen Anbieter wählen.",
+          "ergebnis": "Guthaben und Verbrauch erscheinen, soweit erfasst.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Budget",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Zeigt Budgets mit Grenze und Verbrauch.",
+          "bedienung": "Reiter anklicken.",
+          "ergebnis": "Der Zustand steht je Budget: in Ordnung, Warnung oder Grenze erreicht.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Vergleich",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Stellt Anbieter und Kosten je erfolgreicher Aufgabe gegenüber.",
+          "bedienung": "Reiter anklicken.",
+          "ergebnis": "Zwei Tabellen: Anbieter und Kosten je Erfolg.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Anbieter",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Zeigt links Anbieter, Konten und Modelle.",
+          "bedienung": "Eintrag in der Liste anklicken.",
+          "ergebnis": "Rechts erscheinen die Details, auch wenn dort die Showbox offen war.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Suchen",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Filtert die Liste links.",
+          "bedienung": "Teil eines Anbieter-, Konto- oder Modellnamens eintippen.",
+          "ergebnis": "Nur passende Einträge bleiben sichtbar.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Details",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Zeigt Preise, Guthaben und Grenzen der Auswahl.",
+          "bedienung": "Links etwas auswählen.",
+          "ergebnis": "Unbekannte Werte stehen als „unbekannt“ da.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Jetzt abgleichen",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Holt die Anbieterdaten neu vom Server.",
+          "bedienung": "Unten rechts anklicken.",
+          "ergebnis": "Der Stand in der Fußzeile ändert sich. Bei Fehler steht dort die Meldung.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Linke / rechte Seitenleiste",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Blendet eine Seitenspalte ein oder aus.",
+          "bedienung": "Symbol in der Titelzeile anklicken.",
+          "ergebnis": "In breiten Fenstern bleibt die Wahl gespeichert.",
+          "status": "ok",
+          "beleg": "workspace_html.py",
+          "knoepfe": [
+            "Linke Seitenleiste ein-/ausblenden",
+            "Rechte Seitenleiste ein-/ausblenden"
+          ]
+        },
+        {
+          "name": "Einstellungen",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Öffnet Ansicht, Showbox-Schalter und Zugangsschlüssel.",
+          "bedienung": "Zahnrad anklicken.",
+          "ergebnis": "Ein kleines Menü klappt auf.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Ansicht zurücksetzen",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Stellt Spalten, Reiter und Auswahl auf den Anfang.",
+          "bedienung": "Im Zahnradmenü anklicken.",
+          "ergebnis": "Die Grundansicht erscheint.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        },
+        {
+          "name": "Showbox",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Öffnet das Family-Programm in dieser Spalte.",
+          "bedienung": "Reiter anklicken; die Schalter im Zahnradmenü blenden ihn aus.",
+          "ergebnis": "Programm, Filme, Hilfe, News und Extras erscheinen.",
+          "status": "ok",
+          "beleg": "workspace_html.py",
+          "knoepfe": [
+            "Showbox-Tab links",
+            "Showbox-Tab rechts"
+          ]
+        },
+        {
+          "name": "DE / EN",
+          "ort": "Seite „Kosten & Anbieter“",
+          "zweck": "Schaltet die Sprache um.",
+          "bedienung": "Anklicken.",
+          "ergebnis": "Die Seite lädt in der gewählten Sprache.",
+          "status": "ok",
+          "beleg": "workspace_html.py"
+        }
+      ]
+    },
+    {
+      "titel": "Dashboard: Kopf und Ansichten",
+      "eintraege": [
+        {
+          "name": "Dashboard: Überblick · Agenten · Anbieter · Nachweis · Protokoll · Kosten & Anbieter",
           "ort": "Reiter oben",
           "zweck": "Wechselt zwischen den Dashboard-Ansichten. „Kosten & Anbieter“ öffnet die Arbeitsseite /workspace.",
           "bedienung": "Reiter anklicken. Die Adresse merkt sich die Ansicht (#agents usw.).",
@@ -18,7 +152,7 @@
           "beleg": "dashboard_html.py: data-view, hashchange"
         },
         {
-          "name": "DE / EN · Klartext / Fachsprache",
+          "name": "Dashboard: DE / EN · Klartext / Fachsprache",
           "ort": "Kopfzeile und Menü „Weitere Werkzeuge“",
           "zweck": "Wählt Sprache und Wortlaut (einfach oder Fachbegriffe).",
           "bedienung": "Anklicken. Die Seite lädt mit neuer Auswahl.",
@@ -27,7 +161,7 @@
           "beleg": "dashboard_html.py: Links lang_* / register_*"
         },
         {
-          "name": "API-Schlüssel-Feld",
+          "name": "Dashboard: API-Schlüssel-Feld",
           "ort": "Kopfzeile",
           "zweck": "Der Schlüssel, mit dem das Dashboard das Gateway fragt. Vorgabe: „desk“.",
           "bedienung": "Wert eintragen und das Feld verlassen.",
@@ -36,7 +170,7 @@
           "beleg": "dashboard_html.py: apiKey change → loadAll"
         },
         {
-          "name": "Einrichten (+ Menü „Weitere Werkzeuge“)",
+          "name": "Dashboard: Einrichten (+ Menü „Weitere Werkzeuge“)",
           "ort": "Kopfzeile",
           "zweck": "Startet den Einrichtungsassistenten erneut.",
           "bedienung": "Anklicken. Mit „Weiter“, „Zurück“ und „Überspringen“ durch die drei Schritte: Agent benennen, Schutz setzen, Wirkung nachweisen.",
@@ -48,10 +182,10 @@
       ]
     },
     {
-      "titel": "Überblick und Agenten",
+      "titel": "Dashboard: Überblick und Agenten",
       "eintraege": [
         {
-          "name": "Grenzen verwalten →",
+          "name": "Dashboard: Grenzen verwalten →",
           "ort": "Überblick",
           "zweck": "Springt zu den Grenzen der Agenten.",
           "bedienung": "Anklicken.",
@@ -60,7 +194,7 @@
           "beleg": "dashboard_html.py: href #agents"
         },
         {
-          "name": "Grenzen bearbeiten · Grenzen speichern · Abbrechen",
+          "name": "Dashboard: Grenzen bearbeiten · Grenzen speichern · Abbrechen",
           "ort": "Karte eines Agenten (Spur)",
           "zweck": "Ändert Tagesbudget, Stundenbudget, Maximum pro Request, Maximum Tool-Aufrufe und Requests pro Minute.",
           "bedienung": "„Grenzen bearbeiten“ klappt den Editor auf (immer nur einer). Werte ändern, „Grenzen speichern“. „Abbrechen“ klappt zu.",
@@ -71,7 +205,7 @@
           "beleg": "dashboard_html.py: data-edit, data-save → saveAgentProtection"
         },
         {
-          "name": "Schleife testen / Endlosschleife testen",
+          "name": "Dashboard: Schleife testen / Endlosschleife testen",
           "ort": "Karte eines geschützten Agenten und Überblick",
           "zweck": "Spielt eine Endlosschleife durch, damit du siehst, dass die Grenze greift.",
           "bedienung": "Anklicken. Bei „Endlosschleife testen“ nimmt TollGate den ersten geschützten Agenten, sonst den ersten der Liste.",
@@ -80,7 +214,7 @@
           "beleg": "dashboard_html.py: simulateLoopBlock"
         },
         {
-          "name": "Zulassung wieder freigeben",
+          "name": "Dashboard: Zulassung wieder freigeben",
           "ort": "Überblick, bei eingefrorenem Gateway",
           "zweck": "Hebt einen Stopp („Freeze“) wieder auf.",
           "bedienung": "Anklicken.",
@@ -92,10 +226,10 @@
       ]
     },
     {
-      "titel": "Anbieter, Nachweis, Protokoll",
+      "titel": "Dashboard: Anbieter, Nachweis, Protokoll",
       "eintraege": [
         {
-          "name": "Zeile eines Anbieters",
+          "name": "Dashboard: Zeile eines Anbieters",
           "ort": "Ansicht „Anbieter“",
           "zweck": "Zeigt Status, Erfolgsquote, Latenz, Kosten und Schaltkreis-Zustand je Anbieter.",
           "bedienung": "Zeile anklicken für Details.",
@@ -104,7 +238,7 @@
           "beleg": "dashboard_html.py: renderProviders"
         },
         {
-          "name": "Test starten (Umschalttest)",
+          "name": "Dashboard: Test starten (Umschalttest)",
           "ort": "Ansicht „Nachweis“",
           "zweck": "Prüft, ob TollGate bei einem ausgefallenen Anbieter wirklich auf einen anderen umschaltet.",
           "bedienung": "Anbieter-Name eintragen (Vorgabe opencode_zen), „Test starten“. Der Test sendet 8 Requests.",
@@ -114,7 +248,7 @@
           "beleg": "dashboard_html.py: btnChaos → POST /v1/chaos/test"
         },
         {
-          "name": "Zeugnis erneuern",
+          "name": "Dashboard: Zeugnis erneuern",
           "ort": "Ansicht „Nachweis“",
           "zweck": "Holt das aktuelle Zeugnis (Zertifikat) neu.",
           "bedienung": "Anklicken.",
@@ -123,7 +257,7 @@
           "beleg": "dashboard_html.py: btnCert → GET /v1/certificate"
         },
         {
-          "name": "Neu laden · Nur Ablehnungen",
+          "name": "Dashboard: Neu laden · Nur Ablehnungen",
           "ort": "Ansicht „Protokoll“",
           "zweck": "Lädt das Protokoll neu oder zeigt nur abgelehnte Anfragen.",
           "bedienung": "Anklicken.",
@@ -135,7 +269,6 @@
     }
   ],
   "grenzen": [
-    "Geprüft wurde der Quellcode des Dashboards. Die App wurde nicht live bedient.",
-    "Die Seite „Kosten & Anbieter“ (/workspace) ist hier nur als Ziel verlinkt, ihre Steuerelemente sind nicht einzeln beschrieben."
+    "Geprüft wurde der Quellcode des Dashboards. Die App wurde nicht live bedient."
   ]
 }

@@ -157,6 +157,11 @@ def test_showbox_tabs_per_side_with_the_pinned_module_and_an_off_switch(monkeypa
     adapter = files("tollgate").joinpath("static/np/tollgate-showbox.js").read_text()
     assert 'dispatchEvent(new Event("tollgate:select"))' in html and '"tollgate:select"' in adapter
     assert "programOpen() &&" in adapter  # no campaign requests outside the Program tab
+    help_groups = json.loads(files("tollgate").joinpath("static/np/hilfe-tollgate.json").read_text())["gruppen"]
+    explained = {name for e in help_groups[0]["eintraege"] for name in [e["name"], *e.get("knoepfe", [])]}
+    texts = W.LABELS["de"]
+    for key in ("tab_cost", "tab_usage", "tab_budget", "tab_compare", "sync_now", "reset_layout", "settings", "providers"):
+        assert texts[key] in explained, key
     pinned = files("tollgate").joinpath("static/np/showbox.mjs").read_bytes()
     assert hashlib.sha256(pinned).hexdigest() == "d1d9da518396cc2b987870d53d4c2e752072f193a2c3283c32b2f8061b087053"
 
