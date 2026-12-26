@@ -58,6 +58,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <title>TollGate · __TITLE__</title>
 __FAMILY_CSS__
 <link rel="stylesheet" href="/static/np/showbox.css"/>
+<link rel="stylesheet" href="/static/np/showbox-family.css"/>
 <style>
 __NP_CSS__
 :root { --brand:#e77745; --bg:var(--np-canvas); --panel:var(--np-surface); --hover:var(--np-hover); --line:var(--np-divider); --line2:var(--np-control-border);

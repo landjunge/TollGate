@@ -656,7 +656,7 @@ def dashboard_static(name: str):
     from fastapi.responses import Response
 
     if not re.fullmatch(
-        r"(networkpunkt-appbar[a-z-]*\.(js|css)|networkpunkt-product-header\.js|networkpunkt\.css|networkpunkt-appbar-assets\.json|np-appbar-[a-z0-9-]+-256\.png|tollgate-family-row\.js|tollgate-showbox\.js|showbox\.(mjs|css)|kiros-product-icon\.svg)",
+        r"(networkpunkt-appbar[a-z-]*\.(js|css)|networkpunkt-product-header\.js|networkpunkt\.css|networkpunkt-appbar-assets\.json|np-appbar-[a-z0-9-]+-256\.png|tollgate-family-row\.js|tollgate-showbox\.js|showbox\.(mjs|css)|showbox-(family|demos|ablaeufe|drahtgitter|gefechte)\.mjs|showbox-family\.css|family-news\.json|hilfe-tollgate\.json|kiros-product-icon\.svg)",
         name,
     ):
         raise HTTPException(status_code=404, detail="not found")
