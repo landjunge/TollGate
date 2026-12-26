@@ -291,6 +291,18 @@ final class FamilyWordmark: NSView {
 
 final class FamilyShell: NSView {
     let products = ProductHeaderView()
+    let versionLabel: NSTextField = {
+        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let label = NSTextField(labelWithString: version.isEmpty ? "" : "v" + version)
+        label.isHidden = version.isEmpty
+        label.font = .systemFont(ofSize: 11)
+        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingTail
+        label.toolTip = label.stringValue
+        label.setAccessibilityIdentifier("family.productVersion")
+        return label
+    }()
     private let wordmark = FamilyWordmark(frame: .zero)
     let content: NSView
     override var isFlipped: Bool { true }
@@ -298,15 +310,17 @@ final class FamilyShell: NSView {
     init(content: NSView) {
         self.content = content
         super.init(frame: .zero)
-        [wordmark, products, products.nameRow, content].forEach { addSubview($0) }
+        [wordmark, versionLabel, products, products.nameRow, content].forEach { addSubview($0) }
     }
     required init?(coder: NSCoder) { nil }
     override func layout() {
         super.layout()
         let gap = FamilyLayout.headerGap, height = FamilyLayout.headerHeight
         let size = wordmark.intrinsicContentSize
-        wordmark.frame = NSRect(x: FamilyLayout.pad, y: ((height-size.height)/2).rounded(),
+        wordmark.frame = NSRect(x: FamilyLayout.pad, y: gap,
                                 width: size.width, height: size.height)
+        versionLabel.frame = NSRect(x: wordmark.frame.minX, y: wordmark.frame.maxY + 1,
+                                    width: bounds.midX - products.requiredWidth / 2 - gap - FamilyLayout.pad, height: 14)
         let icons = products.requiredWidth, names = products.nameRowWidth
         products.frame = NSRect(x: (bounds.width-icons)/2, y: gap, width: icons, height: ProductHeaderView.targetSize)
         products.nameRow.frame = NSRect(x: (bounds.width-names)/2, y: products.frame.maxY+gap,

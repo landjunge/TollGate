@@ -113,3 +113,15 @@ def test_magnet_toggle_sits_inside_the_header_group_not_over_its_controls():
     bridge = dashboard_html._FAMILY_BRIDGE
     assert 'document.querySelector(".header-right")' in bridge and "right.insertBefore(button" in bridge
     assert ".tg-magnet-toggle.inline { position: static; }" in dashboard_html.dashboard_html("de")
+
+
+def test_native_family_header_keeps_version_out_of_the_magnet_item():
+    host = (MACOS / "main.swift").read_text(encoding="utf-8")
+    shell = (MACOS / "FamilyShell.swift").read_text(encoding="utf-8")
+    magnet = host.split('case "toolbar.magnet":', 1)[1].split("return item", 1)[0]
+    assert 'toolbar.centeredItemIdentifier = .init("toolbar.magnet")' in host
+    assert "item.view = button" in magnet and "NSTextField" not in magnet
+    assert '.init("toolbar.sidebar"), .init("toolbar.inspector")' in host
+    assert 'window.title = "TollGate"' in host
+    assert 'object(forInfoDictionaryKey: "CFBundleShortVersionString")' in shell
+    assert "versionLabel.frame = NSRect(x: wordmark.frame.minX, y: wordmark.frame.maxY + 1" in shell

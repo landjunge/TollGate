@@ -6,7 +6,7 @@ This is the implementation contract for the TollGate dashboard in a browser and 
 
 | Area | Owner and behavior |
 | --- | --- |
-| Native window | AppKit owns a standard titled, resizable window (`800 × 600` requested content, `820 × 620` minimum window size). One `WKWebView` fills the content and loads `/dashboard` on its confirmed Python child's exact `127.0.0.1` origin and port. The native bridge accepts catalog IDs for family switching. Close hides the window and preserves the owned backend and state. [AppKit host](../native/macos/main.swift) · [Native lifecycle](../native/macos/README.md) |
+| Native window | AppKit owns a resizable window with the [100-point Family header](../native/macos/FamilyShell.swift). One `WKWebView` fills the remaining content and loads `/workspace` on its confirmed Python child's exact `127.0.0.1` origin and port. The native bridge accepts catalog IDs for family switching. Close hides the window and preserves the owned backend and state. [AppKit host](../native/macos/main.swift) · [Native lifecycle](../native/macos/README.md) |
 | Native startup | If another native TollGate backend holds the selected data directory, the new window shows a localised startup message and keeps its owned dashboard origin unset. The running backend retains its data, port and session. [Native lifecycle](../native/macos/README.md) |
 | Browser entry | FastAPI serves `/dashboard` with the same HTML, CSS and JavaScript as the native host. Language accepts `?lang=` then a cookie then browser preference. Copy mode accepts `?mode=` then a cookie, with plain wording as the default. [Dashboard endpoint](../src/tollgate/server_v1.py#L666) |
 | Embedded entry | A host with its own origin-bound WebView may load `/dashboard?embed=1` as its main document. The host supplies one family header. TollGate groups its five destinations, status and More tools in a single workspace toolbar. At ≤720 px, the destinations remain on one independently scrollable row, with status and More tools below. Language and wording links carry the opt-in forward. [Dashboard template](../src/tollgate/dashboard_html.py) |
@@ -55,6 +55,14 @@ TOLLGATE_HOME="$probe_dir/data" python tests/dashboard_header_browser_probe.py "
 
 The [browser probe](../tests/dashboard_header_browser_probe.py) covers DE/EN, standalone header geometry, embedded toolbar layout and keyboard reachability. The [committed browser evidence](evidence/bp-design-01-20261110/browser/browser-checks.json) is historical. With fixture data, verify wide and compact layouts, valid/invalid hashes, keyboard provider detail, limit-editor focus and escape/close, and loading, empty, error and disabled states. Record the tested source and size. Native claims need an isolated candidate and real WKWebView evidence at the matched logical sizes. [Native requirements](../native/macos/README.md)
 
+## Native Family header
+
+The 28-point wordmark and its 11-point version share a left edge. The second line
+uses the running bundle's `CFBundleShortVersionString` with a v prefix. It stays
+hidden when metadata is missing. The magnet alone occupies the centered toolbar
+item. Both panel toggles sit together on the right. The window title carries
+no version or source revision.
+
 ## Magnet mode (shared family window frame)
 
 Work plan `7bb627e45ec3`, design `d08b73529010`. `native/macos/FamilyWindowMagnet.swift` is the
@@ -62,7 +70,7 @@ KiraBridge implementation (protocol in KiraBridge `docs/UI-SCHEMA.md`): shared o
 `…/KiraBridge Family/Window Magnet/state.json` (v1, AppKit points, origin lower left), flock on
 `state.lock`, atomic replace; join at start with the window's own frame (adopt the shared frame
 when family peers run), publish moves while foreground, follow foreign changes; minimum 820×640.
-The green toggle (top-right) exists only inside the native host: the WKWebView message handler
+The green toggle is centered in the native toolbar. The WKWebView message handler
 `magnet` accepts exactly `{action:"toggle"}` from the verified dashboard origin, the host pushes
 the state back (`window.__tgMagnet`). Default on. The Swift fixture test covers the protocol; the
 on-screen window behaviour is accepted by the owner.

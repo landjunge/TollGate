@@ -71,8 +71,8 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.init("toolbar.sidebar"), .flexibleSpace, .init("toolbar.magnet"), .flexibleSpace,
-         .init("toolbar.settings"), .init("toolbar.inspector")]
+        [.flexibleSpace, .init("toolbar.magnet"), .flexibleSpace,
+         .init("toolbar.settings"), .init("toolbar.sidebar"), .init("toolbar.inspector")]
     }
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         toolbarDefaultItemIdentifiers(toolbar)
@@ -102,16 +102,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
             button.bezelStyle = .toolbar
             button.setButtonType(.pushOnPushOff)
             magnetButton = button
-            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-            let pin = Bundle.main.object(forInfoDictionaryKey: "TollGateSourceCommit") as? String ?? ""
-            let title = NSTextField(labelWithString: "TollGate \(version) · \(pin.prefix(8))")
-            title.font = .systemFont(ofSize: 13, weight: .semibold)
-            title.textColor = .secondaryLabelColor
-            let group = NSStackView(views: [button, title])
-            group.orientation = .horizontal
-            group.alignment = .centerY
-            group.spacing = 6
-            item.view = group
+            item.view = button
             return item
         default: return nil
         }
