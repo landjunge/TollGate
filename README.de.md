@@ -60,6 +60,8 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 
 ## Funktionen und Stand
 
+Im Quellstand bieten die Showboxen neben den Kampagnen die Reiter Filme (Demos in Zufallsfolge), Hilfe, News und Extras. Veröffentlichte Installer enthalten das noch nicht.
+
 Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden werden. Nur eine zulässige, nachweislich unversandte Ablehnung erlaubt einen eindeutigen Folgeversuch. Der Katalogdienst allein gibt keine kostenpflichtigen Anfragen frei.
 
 | Stand | Umfang |

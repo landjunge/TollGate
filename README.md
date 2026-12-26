@@ -60,6 +60,8 @@ TollGate checks model and tool calls routed through its configured gateway. It c
 
 ## Features and status
 
+In development source, the Showboxes add Films (demos in random order), Help, News and Extras next to campaigns. Published installers do not include this yet.
+
 Workflow reservations can bind an OpenRouter account reference. Only an eligible, proven unsent denial can receive a deterministic successor. A catalog service alone cannot authorize paid requests.
 
 | Status | Scope |
