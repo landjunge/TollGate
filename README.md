@@ -20,6 +20,23 @@
   <a href="https://github.com/landjunge/KirOS#readme" title="KirOS"><img src="assets/readme/normalized/KirOS-small.svg" alt="KirOS" width="48" height="48"></a>
 </p>
 
+<!-- README-MEDIA:START -->
+## Screenshots
+
+Actual macOS screenshots from 26 December 2026. Image previews open the full-size originals. The screenshots will be replaced as the UI is updated.
+
+_macOS 1.0.12 · model catalog; views without private cost or budget data._
+
+<p align="center">
+  <a href="assets/readme/media/tollgate-01-cost.png" title="Costs"><img src="assets/readme/media/tollgate-01-cost.png" alt="Costs" width="220"></a>
+  <a href="assets/readme/media/tollgate-02-usage.png" title="Usage"><img src="assets/readme/media/tollgate-02-usage.png" alt="Usage" width="220"></a>
+  <a href="assets/readme/media/tollgate-03-budget.png" title="Budget"><img src="assets/readme/media/tollgate-03-budget.png" alt="Budget" width="220"></a>
+  <a href="assets/readme/media/tollgate-04-compare.png" title="Compare"><img src="assets/readme/media/tollgate-04-compare.png" alt="Compare" width="220"></a>
+</p>
+
+<!-- README-MEDIA:END -->
+
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/design/wordmarks/TollGate-dark.svg"><img src="assets/design/wordmarks/TollGate-light.svg" alt="TollGate" width="280"></picture></p>
 
 <!-- AUTO-DOWNLOADS:START -->
