@@ -3,6 +3,7 @@
  * Showbox module (showbox.mjs, copied byte-for-byte from ThreadDesk); it exists only while its tab is
  * selected and its column is visible, so nothing is fetched otherwise. Texts come from data attributes. */
 import { mountShowbox } from "./showbox.mjs";
+import { mountFamilyShowbox } from "./showbox-family.mjs";
 
 export function mountSideShowboxes(root) {
   const base = root.dataset.showboxBase || "";
@@ -34,8 +35,10 @@ export function mountSideShowboxes(root) {
       }
       const wanted = enabled && selected === "showbox" && visible();
       if (wanted && !player) {
-        player = mountShowbox(host, { app: "tollgate", seite, baseUrl: base, locale,
-          canSync: () => selected === "showbox" && visible() });
+        player = mountFamilyShowbox(host, { app: "tollgate", locale, baseUrl: base,
+          helpUrl: "/static/np/hilfe-tollgate.json",
+          mountProgram: container => mountShowbox(container, { app: "tollgate", seite, baseUrl: base, locale,
+            canSync: () => selected === "showbox" && visible() }) });
       } else if (!wanted && player) {
         player.destroy(); player = null; host.replaceChildren();
       }
