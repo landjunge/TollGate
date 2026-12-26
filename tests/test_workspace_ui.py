@@ -153,6 +153,10 @@ def test_showbox_tabs_per_side_with_the_pinned_module_and_an_off_switch(monkeypa
     monkeypatch.setenv("TOLLGATE_SHOWBOX_BASE_URL", "")
     assert 'data-showbox-base=""' in W.workspace_html("de")  # an empty URL switches the tabs off
     assert 'data-showbox-base=""' in W.workspace_html("de", embedded=True)
+    # A new selection brings the details in front of an open right Showbox.
+    adapter = files("tollgate").joinpath("static/np/tollgate-showbox.js").read_text()
+    assert 'dispatchEvent(new Event("tollgate:select"))' in html and '"tollgate:select"' in adapter
+    assert "programOpen() &&" in adapter  # no campaign requests outside the Program tab
     pinned = files("tollgate").joinpath("static/np/showbox.mjs").read_bytes()
     assert hashlib.sha256(pinned).hexdigest() == "d1d9da518396cc2b987870d53d4c2e752072f193a2c3283c32b2f8061b087053"
 

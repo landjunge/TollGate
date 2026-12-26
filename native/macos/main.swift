@@ -2,6 +2,7 @@
 import Cocoa
 @preconcurrency import WebKit
 import Darwin
+import UniformTypeIdentifiers
 
 @MainActor
 final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, NSWindowDelegate {
@@ -128,9 +129,22 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         if view === webView, origin == nil, action.request.url?.absoluteString == "about:blank" {
             decisionHandler(.allow); return
         }
+        // A click on a Showbox news source opens in the browser; this window stays on its own page.
+        if view === webView, origin != nil, action.targetFrame == nil, action.navigationType == .linkActivated,
+           let url = action.request.url, DashboardOrigin.isFamilySource(url) {
+            NSWorkspace.shared.open(url); decisionHandler(.cancel); return
+        }
         guard view === webView, backend?.isRunning == true, let origin, action.targetFrame != nil,
               origin.permits(action.request.url) else { decisionHandler(.cancel); return }
         decisionHandler(.allow)
+    }
+    func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        guard view === webView, frame.isMainFrame, let origin, origin.permits(frame.request.url), let window
+        else { completionHandler(nil); return }
+        let dialog = NSOpenPanel()
+        dialog.allowedContentTypes = [.mp3]
+        dialog.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? dialog.urls : nil) }
     }
     func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         if view === webView, origin == nil, response.response.url?.absoluteString == "about:blank" {

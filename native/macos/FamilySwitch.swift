@@ -57,6 +57,12 @@ enum FamilySwitch {
 
 struct DashboardOrigin {
     let port: Int
+    /// The only links the display host hands to the default browser: Family sources on GitHub.
+    static func isFamilySource(_ url: URL?) -> Bool {
+        guard let url, let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
+        return parts.scheme == "https" && parts.host == "github.com" && parts.port == nil &&
+            parts.user == nil && parts.password == nil && parts.path.hasPrefix("/landjunge/")
+    }
     func permits(_ url: URL?) -> Bool {
         guard let url, let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
         return parts.scheme == "http" && parts.host == "127.0.0.1" && parts.port == port &&

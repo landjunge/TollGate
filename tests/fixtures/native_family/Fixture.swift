@@ -49,6 +49,10 @@ struct Fixture {
             let decoded = try JSONSerialization.jsonObject(with: Data(("[" + quoted + "]").utf8)) as! [String]
             precondition(decoded == ["quote\"\\\n "])
             precondition(FamilySwitch.arguments(target: "tollgate", sourcePid: 123) == ["--principal", "local", "family", "switch", "tollgate", "--source-pid", "123"])
+            precondition(DashboardOrigin.isFamilySource(URL(string: "https://github.com/landjunge/TollGate/pull/105")))
+            for url in ["http://github.com/landjunge/TollGate", "https://github.com/other/x", "https://github.com.example.org/landjunge/x", "https://u@github.com/landjunge/x", "file:///landjunge/x"] {
+                precondition(!DashboardOrigin.isFamilySource(URL(string: url)))
+            }
             print("origin frame port callback argv")
         #if canImport(Darwin)
         case "runtime-path", "runtime-check":

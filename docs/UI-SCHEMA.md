@@ -80,3 +80,9 @@ and its column is visible, and destroys it otherwise, so nothing is requested be
 is opened. **Settings → Showbox tab left/right** hide a row per side (stored per side, as is the
 selected tab). The feed is `TOLLGATE_SHOWBOX_BASE_URL` (default: the same public Showbox server as
 ThreadDesk); an empty value switches the tabs off. The embedded variant never shows them.
+
+Inside, the Family program has the tabs Program (campaign player), Films (one random canvas demo a
+minute: general ones and those about TollGate), Help (searchable list and pointing mode), News (dated,
+with source) and Extras (clock, own MP3, weather on request). Campaigns are requested only while Program
+is open. Choosing a provider, model or account switches the right side from the Showbox to Details. The
+Mac host opens news sources under `github.com/landjunge` in the default browser.

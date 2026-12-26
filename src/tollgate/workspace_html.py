@@ -206,7 +206,7 @@ function wireLayout(){
 }
 let data = {models:[], accounts:[], status:null};
 function selMatch(type, id){ return st.selected && st.selected.type === type && st.selected.id === id; }
-function select(type, id){ st.selected = {type, id}; persist(); renderTree(); renderDetail(); renderPanel(); }
+function select(type, id){ st.selected = {type, id}; persist(); renderTree(); renderDetail(); renderPanel(); document.dispatchEvent(new Event("tollgate:select")); }
 function renderTree(){
   const q = ($("filter").value || "").toLowerCase();
   const byProv = {};

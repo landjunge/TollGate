@@ -37,8 +37,8 @@ export function mountSideShowboxes(root) {
       if (wanted && !player) {
         player = mountFamilyShowbox(host, { app: "tollgate", locale, baseUrl: base,
           helpUrl: "/static/np/hilfe-tollgate.json",
-          mountProgram: container => mountShowbox(container, { app: "tollgate", seite, baseUrl: base, locale,
-            canSync: () => selected === "showbox" && visible() }) });
+          mountProgram: (container, programOpen) => mountShowbox(container, { app: "tollgate", seite, baseUrl: base, locale,
+            canSync: () => programOpen() && selected === "showbox" && visible() }) });
       } else if (!wanted && player) {
         player.destroy(); player = null; host.replaceChildren();
       }
@@ -53,6 +53,8 @@ export function mountSideShowboxes(root) {
       if (!target) return;
       event.preventDefault(); target.focus(); target.click();
     });
+    // Choosing a provider, model or account shows its details, even while the Showbox covers them.
+    if (side === "right") doc.addEventListener("tollgate:select", () => { if (selected === "showbox") select("main"); });
     toggle.addEventListener("change", () => { enabled = toggle.checked; write(keyOn, String(enabled)); update(); });
     // The column is shown or hidden by the title-bar switches and the window width: follow it.
     new MutationObserver(update).observe(doc.getElementById("body"), { attributes: true, attributeFilter: ["class"] });
