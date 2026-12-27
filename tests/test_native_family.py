@@ -305,7 +305,7 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     root = tmp_path / "source"
     native = root / "native/macos"
     native.mkdir(parents=True)
-    for name in ("Info.plist", "backend_host.py"):
+    for name in ("Info.plist", "backend_host.py", "KirOS.png"):
         shutil.copy2(NATIVE / name, native / name)
     (root / "src/tollgate").mkdir(parents=True)
     if mode == "home":
@@ -361,6 +361,7 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     builder.main()
 
     resources = out / "Contents/Resources"
+    assert (resources / "KirOS.png").read_bytes() == (NATIVE / "KirOS.png").read_bytes()
     result = json.loads(evidence.read_text())
     assert result["runtime_bundled"] is bundled
     if bundled:
