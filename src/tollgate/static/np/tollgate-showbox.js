@@ -3,6 +3,7 @@
  * Showbox module (showbox.mjs, copied byte-for-byte from ThreadDesk); it exists only while its tab is
  * selected and its column is visible, so nothing is fetched otherwise. Texts come from data attributes. */
 import { mountShowbox } from "./showbox.mjs";
+import { mountFamilyShowbox } from "./showbox-family.mjs";
 
 export function mountSideShowboxes(root) {
   const base = root.dataset.showboxBase || "";
@@ -18,7 +19,7 @@ export function mountSideShowboxes(root) {
     const read = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
     const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } };
     let enabled = Boolean(base) && read(keyOn, "true") !== "false";
-    let selected = read(keyTab, "main") === "showbox" ? "showbox" : "main";
+    let selected = read(keyTab, "showbox") === "showbox" ? "showbox" : "main";
     let player = null;
     toggle.checked = enabled;
     toggle.disabled = !base;
@@ -34,8 +35,10 @@ export function mountSideShowboxes(root) {
       }
       const wanted = enabled && selected === "showbox" && visible();
       if (wanted && !player) {
-        player = mountShowbox(host, { app: "tollgate", seite, baseUrl: base, locale,
-          canSync: () => selected === "showbox" && visible() });
+        player = mountFamilyShowbox(host, { app: "tollgate", side: seite, locale, baseUrl: base,
+          helpUrl: "/static/np/hilfe-tollgate.json",
+          mountProgram: (container, programOpen) => mountShowbox(container, { app: "tollgate", seite, baseUrl: base, locale,
+            canSync: () => programOpen() && selected === "showbox" && visible() }) });
       } else if (!wanted && player) {
         player.destroy(); player = null; host.replaceChildren();
       }
@@ -50,6 +53,8 @@ export function mountSideShowboxes(root) {
       if (!target) return;
       event.preventDefault(); target.focus(); target.click();
     });
+    // Choosing a provider, model or account shows its details, even while the Showbox covers them.
+    if (side === "right") doc.addEventListener("tollgate:select", () => { if (selected === "showbox") select("main"); });
     toggle.addEventListener("change", () => { enabled = toggle.checked; write(keyOn, String(enabled)); update(); });
     // The column is shown or hidden by the title-bar switches and the window width: follow it.
     new MutationObserver(update).observe(doc.getElementById("body"), { attributes: true, attributeFilter: ["class"] });

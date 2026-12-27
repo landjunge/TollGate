@@ -324,6 +324,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
   .agent-top {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
   }
+  .agent-accent { border-inline-start:3px solid var(--agent-color); padding-inline-start:8px; }
   .agent-name { font-size: var(--text-lg); font-weight: 750; letter-spacing: -.01em; }
   .agent-meta { margin-top: .3rem; font-size: var(--text-sm); }
   .agent-spend {
@@ -680,6 +681,16 @@ function grade(score) {
   if (score >= 65) return { t: '{{ui.grade.fair}}', c: 'warn' };
   return { t: '{{ui.grade.weak}}', c: 'bad' };
 }
+// Shared, stable Family accents. Status colours are kept separate.
+function agentAccent(agent) {
+  if (typeof agent.color === "string" && /^#[a-fA-F0-9]{6}$/.test(agent.color)) return agent.color;
+  const colors = ["#79cbd5","#e8a77c","#b3a5f4","#e99abe","#9fc6ff","#86cea0","#e3c571","#94b2ed"];
+  let hash = 2166136261;
+  for (const byte of new TextEncoder().encode("agent:" + agent.consumer)) {
+    hash = Math.imul(hash ^ byte, 16777619) >>> 0;
+  }
+  return colors[hash % colors.length];
+}
 function cardTone(c) {
   if (!c.protected) return 'is-warn';
   if (c.status === 'over_budget' || c.status === 'blocked') return 'is-bad';
@@ -761,7 +772,7 @@ function renderOverview(ctrl, cert) {
       const day = c.max_usd_day ? money(c.max_usd_day) + '/day' : '{{ui.no_day_cap}}';
       const hour = c.max_usd_hour ? ' · ' + money(c.max_usd_hour) + '/hour' : '';
       return `<div class="mini-agent" data-goto-agent="${esc(c.consumer)}">
-        <div class="n">${esc(c.consumer)}</div>
+        <div class="n agent-accent" style="--agent-color:${agentAccent(c)}">${esc(c.consumer)}</div>
         <div class="s">${money4(c.usd)}</div>
         <div class="l">${day}${hour} · ${c.calls || 0} {{ui.suffix.req}}</div>
       </div>`;
@@ -861,7 +872,7 @@ function renderAgents(ctrl) {
     return `<div class="agent-card ${cardTone(c)}" data-name="${esc(c.consumer)}" id="agent-card-${i}">
       <div class="agent-top">
         <div>
-          <div class="agent-name">${esc(c.consumer)}</div>
+          <div class="agent-name agent-accent" style="--agent-color:${agentAccent(c)}">${esc(c.consumer)}</div>
           <div class="agent-meta ${stc}">● ${esc(st)}${c.uses_default_only ? ' {{ui.default_policy}}' : ''}</div>
         </div>
         <div class="agent-spend">
@@ -1027,7 +1038,7 @@ function renderAudit(events) {
     const short = String(detail).slice(0, 90);
     return `<tr>
       <td class="muted">${when(e.ts)}</td>
-      <td>${esc(e.consumer || '—')}</td>
+      <td>${e.consumer ? `<span class="agent-accent" style="--agent-color:${agentAccent(e)}">${esc(e.consumer)}</span>` : "—"}</td>
       <td class="${ev === 'admit_deny' ? 'bad' : ''}">${esc(ev)}</td>
       <td>${esc(e.provider || '—')}</td>
       <td class="muted" title="${esc(short)}">${esc(short)}</td>

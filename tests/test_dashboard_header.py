@@ -132,3 +132,30 @@ def test_family_name_row_kiros_icon_and_assets_on_both_pages():
     icon = client.get("/static/np/kiros-product-icon.svg")
     assert icon.status_code == 200 and icon.headers["content-type"] == "image/svg+xml"
     assert client.get("/static/np/tollgate-family-row.js/../x").status_code == 404
+
+
+def test_family_agent_accent_uses_original_utf8_identity_and_explicit_color():
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    html = dashboard_html.dashboard_html("de", embedded=True)
+    js = html[html.index("function agentAccent("):html.index("function cardTone(")]
+    agents = [{"consumer": name} for name in ("Kira", "kira", "Agent Ä", "A😀")]
+    agents.append({"consumer": "Kira", "color": "#123456"})
+    agents.append({"consumer": "Kira", "color": "red;display:none"})
+    palette = "79cbd5 e8a77c b3a5f4 e99abe 9fc6ff 86cea0 e3c571 94b2ed".split()
+    colors = []
+    for agent in agents:
+        value = 2166136261
+        for byte in ("agent:" + agent["consumer"]).encode():
+            value = ((value ^ byte) * 16777619) & 0xFFFFFFFF
+        colors.append("#" + palette[value % 8])
+    colors[-2] = "#123456"
+    source = js + "console.log(JSON.stringify(" + json.dumps(agents) + ".map(agentAccent)))"
+    assert json.loads(subprocess.check_output([node, "-e", source], timeout=30)) == colors

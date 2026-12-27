@@ -156,6 +156,7 @@ def main():
     original_license_sha = sha(ROOT / "LICENSE")
     source_files = (
         "FamilySwitch.swift",
+        "FamilyShell.swift",
         "FamilyWindowMagnet.swift",
         "NativeBackend.swift",
         "main.swift",
@@ -190,6 +191,7 @@ def main():
             cwd=native,
         )
         shutil.copy2(native / "Info.plist", app / "Contents/Info.plist")
+        shutil.copy2(native / "KirOS.png", resources / "KirOS.png")
         shutil.copy2(icon, resources / "TollGate.icns")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")
         shutil.copytree(
@@ -205,7 +207,10 @@ def main():
             json.dumps(prerequisites, indent=2) + "\n"
         )
         with (app / "Contents/Info.plist").open("rb") as source:
-            assert plistlib.load(source)["CFBundleIconFile"] == "TollGate.icns"
+            info = plistlib.load(source)
+            assert info["CFBundleIconFile"] == "TollGate.icns"
+        info["TollGateSourceCommit"] = pin
+        (app / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
         run("codesign", "--force", "--sign", "-", str(app))
         verified = run(
             "codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app)

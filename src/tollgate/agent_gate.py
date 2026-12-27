@@ -57,7 +57,7 @@ def _default_user_dir() -> Path:
             if cand.is_dir() and cand != hub:
                 return cand.resolve() / "User"
         raise FileNotFoundError("portable data directory does not exist")
-    return (Path.home() / ".tollgate").resolve() / "User"
+    return paths.data_home() / "User"
 
 
 def _paths(user_dir: Any) -> tuple[Path, Path, Path]:

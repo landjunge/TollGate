@@ -22,9 +22,14 @@ def _reload_paths(monkeypatch, **env):
 
 def test_desk_default_home(monkeypatch, tmp_path):
     paths = _reload_paths(monkeypatch)
-    # without portable flag, home is ~/.tollgate (may exist)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(paths, "is_portable_mode", lambda: False)
     h = paths.data_home()
-    assert h.name == ".tollgate" or "WS-tollgate" in str(h) or h == Path.home() / ".tollgate"
+    assert h == paths.internal_dir(tmp_path).resolve()
+    assert paths.personal_workspace().parts[-2:] == ("KiraBridge Family", "TollGate")
+    assert paths.personal_workspace() != h
+    (tmp_path / ".tollgate").mkdir()
+    assert paths.data_home() == (tmp_path / ".tollgate").resolve()
     assert paths.is_usb_path(Path("/Volumes/Stick/tollgate")) is True
     assert paths.is_usb_path(Path("/Users/someone/tollgate")) is False
 
