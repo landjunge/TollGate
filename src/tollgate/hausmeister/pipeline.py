@@ -64,9 +64,40 @@ def _insert_price(db, rev, a, model, comp, var, amt):
 
 def _insert_model(db, rev, a, o: Offer):
     r = {"model_id": o.model_id, "context_tokens": o.context_tokens, "meta": {"status": "official", "source_ids": [a.source_id], "checked_at": _now()}}
-    db.execute("INSERT INTO model(provider_id,model_id,context_tokens,status,source_ids,checked_at,rev_from,data) VALUES(?,?,?,?,?,?,?,?)",
-               (a.provider_id, o.model_id, o.context_tokens, "official", _J([a.source_id]), r["meta"]["checked_at"], rev, _J(r)))
+    if o.capabilities is not None:
+        r["capabilities"] = list(o.capabilities)
+    db.execute("INSERT INTO model(provider_id,model_id,capabilities,context_tokens,status,source_ids,checked_at,rev_from,data) VALUES(?,?,?,?,?,?,?,?,?)",
+               (a.provider_id, o.model_id, _J(o.capabilities) if o.capabilities is not None else None, o.context_tokens, "official", _J([a.source_id]), r["meta"]["checked_at"], rev, _J(r)))
     db.execute("INSERT INTO change_log(rev_id,table_name,row_key,op,new_data) VALUES(?,?,?,?,?)", (rev, "model", f"{a.provider_id}|{o.model_id}", "insert", _J(r)))
+
+
+def capability_changes(db, a, offers):
+    """Only maintain official rows owned exclusively by this source."""
+    caps = {o.model_id: o.capabilities for o in offers if o.capabilities is not None}
+    changes = []
+    for row in db.execute("SELECT * FROM v_model WHERE provider_id=? AND status='official'", (a.provider_id,)):
+        mid = row["model_id"]
+        if mid not in caps or json.loads(row["source_ids"]) != [a.source_id]:
+            continue
+        if row["capabilities"] != _J(caps[mid]):
+            changes.append((dict(row), caps[mid]))
+    return changes
+
+
+def replace_capabilities(db, rev, changes, fetch_id):
+    """Version the model without touching its prices, context, or lifecycle."""
+    for old, caps in changes:
+        new = dict(old)
+        row_id = new.pop("row_id")
+        if db.execute("UPDATE model SET rev_to=? WHERE row_id=? AND rev_to IS NULL", (rev, row_id)).rowcount != 1:
+            raise ProviderDBError("model changed during capability refresh")
+        record = json.loads(old["data"])
+        record["capabilities"] = list(caps)
+        record["meta"]["checked_at"] = _now()
+        new.update(capabilities=_J(caps), checked_at=record["meta"]["checked_at"], rev_from=rev, data=_J(record))
+        db.execute(f"INSERT INTO model({','.join(new)}) VALUES({','.join('?' * len(new))})", list(new.values()))
+        db.execute("INSERT INTO change_log(rev_id,table_name,row_key,op,old_data,new_data,fetch_id) VALUES(?,?,?,?,?,?,?)",
+                   (rev, "model", f"{old['provider_id']}|{old['model_id']}", "update", old["data"], new["data"], fetch_id))
 
 
 def _apply(db, run, a: SourceAdapter, offers: list[Offer], fetch_id: int) -> tuple[str, str, int | None]:
@@ -96,8 +127,10 @@ def _apply(db, run, a: SourceAdapter, offers: list[Offer], fetch_id: int) -> tup
         db.execute("INSERT INTO held_change(run_id,table_name,row_key,new_data,reason) VALUES(?,?,?,?,?)", (run, "price", key, _J({"amount": amt, "old": row["amount"]}), f"implausible change {row['amount']} -> {amt}"))
         _event(db, run, "anomaly", "price_held", a.provider_id, key, f"{row['amount']} -> {amt} held for confirmation, current value unchanged")
     rev = None
-    if updates or adds or new_models:
-        with open_revision(db, "hausmeister", f"{a.source_id}: {len(updates)} updated, {len(adds)} price(s) added, {len(new_models)} model(s) added") as rev:
+    changes = capability_changes(db, a, offers)
+    if updates or adds or new_models or changes:
+        with open_revision(db, "hausmeister", f"{a.source_id}: {len(updates)} updated, {len(adds)} price(s) added, {len(new_models)} model(s) added, {len(changes)} capability updates") as rev:
+            replace_capabilities(db, rev, changes, fetch_id)
             for row, amt in updates:
                 replace_price_row(db, rev, row, amt, fetch_id)
             for m, comp, var, amt in adds:
@@ -141,7 +174,8 @@ def run_source(db: sqlite3.Connection, a: SourceAdapter, fetch: Callable | None 
                      (a.provider_id, a.source_id, _now(), raw.status, raw.sha256, prev[0] if prev else None)).lastrowid
     db.execute("INSERT INTO source_health(provider_id,source_id,last_ok_at,last_try_at,consecutive_failures,stale) VALUES(?,?,?,?,0,0) "
                "ON CONFLICT(provider_id,source_id) DO UPDATE SET last_ok_at=excluded.last_ok_at,last_try_at=excluded.last_try_at,consecutive_failures=0,stale=0", (a.provider_id, a.source_id, _now(), _now()))
-    if prev and prev[0] == raw.sha256:
+    # Re-evaluate the OpenRouter feed even after a parser upgrade on identical bytes.
+    if prev and prev[0] == raw.sha256 and (a.provider_id, a.source_id) != ("openrouter", "or_models_api"):
         return finish("unchanged", "same content hash", fid)
     if a.extract is None:                                # T2 page: no deterministic extractor
         if not prev or prev[0] is None:
@@ -156,6 +190,13 @@ def run_source(db: sqlite3.Connection, a: SourceAdapter, fetch: Callable | None 
     if bad:
         _event(db, run, "problem", "invalid_data", a.provider_id, a.source_id, bad + "; last valid data kept")
         return finish("invalid", bad, fid)
+    if prev and prev[0] == raw.sha256:
+        changes = capability_changes(db, a, offers)
+        if not changes:
+            return finish("unchanged", "same content hash", fid)
+        with open_revision(db, "hausmeister", f"{a.source_id}: {len(changes)} capability updates") as rev:
+            replace_capabilities(db, rev, changes, fid)
+        return finish("applied", "capabilities only", fid, rev)
     outcome, detail, rev = _apply(db, run, a, offers, fid)
     return finish(outcome, detail, fid, rev)
 

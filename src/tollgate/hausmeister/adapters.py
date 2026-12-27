@@ -17,6 +17,7 @@ class Offer:
     model_id: str
     prices: dict            # (component, variant) -> amount string per 1M tokens (USD)
     context_tokens: int | None = None
+    capabilities: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -55,7 +56,17 @@ def openrouter_models(raw: bytes) -> list[Offer]:
             if p is not None:
                 prices[ck] = p
         if prices:
-            out.append(Offer(m["id"], prices, m.get("context_length")))
+            architecture = m.get("architecture")
+            outputs = architecture.get("output_modalities") if isinstance(architecture, dict) else None
+            params = m.get("supported_parameters")
+            caps = None
+            if isinstance(outputs, list) and outputs and all(isinstance(v, str) and v for v in outputs):
+                # Input modalities and zero prices are not evidence of text generation.
+                published = set(outputs) & {"text", "image", "audio", "video"}
+                if "text" in published and isinstance(params, list) and "tools" in params:
+                    published.add("tools")
+                caps = tuple(sorted(published))
+            out.append(Offer(m["id"], prices, m.get("context_length"), caps))
     return out
 
 

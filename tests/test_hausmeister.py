@@ -227,3 +227,32 @@ def test_cli_due_sources_and_events(tmp_path, monkeypatch, capsys):
     assert cli.main(["sources", "--data-dir", str(tmp_path)]) == 0 and "or_models_api" in capsys.readouterr().out
     assert cli.main(["events", "--data-dir", str(tmp_path), "--level", "change"]) == 0 and "model_added" in capsys.readouterr().out
     assert cli.main(["run", "--data-dir", str(tmp_path), "--provider", "nobody", "--source", "x"]) == 2
+
+
+def test_published_capabilities_backfill_and_revoke(db):
+    item = {"id": "test/model:free", "pricing": {"prompt": "0", "completion": "0"}}
+    fetch = feed({"data": [item]})
+    assert PL.run_source(db, A, fetch) == "applied"
+    price_count = rows(db, "SELECT count(*) FROM price")
+    q = "SELECT capabilities FROM v_model WHERE provider_id='openrouter' AND model_id='test/model:free'"
+    assert rows(db, q) == [(None,)]
+    item.update(architecture={"output_modalities": ["text"]}, supported_parameters=["tools"])
+    # Simulate the last successful fetch with the old parser.
+    db.execute("UPDATE source_fetch SET content_sha256=? WHERE source_id=?", (fetch(A.url).sha256, A.source_id))
+    assert PL.run_source(db, A, fetch) == "applied"
+    assert rows(db, q) == [('["text", "tools"]',)]
+    assert PL.run_source(db, A, fetch) == "unchanged"
+    item["supported_parameters"] = []
+    assert PL.run_source(db, A, fetch) == "applied"
+    assert rows(db, q) == [('["text"]',)]
+    assert rows(db, "SELECT count(*) FROM price") == price_count
+    assert rows(db, "SELECT count(*) FROM model WHERE model_id='test/model:free' AND rev_to IS NOT NULL") == [(2,)]
+
+
+def test_new_capabilities_require_explicit_output_and_tool_evidence(db):
+    item = {"id": "test/new", "pricing": {"prompt": "0"}, "architecture": {"output_modalities": ["text"]},
+            "supported_parameters": "tools"}
+    PL.run_source(db, A, feed({"data": [item]}))
+    assert rows(db, "SELECT capabilities FROM v_model WHERE model_id='test/new'") == [('["text"]',)]
+    item["architecture"] = {"input_modalities": ["text"]}
+    assert openrouter_models(raw({"data": [item]}).body)[0].capabilities is None
