@@ -19,10 +19,37 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     var english: Bool { Locale.preferredLanguages.first?.hasPrefix("de") != true }
     func text(_ de: String, _ en: String) -> String { english ? en : de }
 
+
+    private var familyBinding: (UUID, UUID)?
+    private var bindingRequest = UUID()
+    private let bindingItem = NSMenuItem(title: "Family", action: nil, keyEquivalent: "")
+    func applicationDidResignActive(_ notification: Notification) {
+        bindingRequest = UUID()
+        familyBinding = nil
+        bindingItem.isHidden = true
+        bindingItem.toolTip = nil
+    }
+    private func refreshFamilyBinding() {
+        let request = UUID()
+        bindingRequest = request
+        familyBinding = nil
+        bindingItem.isHidden = true
+        DispatchQueue.global(qos: .utility).async {
+            let result = FamilyAccountPeer.identity(app: "tollgate")
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.bindingRequest == request, let result else { return }
+                self.familyBinding = result
+                self.bindingItem.title = "Family · " + result.0.uuidString.prefix(8)
+                self.bindingItem.toolTip = result.0.uuidString + " · " + result.1.uuidString
+                self.bindingItem.isHidden = false
+            }
+        }
+    }
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         let menu = NSMenu(), item = NSMenuItem(), appMenu = NSMenu()
         menu.addItem(item)
+        bindingItem.isHidden = true; appMenu.addItem(bindingItem)
         appMenu.addItem(withTitle: text("TollGate beenden", "Quit TollGate"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.submenu = appMenu; NSApp.mainMenu = menu
         let configuration = WKWebViewConfiguration()
@@ -67,6 +94,7 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        refreshFamilyBinding()
         (window?.contentView as? FamilyShell)?.products.refreshInstallations()
     }
 
@@ -291,3 +319,62 @@ MainActor.assumeIsolated {
     app.delegate = host
     withExtendedLifetime(host) { app.run() }
 }
+#if os(macOS)
+  // Identity only. Tokens and device private keys never leave KiraBridge.
+  private enum FamilyAccountPeer {
+    static func identity(app: String) -> (UUID, UUID)? {
+      let path = "/private/tmp/kbfamily-\(geteuid())/account.sock"
+      guard FileManager.default.fileExists(atPath: path) else { return nil }
+      let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+      guard fd >= 0 else { return nil }
+      defer { Darwin.close(fd) }
+      var a = sockaddr_un()
+      a.sun_family = sa_family_t(AF_UNIX)
+      a.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+      withUnsafeMutableBytes(of: &a.sun_path) {
+        $0.copyBytes(from: path.utf8CString.map(UInt8.init(bitPattern:)))
+      }
+      var timeout = timeval(tv_sec: 10, tv_usec: 0)
+      var one: Int32 = 1
+      guard
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+          == 0,
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+          == 0,
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, 4) == 0
+      else { return nil }
+      let connected = withUnsafePointer(to: &a) { p in
+        p.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+          Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+        }
+      }
+      var uid: uid_t = 0
+      var gid: gid_t = 0
+      var pid: Int32 = 0
+      var size = socklen_t(MemoryLayout<Int32>.size)
+      var executable = [CChar](repeating: 0, count: 4096)
+      guard connected == 0, getpeereid(fd, &uid, &gid) == 0, uid == geteuid(),
+        getsockopt(fd, SOL_LOCAL, LOCAL_PEERPID, &pid, &size) == 0, pid > 1,
+        proc_pidpath(pid, &executable, 4096) > 0,
+        String(cString: executable) == "/Applications/KiraBridge.app/Contents/MacOS/KiraBridge"
+      else { return nil }
+      let request = Data("{\"action\":\"identity\"}\n".utf8)
+      guard
+        request.withUnsafeBytes({ Darwin.send(fd, $0.baseAddress, $0.count, 0) }) == request.count
+      else { return nil }
+      var buffer = [UInt8](repeating: 0, count: 512)
+      var reply = Data()
+      while reply.last != 10 {
+        let count = Darwin.recv(fd, &buffer, 512, 0)
+        guard count > 0, reply.count + count <= 1024 else { return nil }
+        reply.append(contentsOf: buffer.prefix(count))
+      }
+      guard let obj = try? JSONSerialization.jsonObject(with: reply) as? [String: String],
+        obj["app"] == app,
+        let account = UUID(uuidString: obj["account"] ?? ""),
+        let device = UUID(uuidString: obj["device"] ?? "")
+      else { return nil }
+      return (account, device)
+    }
+  }
+#endif

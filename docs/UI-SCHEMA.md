@@ -88,3 +88,7 @@ and its column is visible, and destroys it otherwise, so nothing is requested be
 is opened. **Settings → Showbox tab left/right** hide a row per side (stored per side, as is the
 selected tab). The feed is `TOLLGATE_SHOWBOX_BASE_URL` (default: the same public Showbox server as
 ThreadDesk); an empty value switches the tabs off. The embedded variant never shows them.
+
+### Family device identity
+
+On activation the native Mac host asks the registered local KiraBridge process for this app’s confirmed account and device IDs. The application menu shows the short account ID only on success. Its tooltip contains both IDs. Focus loss discards the binding. This is display context only. Each privileged operation still requires a server-side grant. No separate pairing or provider login.
