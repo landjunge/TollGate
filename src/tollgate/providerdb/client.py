@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import sqlite3
 import threading
 import urllib.error
 import urllib.parse
@@ -35,6 +36,27 @@ def open_local(root: Path | None = None):
     p = local_db_path(root)
     p.parent.mkdir(parents=True, exist_ok=True)
     return store.connect(p)
+
+
+def open_local_readonly(root: Path | None = None):
+    """Open an existing provider catalogue without creating, migrating or writing it."""
+    p = local_db_path(root)
+    if not p.is_file():
+        raise SyncConfigError("local provider catalogue is not initialized")
+    db = sqlite3.connect(p.as_uri() + "?mode=ro", uri=True, isolation_level=None, timeout=10)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only=ON")
+    version = store.schema_version(db)
+    if version is None:
+        db.close()
+        raise SyncConfigError("local provider catalogue has no schema version")
+    if version > store.SCHEMA_VERSION:
+        db.close()
+        raise store.SchemaTooNew(f"database schema {version} is newer than {store.SCHEMA_VERSION}")
+    if version < store.SCHEMA_VERSION:
+        db.close()
+        raise SyncConfigError("local provider catalogue needs migration")
+    return db
 
 
 def load_config(root: Path | None = None) -> dict:
