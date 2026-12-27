@@ -97,6 +97,9 @@ class AttemptIdentity:
             raise ControlError("INVALID_HASH")
 
 
+VAULT_CHAT = "4allpass-openrouter-chat-v1"
+
+
 @dataclass(frozen=True)
 class Quote:
     """Trusted adapter's enforced upper bound, never a model/client estimate.
@@ -116,6 +119,10 @@ class Quote:
         for key in ("adapter_id", "provider", "operation", "target_id", "price_basis"):
             _id(getattr(self, key))
         _money(self.max_cost_microusd)
+        if self.adapter_id == VAULT_CHAT and (
+            self.operation != "chat" or self.credential_ref_sha256 is None
+        ):
+            raise ControlError("INVALID_ACCOUNT_BINDING")
         if self.credential_ref_sha256 is not None and (
             self.provider != "openrouter"
             or not isinstance(self.credential_ref_sha256, str)
@@ -265,7 +272,7 @@ class WorkflowControl:
     def _admitted(self, identity: AttemptIdentity, quote: Quote) -> bool:
         try:
             if quote.credential_ref_sha256 is not None:
-                from tollgate.accounting.accounts import openrouter_credit_binding
+                from tollgate.accounting.accounts import openrouter_credit_binding, openrouter_vault_reference
                 from tollgate.accounting.db import db_path
 
                 path = db_path(self.root)
@@ -273,10 +280,13 @@ class WorkflowControl:
                     return False
                 with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
                     db.row_factory = sqlite3.Row
-                    binding = openrouter_credit_binding(db, quote.target_id)
-                if binding is None:
+                    if quote.adapter_id == VAULT_CHAT:
+                        reference = openrouter_vault_reference(db, quote.target_id)
+                    else:
+                        binding = openrouter_credit_binding(db, quote.target_id)
+                        reference = "env:" + binding[0] if binding else None
+                if reference is None:
                     return False
-                reference = "env:" + binding[0]
                 if hashlib.sha256(reference.encode()).hexdigest() != quote.credential_ref_sha256:
                     return False
             return self.admission(identity, quote) is True

@@ -370,3 +370,37 @@ def test_explicit_continuation_reserves_one_successor_for_a_proven_unsent_call(t
         c.reserve_after_denial(successor, QUOTE)
     budget, = c.status(SCOPE)["budgets"]
     assert (budget["spent"], budget["reserved"]) == (31, 0)
+
+
+def test_vault_openrouter_dispatch_requires_unchanged_unique_binding(tmp_path):
+    import hashlib
+    from contextlib import closing
+    from tollgate.accounting import accounts, db
+    from tollgate.workflow_control import VAULT_CHAT
+
+    ref = "4allpass:" + "a" * 64
+    with closing(db.connect(root=tmp_path)) as conn:
+        accounts.add_account(conn, "A", "openrouter", "api", credential_ref=ref)
+        assert accounts.openrouter_credit_binding(conn, "A") is None
+    quote = Quote(VAULT_CHAT, "openrouter", "chat", "A", 60, "synthetic",
+                  hashlib.sha256(ref.encode()).hexdigest())
+    with pytest.raises(ControlError):
+        replace(quote, credential_ref_sha256=None)
+    with pytest.raises(ControlError):
+        replace(quote, operation="other")
+    legacy = replace(quote, adapter_id="route-A")
+    c = WorkflowControl(root=tmp_path, admission=lambda *_: True,
+                        registered_quotes={VAULT_CHAT: quote, legacy.adapter_id: legacy})
+    c.configure_budget(SCOPE, "codex", "codex-lane", 100)
+    assert c.reserve(identity("legacy"), legacy)["state"] == "DENIED"
+    assert c.reserve(identity("first"), quote)["state"] == "RESERVED"
+    assert c.reserve(identity("second"), quote)["reason_code"] == "BUDGET_EXCEEDED"
+    with closing(db.connect(root=tmp_path)) as conn:
+        accounts.add_account(conn, "B", "openrouter", "api", credential_ref=ref)
+    calls = []
+    assert c.dispatch(identity("first"), lambda: calls.append(1))["state"] == "CANCELLED_NO_SEND"
+    assert not calls
+    assert c.status(SCOPE)["budgets"][0]["reserved"] == 0
+    with closing(db.connect(root=tmp_path)) as conn:
+        accounts.update_account(conn, "A", credential_ref="4allpass:" + "b" * 64)
+    assert c.reserve(identity("changed"), quote)["state"] == "DENIED"
