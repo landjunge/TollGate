@@ -23,16 +23,7 @@
 <!-- README-MEDIA:START -->
 ## Screenshots
 
-Actual macOS screenshots from 26 December 2026. Image previews open the full-size originals. The screenshots will be replaced as the UI is updated.
-
-_macOS 1.0.12 · model catalog; views without private cost or budget data._
-
-<p align="center">
-  <a href="assets/readme/media/tollgate-01-cost.png" title="Costs"><img src="assets/readme/media/tollgate-01-cost.png" alt="Costs" width="220"></a>
-  <a href="assets/readme/media/tollgate-02-usage.png" title="Usage"><img src="assets/readme/media/tollgate-02-usage.png" alt="Usage" width="220"></a>
-  <a href="assets/readme/media/tollgate-03-budget.png" title="Budget"><img src="assets/readme/media/tollgate-03-budget.png" alt="Budget" width="220"></a>
-  <a href="assets/readme/media/tollgate-04-compare.png" title="Compare"><img src="assets/readme/media/tollgate-04-compare.png" alt="Compare" width="220"></a>
-</p>
+_Updated screenshots of the current native macOS interface will follow._
 
 <!-- README-MEDIA:END -->
 
