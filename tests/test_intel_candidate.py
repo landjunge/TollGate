@@ -153,7 +153,7 @@ def test_only_swift_runtime_initializer(tmp_path):
     # Interpret only the resolver with fixture files. No product or Python launcher runs.
     source = (NATIVE / "NativeBackend.swift").read_text()
     fragment = source[
-        source.index("struct NativeBackendRuntime") : source.index("    func check()")
+        source.index("struct NativeBackendRuntime") : source.index("    func prerequisites(")
     ]
     assert '["-I", "-B", bootstrap, "--check"]' in source
     home = tmp_path / "User Home"
