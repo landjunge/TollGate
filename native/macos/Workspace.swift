@@ -289,6 +289,8 @@ struct Workspace: View {
                 } else if desk.failure.isEmpty { ProgressView() }
             }.padding(16).textSelection(.enabled)
         }.background(FamilyPalette.surface)
+        // Each panel has its own lazy rows. Never recycle agent actions as provider controls.
+        .id(desk.panel)
         .disabled(desk.writing)
     }
 
@@ -362,28 +364,32 @@ struct Workspace: View {
             Button(t("Agent schützen","Protect agent")) { editing = [:] }.help(t("Limits für einen neuen Agenten festlegen","Set limits for a new agent"))
             let agents = control.rows("consumers")
             ForEach(agents.indices,id:\.self) { i in
-                let agent = agents[i]
-                let name = agent.str("consumer")
-                HStack {
-                    Text(name).font(.headline)
-                    Spacer()
-                    Button(t("Limits bearbeiten","Edit limits")) { editing = agent }.help(t("Geld- und Aufruflimits bearbeiten","Edit spending and request limits"))
-                    Button(t("Schleifentest","Loop test")) {
-                        desk.change = Change(title:t("Test für \(name) mit 999 Werkzeugaufrufen simulieren? Kann eine echte, kostenpflichtige Anfrage auslösen.","Test \(name) with 999 estimated tool calls? May trigger a paid provider request."),
-                            path:"invoke",body:["provider":"opencode_zen","op":"chat","tool_calls_est":999,"tokens_est":10,
-                            "arguments":["message":"ui loop test"],"agent_id":name,"request_class":"interactive"],consumer:name)
-                    }.help(t("Schleifenschutz testen. Nach Bestätigung sind Kosten möglich.","Test loop protection. Charges may apply after confirmation."))
+                VStack(alignment: .leading, spacing: 10) {
+                    let agent = agents[i]
+                    let name = agent.str("consumer")
+                    HStack {
+                        Text(name).font(.headline)
+                        Spacer()
+                        Button(t("Limits bearbeiten","Edit limits")) { editing = agent }.help(t("Geld- und Aufruflimits bearbeiten","Edit spending and request limits"))
+                        Button(t("Schleifentest","Loop test")) {
+                            desk.change = Change(title:t("Test für \(name) mit 999 Werkzeugaufrufen simulieren? Kann eine echte, kostenpflichtige Anfrage auslösen.","Test \(name) with 999 estimated tool calls? May trigger a paid provider request."),
+                                path:"invoke",body:["provider":"opencode_zen","op":"chat","tool_calls_est":999,"tokens_est":10,
+                                "arguments":["message":"ui loop test"],"agent_id":name,"request_class":"interactive"],consumer:name)
+                        }.help(t("Schleifenschutz testen. Nach Bestätigung sind Kosten möglich.","Test loop protection. Charges may apply after confirmation."))
+                    }
+                    facts(agent,["protected","status","usd","remaining_usd"] + Protection.fields)
+                    DisclosureGroup(t("Alle Details","All details")) { facts(agent) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
                 }
-                facts(agent,["protected","status","usd","remaining_usd"] + Protection.fields)
-                DisclosureGroup(t("Alle Details","All details")) { facts(agent) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
             }
         case .providers:
             let providers = control.rows("providers")
             ForEach(providers.indices,id:\.self) { i in
-                let row = providers[i]
-                Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.buttonStyle(.link).help(t("Anbieterdetails öffnen","Open provider details"))
-                facts(row,["enabled","status","success_rate","latency_ms_avg","usd","circuit"])
-                DisclosureGroup("Details") { facts(row) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
+                VStack(alignment: .leading, spacing: 10) {
+                    let row = providers[i]
+                    Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.buttonStyle(.link).help(t("Anbieterdetails öffnen","Open provider details"))
+                    facts(row,["enabled","status","success_rate","latency_ms_avg","usd","circuit"])
+                    DisclosureGroup("Details") { facts(row) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
+                }
             }
         case .proof:
             HStack {
