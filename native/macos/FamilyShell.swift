@@ -339,9 +339,21 @@ struct FamilyHeader: View {
         let update = state.update(.tollgate)
         return HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 1) {
-                (Text("Toll").foregroundColor(adaptiveHeader("ffffff", "17191f")) +
-                 Text("Gate").foregroundColor(adaptiveHeader("e77745", "b34413")))
-                    .font(.system(size: 28, weight: .bold)).fixedSize()
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text("Toll").foregroundColor(adaptiveHeader("ffffff", "17191f"))
+                    Text("Gate").foregroundColor(adaptiveHeader("e77745", "b34413"))
+                        .background {
+                            // Dilate the glyphs behind the orange fill, including the counters.
+                            ForEach(0..<8, id: \.self) { index in
+                                let angle = Double(index) * .pi / 4
+                                Text("Gate").foregroundColor(.white)
+                                    .offset(x: cos(angle) * 0.85, y: sin(angle) * 0.85)
+                            }
+                            .accessibilityHidden(true)
+                        }
+                }
+                .font(.system(size: 28, weight: .bold)).fixedSize()
+                .accessibilityElement(children: .ignore).accessibilityLabel("TollGate")
                 Text(version.isEmpty || version.hasPrefix("v") ? version : "v" + version)
                     .font(.system(size: 11)).foregroundColor(update == nil ? .secondary : .orange)
                     .help(update.map { "Update verfügbar · " + $0 } ?? version)
@@ -353,13 +365,14 @@ struct FamilyHeader: View {
                     .foregroundColor(.secondary).frame(width: 26, height: 28).contentShape(Rectangle())
             }
             .buttonStyle(.plain).disabled(busy).padding(.top, 5.5)
-            .accessibilityLabel("TollGate neu laden").help("TollGate neu laden")
+            .accessibilityLabel("TollGate neu laden").help("Lokale Berichte und Status neu laden. Der Serverkatalog bleibt unverändert.")
         }.fixedSize()
     }
 
     private func hint(_ product: HeaderProduct) -> String {
-        if let version = state.update(product) { return product.name + " · Update verfügbar · " + version }
-        return product.name + (state.installed[product] == nil ? " · nicht installiert" : " · installiert")
+        let action = product == .tollgate ? "TollGate ist aktiv" : "Zu " + product.name + " wechseln"
+        if let version = state.update(product) { return action + " · Update verfügbar · " + version }
+        return action + (state.installed[product] == nil ? " · nicht installiert" : " · installiert")
     }
 
     var body: some View {

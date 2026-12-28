@@ -20,6 +20,22 @@ private struct TabStyle: ButtonStyle {
     }
 }
 
+private extension Panel {
+    func hint(_ en: Bool) -> String {
+        switch self {
+        case .history: return en ? "Review measured and estimated daily or monthly costs." : "Erfasste und geschätzte Kosten pro Tag oder Monat anzeigen."
+        case .usage: return en ? "Check account credit and quotas." : "Guthaben und Kontingente der Konten prüfen."
+        case .budget: return en ? "Review spending limits, usage and warnings." : "Ausgabenlimits, Verbrauch und Warnungen prüfen."
+        case .compare: return en ? "Compare providers and cost per success." : "Anbieter und Kosten je erfolgreichem Auftrag vergleichen."
+        case .overview: return en ? "Check protection, activity and rejected requests." : "Schutzstatus, Aktivität und abgelehnte Anfragen prüfen."
+        case .agents: return en ? "Review and edit each agent’s limits." : "Limits einzelner Agenten prüfen und bearbeiten."
+        case .providers: return en ? "Check availability, response times and circuit breakers." : "Verfügbarkeit, Antwortzeiten und Schutzschalter prüfen."
+        case .proof: return en ? "View resilience and prepare an outage test." : "Belastbarkeit prüfen und einen Ausfalltest vorbereiten."
+        case .audit: return en ? "Inspect the event log and filter denials." : "Ereignisprotokoll ansehen und Ablehnungen filtern."
+        }
+    }
+}
+
 struct Workspace: View {
     @ObservedObject var desk: Desk
     @State private var key = ""
@@ -65,10 +81,13 @@ struct Workspace: View {
         .sheet(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             if let row = editing { Protection(desk: desk, row: row) }
         }
-        .alert(item: $desk.change) { change in
-            Alert(title: Text(change.title), primaryButton: .default(Text(t("Bestätigen","Confirm"))) {
-                desk.submit(change)
-            }, secondaryButton: .cancel())
+        .alert(desk.change?.title ?? "", isPresented: Binding(
+            get: { desk.change != nil }, set: { if !$0 { desk.change = nil } }
+        ), presenting: desk.change) { change in
+            Button(t("Bestätigen","Confirm")) { desk.submit(change) }
+                .help(t("Angezeigte Aktion ausführen","Run the displayed action"))
+            Button(t("Abbrechen","Cancel"), role: .cancel) {}
+                .help(t("Schließen, ohne die Aktion auszuführen","Close without running the action"))
         }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
             if !desk.busy && !desk.writing && desk.backend != nil { desk.refresh() }
@@ -91,11 +110,20 @@ struct Workspace: View {
                 if panel == .overview { Divider().frame(height: 22) }
                 Button(panel.name(desk.en)) { desk.panel = panel; desk.refresh() }
                     .buttonStyle(TabStyle(selected: panel == desk.panel))
+                    .accessibilityLabel(panel.name(desk.en))
+                    .help(panel.hint(desk.en))
                     .keyboardShortcut(KeyEquivalent(Character(String(panel.rawValue + 1))), modifiers: .option)
             }
-            Spacer(minLength: 0)
-            Button { show = true } label: { Image(systemName: "play.rectangle") }.help("Showbox")
-        }.padding(.horizontal,12).frame(height: 34)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.horizontal, 52)
+        .overlay(alignment: .trailing) {
+            Button { show = true } label: { Image(systemName: "play.rectangle") }
+                .accessibilityLabel("Showbox")
+                .help(t("Showbox mit Geschichten und Filmen öffnen.","Open Showbox stories and films."))
+                .padding(.trailing, 12)
+        }
+        .frame(height: 34)
     }
 
     private var footer: some View {
@@ -108,7 +136,7 @@ struct Workspace: View {
             Spacer()
             Text(t("Serverabgleich","Server sync") + " · " + age)
             if s.yes("stale_warning") { Text(t("Veraltet","Stale")).foregroundStyle(.orange) }
-            Button(t("Abgleichen","Sync now")) { desk.submit(Change(title:"Sync",path:"provider-data/sync",body:[:])) }
+            Button(t("Abgleichen","Sync now")) { desk.submit(Change(title:"Sync",path:"provider-data/sync",body:[:])) }.help(t("Modelle und Preise mit dem Server abgleichen.","Sync models and prices with the server."))
                 .disabled(desk.backend == nil || desk.writing)
         }.font(.caption).lineLimit(1).padding(.horizontal,14).frame(height: 37)
     }
@@ -118,28 +146,28 @@ struct Workspace: View {
             Text(t("Einstellungen","Settings")).font(.title2.bold())
             Picker("Sprache / Language", selection: $desk.en) {
                 Text("Deutsch").tag(false); Text("English").tag(true)
-            }.pickerStyle(.segmented)
-            Toggle(t("Expertenansicht · technische Felder","Expert view · technical fields"), isOn:$expert)
-            Toggle("Showbox · " + t("links","left"),isOn:$desk.showLeft)
-            Toggle("Showbox · " + t("rechts","right"),isOn:$desk.showRight)
+            }.pickerStyle(.segmented).help(t("Sprache der Oberfläche wählen","Select the interface language"))
+            Toggle(t("Expertenansicht · technische Felder","Expert view · technical fields"), isOn:$expert).help(t("Technische Datenfelder ein- oder ausblenden","Show or hide technical fields"))
+            Toggle("Showbox · " + t("links","left"),isOn:$desk.showLeft).help(t("Showbox in dieser Seitenleiste anbieten","Offer Showbox in this sidebar"))
+            Toggle("Showbox · " + t("rechts","right"),isOn:$desk.showRight).help(t("Showbox in dieser Seitenleiste anbieten","Offer Showbox in this sidebar"))
             SecureField(t("Consumer-Schlüssel","Consumer key"),text:$key)
             Text(t("Gilt nur für diese Sitzung. Leer lassen, wenn kein Schlüssel erforderlich ist.","Session only. Leave blank if no key is required.")).foregroundStyle(.secondary)
             HStack {
-                Link("GitHub",destination:URL(string:"https://github.com/landjunge/TollGate")!)
-                Link("Website",destination:URL(string:"https://landjunge.github.io/TollGate/")!)
-                if let b = desk.backend, b.process.isRunning, let url = URL(string:b.origin+"/docs") { Link("API",destination:url) }
+                Link("GitHub",destination:URL(string:"https://github.com/landjunge/TollGate")!).help(t("Quellcode auf GitHub öffnen","Open the source on GitHub"))
+                Link("Website",destination:URL(string:"https://landjunge.github.io/TollGate/")!).help(t("TollGate-Website im Browser öffnen","Open the TollGate website"))
+                if let b = desk.backend, b.process.isRunning, let url = URL(string:b.origin+"/docs") { Link("API",destination:url).help(t("Lokale API-Dokumentation öffnen","Open local API documentation")) }
             }
             Divider()
             HStack {
                 Button(t("Layout zurücksetzen","Reset layout")) {
                     leftWidth = 292; rightWidth = 292; leftFilm = false; rightFilm = false; desk.reset()
-                }
+                }.help(t("Seitenleisten und Ansichten zurücksetzen","Reset sidebars and views"))
                 Spacer()
                 Button("OK") {
                     desk.data = [:]; desk.errors = [:]; desk.selection = nil
                     desk.key = key.trimmingCharacters(in:.whitespacesAndNewlines)
                     desk.settings = false; desk.result = [:]; desk.refresh()
-                }.keyboardShortcut(.defaultAction).disabled(desk.writing)
+                }.keyboardShortcut(.defaultAction).disabled(desk.writing).help(t("Einstellungen übernehmen und Daten neu laden","Apply settings and refresh data"))
             }
         }.padding(24).frame(width:440).background(FamilyPalette.surface).onAppear { key = desk.key }.onDisappear { key = "" }
     }
@@ -152,7 +180,7 @@ struct Workspace: View {
                 Picker("",selection:film) {
                     Text(left ? t("Anbieter","Providers") : "Details").tag(false)
                     Text("Showbox").tag(true)
-                }.labelsHidden().pickerStyle(.segmented)
+                }.labelsHidden().pickerStyle(.segmented).help(t("Zwischen Seiteninhalt und Showbox wechseln","Switch between the sidebar and Showbox"))
             }
             if enabled && film.wrappedValue {
                 Showbox(section:left ? "story" : "films",sidebar:true)
@@ -169,7 +197,7 @@ struct Workspace: View {
         let query = desk.filter.trimmingCharacters(in:.whitespaces)
         return VStack(alignment:.leading) {
             TextField(t("Anbieter, Modell oder Konto","Provider, model or account"),text:$desk.filter)
-            Button(t("Alle Anbieter","All providers")) { desk.select(nil) }.buttonStyle(.link)
+            Button(t("Alle Anbieter","All providers")) { desk.select(nil) }.buttonStyle(.link).help(t("Anbieterauswahl aufheben","Clear provider selection"))
             ScrollView {
                 LazyVStack(alignment:.leading,spacing:4) {
                     ForEach(names,id:\.self) { name in
@@ -205,7 +233,7 @@ struct Workspace: View {
                 Spacer(minLength:2)
                 Text(count).font(.caption).foregroundStyle(.secondary)
             }.padding(6).background(brand.opacity(focus == item ? 0.18 : 0),in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
-        }.buttonStyle(.plain).help(name)
+        }.buttonStyle(.plain).help(t("Details anzeigen für ","Show details for ") + name)
     }
 
     private var details: some View {
@@ -245,7 +273,7 @@ struct Workspace: View {
                     Text(desk.panel.name(desk.en)).font(.title2.bold())
                     Spacer()
                     if !dashboard, let s = focus {
-                        Button(s.provider + "  ×") { desk.select(nil) }
+                        Button(s.provider + "  ×") { desk.select(nil) }.help(t("Anbieterauswahl aufheben","Clear provider selection"))
                     }
                 }
                 if !desk.failure.isEmpty { Text(desk.failure).foregroundStyle(.red) }
@@ -254,7 +282,7 @@ struct Workspace: View {
                 }
                 if desk.status.str("last_error") != "—" { Text(desk.status.str("last_error")).foregroundStyle(.orange) }
                 if !desk.result.isEmpty {
-                    HStack { facts(desk.result); Button { desk.result = [:] } label: { Image(systemName:"xmark") } }
+                    HStack { facts(desk.result); Button { desk.result = [:] } label: { Image(systemName:"xmark") }.help(t("Meldung ausblenden","Dismiss message")) }
                 }
                 if desk.backend != nil {
                     if dashboard { dashboardView } else { reports }
@@ -284,7 +312,7 @@ struct Workspace: View {
         case .history:
             Picker("",selection:$desk.month) {
                 Text(t("Tag","Day")).tag(false); Text(t("Monat","Month")).tag(true)
-            }.labelsHidden().pickerStyle(.segmented).frame(width:180).onChange(of:desk.month) { _ in desk.refresh() }
+            }.labelsHidden().pickerStyle(.segmented).frame(width:180).onChange(of:desk.month) { _ in desk.refresh() }.help(t("Kosten nach Tag oder Monat gruppieren","Group costs by day or month"))
             records(data.rows("history"),["period","provider","events","firm_microusd","estimated_microusd","unknown_events","unknown_floor_microusd"])
         case .usage:
             let accounts = data.rows("accounts")
@@ -318,9 +346,9 @@ struct Workspace: View {
                 facts(freeze)
                 Button(t("Sperre aufheben","Unfreeze")) {
                     desk.change = Change(title:t("Zulassung wieder freigeben?","Resume admission?"),path:"freeze",body:["frozen":false])
-                }
+                }.help(t("Nach Bestätigung wieder Anfragen zulassen","Resume admission after confirmation"))
             }
-            Button(t("Agent schützen","Protect agent")) { editing = [:] }
+            Button(t("Agent schützen","Protect agent")) { editing = [:] }.help(t("Limits für einen neuen Agenten festlegen","Set limits for a new agent"))
             facts(control.obj("protection_summary"))
             facts(control.obj("summary"))
             ForEach(["attention","activity","recent_denies","discovered_agents"],id:\.self) { name in
@@ -331,7 +359,7 @@ struct Workspace: View {
             }
             facts(data.obj("certificate"),["overall","resilience_score","headline"])
         case .agents:
-            Button(t("Agent schützen","Protect agent")) { editing = [:] }
+            Button(t("Agent schützen","Protect agent")) { editing = [:] }.help(t("Limits für einen neuen Agenten festlegen","Set limits for a new agent"))
             let agents = control.rows("consumers")
             ForEach(agents.indices,id:\.self) { i in
                 let agent = agents[i]
@@ -339,23 +367,23 @@ struct Workspace: View {
                 HStack {
                     Text(name).font(.headline)
                     Spacer()
-                    Button(t("Limits bearbeiten","Edit limits")) { editing = agent }
+                    Button(t("Limits bearbeiten","Edit limits")) { editing = agent }.help(t("Geld- und Aufruflimits bearbeiten","Edit spending and request limits"))
                     Button(t("Schleifentest","Loop test")) {
                         desk.change = Change(title:t("Test für \(name) mit 999 Werkzeugaufrufen simulieren? Kann eine echte, kostenpflichtige Anfrage auslösen.","Test \(name) with 999 estimated tool calls? May trigger a paid provider request."),
                             path:"invoke",body:["provider":"opencode_zen","op":"chat","tool_calls_est":999,"tokens_est":10,
                             "arguments":["message":"ui loop test"],"agent_id":name,"request_class":"interactive"],consumer:name)
-                    }
+                    }.help(t("Schleifenschutz testen. Nach Bestätigung sind Kosten möglich.","Test loop protection. Charges may apply after confirmation."))
                 }
                 facts(agent,["protected","status","usd","remaining_usd"] + Protection.fields)
-                DisclosureGroup(t("Alle Details","All details")) { facts(agent) }
+                DisclosureGroup(t("Alle Details","All details")) { facts(agent) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
             }
         case .providers:
             let providers = control.rows("providers")
             ForEach(providers.indices,id:\.self) { i in
                 let row = providers[i]
-                Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.buttonStyle(.link)
+                Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.buttonStyle(.link).help(t("Anbieterdetails öffnen","Open provider details"))
                 facts(row,["enabled","status","success_rate","latency_ms_avg","usd","circuit"])
-                DisclosureGroup("Details") { facts(row) }
+                DisclosureGroup("Details") { facts(row) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
             }
         case .proof:
             HStack {
@@ -363,14 +391,14 @@ struct Workspace: View {
                 Button(t("Ausfall testen","Test failure")) {
                     desk.change = Change(title:t("Acht Testanfragen für \(provider) starten? Providerkosten möglich.","Run eight test requests for \(provider)? Charges may apply."),
                                          path:"chaos/test",body:["provider":provider,"requests":8,"intent":"free_llm"])
-                }.disabled(provider.isEmpty)
+                }.disabled(provider.isEmpty).help(t("Acht Testanfragen nach Bestätigung. Kosten möglich.","Send eight requests after confirmation. Charges may apply."))
             }
-            Button(t("Zertifikat aktualisieren","Refresh certificate")) { desk.refresh() }
+            Button(t("Zertifikat aktualisieren","Refresh certificate")) { desk.refresh() }.help(t("Aktuellen Prüfnachweis neu laden","Reload the latest test certificate"))
             facts(data.obj("certificate"))
             facts(control.obj("resilience"))
             facts(control.obj("chaos"))
         case .audit:
-            Toggle(t("Nur abgelehnte Anfragen","Denied only"),isOn:$desk.denied).onChange(of:desk.denied) { _ in desk.refresh() }
+            Toggle(t("Nur abgelehnte Anfragen","Denied only"),isOn:$desk.denied).onChange(of:desk.denied) { _ in desk.refresh() }.help(t("Protokoll auf Ablehnungen einschränken","Filter the log to rejected requests"))
             records(data.obj("audit").rows("events"))
         default: EmptyView()
         }
@@ -417,9 +445,9 @@ struct Workspace: View {
                 VStack(alignment:.leading,spacing:6) {
                     ForEach(fields,id:\.self) { field in
                         if let child = row[field] as? Row {
-                            DisclosureGroup(label(field)) { AnyView(facts(child)) }
+                            DisclosureGroup(label(field)) { AnyView(facts(child)) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
                         } else if let list = row[field] as? [Row] {
-                            DisclosureGroup(label(field) + " · \(list.count)") { AnyView(records(list)) }
+                            DisclosureGroup(label(field) + " · \(list.count)") { AnyView(records(list)) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
                         } else {
                             LabeledContent(label(field)) {
                                 Text(field.hasSuffix("_microusd") ? row.money(field) : row.str(field))
@@ -473,9 +501,9 @@ private struct Protection: View {
                     desk.t("Leere Felder werden als 0 gespeichert. Bestehende Limits können entfallen.","Blank fields save as 0 and may remove existing limits."))
                 .foregroundStyle(.secondary)
             HStack {
-                Button(desk.t("Abbrechen","Cancel")) { dismiss() }
+                Button(desk.t("Abbrechen","Cancel")) { dismiss() }.help(desk.t("Ohne Speichern schließen","Close without saving"))
                 Spacer()
-                Button(desk.t("Speichern","Save")) { confirm = true }
+                Button(desk.t("Speichern","Save")) { confirm = true }.help(desk.t("Limits vor dem Speichern bestätigen","Review limits before saving"))
                     .disabled(!Desk.validName(name) || envelope == nil)
             }
         }.frame(width:390).padding(24).background(FamilyPalette.surface)
@@ -489,8 +517,8 @@ private struct Protection: View {
                 guard let envelope else { return }
                 desk.submit(Change(title:name,path:"config",body:["consumer_envelopes":[name:envelope]], creating:row.isEmpty))
                 dismiss()
-            }
-            Button(desk.t("Abbrechen","Cancel"),role:.cancel) {}
+            }.help(desk.t("Bestätigte Limits speichern","Save confirmed limits"))
+            Button(desk.t("Abbrechen","Cancel"),role:.cancel) {}.help(desk.t("Ohne Speichern schließen","Close without saving"))
         }
     }
 }

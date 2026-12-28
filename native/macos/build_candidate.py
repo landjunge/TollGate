@@ -205,7 +205,7 @@ def main():
         showbox.mkdir()
         for file in [*assets.glob("*.mjs"), assets / "family-news.json"]:
             shutil.copy2(file, showbox)
-        shutil.copy2(assets / "hilfe-tollgate.json", showbox / "tollgate.json")
+        shutil.copy2(native / "Help.json", showbox / "tollgate.json")
         shutil.copy2(icon, resources / "TollGate.icns")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")
         shutil.copytree(

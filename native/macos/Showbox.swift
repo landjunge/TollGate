@@ -431,12 +431,12 @@ struct Showbox: View {
                     chapter = $0; topic = 0; question = 0; storyTime = 0
                 })) {
                     ForEach(names.indices, id:\.self) { i in Text("\(i+1) · \(names[i])").tag(i) }
-                }
+                }.help("Produktkapitel auswählen")
                 Picker("Thema", selection: Binding(get: { topic }, set: {
                     topic = $0; question = 0; storyTime = 0
                 })) {
                     ForEach(topics.indices, id:\.self) { i in Text(topics[i].title).tag(i) }
-                }
+                }.help("Thema im aktuellen Kapitel auswählen")
             }
             if pairs.isEmpty { Text("Story nicht verfügbar.") }
             else {
@@ -463,17 +463,17 @@ struct Showbox: View {
                 .background(LinearGradient(colors:[.indigo.opacity(0.85),.black], startPoint:.topLeading,
                                            endPoint:.bottomTrailing), in:RoundedRectangle(cornerRadius:14))
                 HStack {
-                    Button { question -= 1; storyTime = 0 } label: { Label("Vorherige Frage",systemImage:"backward.end") }
+                    Button { question -= 1; storyTime = 0 } label: { Label("Vorherige Frage",systemImage:"backward.end") }.help("Zur vorherigen Frage springen")
                         .disabled(question == 0)
                     Button {
                         if storyTime >= duration { question = 0; storyTime = 0 }
                         storyRunning.toggle()
-                    } label: { Label(storyRunning ? "Pause" : "Start",systemImage:storyRunning ? "pause.fill" : "play.fill") }
-                    Button { nextQuestion(automatic:false) } label: { Label("Nächste Frage",systemImage:"forward.end") }
+                    } label: { Label(storyRunning ? "Pause" : "Start",systemImage:storyRunning ? "pause.fill" : "play.fill") }.help("Geschichte abspielen oder pausieren")
+                    Button { nextQuestion(automatic:false) } label: { Label("Nächste Frage",systemImage:"forward.end") }.help("Zur nächsten Frage springen")
                         .disabled(storyTime >= duration)
-                    Button("Next Show", action:nextTopic)
-                    Toggle("Shuffle", isOn:$shuffle)
-                    Toggle("Autoplay", isOn:$autoplay)
+                    Button("Next Show", action:nextTopic).help("Zum nächsten Thema wechseln")
+                    Toggle("Shuffle", isOn:$shuffle).help("Reihenfolge zufällig wählen")
+                    Toggle("Autoplay", isOn:$autoplay).help("Wiedergabe automatisch fortsetzen")
                 }.labelStyle(.iconOnly)
                 Text("Quelle · KirasShowbox / Family Story · \(topics.count) Shows").font(.caption).foregroundColor(.secondary)
             }
@@ -493,11 +493,11 @@ struct Showbox: View {
                     Text(film.text).fixedSize(horizontal:false, vertical:true)
                     ProgressView(value:min(60,filmTime), total:60)
                     HStack {
-                        Button { skipFilm(-1) } label: { Label("Vorheriger Film", systemImage:"backward.end") }
+                        Button { skipFilm(-1) } label: { Label("Vorheriger Film", systemImage:"backward.end") }.help("Vorherigen Film zeigen")
                         Button { filmRunning.toggle() } label: {
                             Label(filmRunning ? "Film anhalten" : "Film abspielen", systemImage:filmRunning ? "pause.fill" : "play.fill")
-                        }
-                        Button { skipFilm(1) } label: { Label("Nächster Film",systemImage:"forward.end") }
+                        }.help("Film abspielen oder pausieren")
+                        Button { skipFilm(1) } label: { Label("Nächster Film",systemImage:"forward.end") }.help("Nächsten Film zeigen")
                         Text("\(Int(filmTime)) / 60 s").monospacedDigit()
                     }.labelStyle(.iconOnly)
                     Text("Quelle · KirasShowbox · \(film.stil)").font(.caption).foregroundColor(.secondary)
@@ -512,7 +512,7 @@ struct Showbox: View {
                 Text("Showbox").font(.headline)
                 Picker("Bereich", selection: $section) {
                     ForEach(ShowboxSection.allCases, id:\.self) { Text($0.rawValue).tag($0) }
-                }.labelsHidden().pickerStyle(.menu)
+                }.labelsHidden().pickerStyle(.menu).help("Bereich der Showbox wählen")
                 if section == .story || section == .films {
                     let playing = section == .story ? storyRunning : filmRunning
                     Button {
@@ -553,13 +553,13 @@ struct Showbox: View {
     @ViewBuilder private var compactStory: some View {
         Menu {
             ForEach(names.indices, id:\.self) { i in
-                Button(names[i]) { chapter = i; topic = 0; question = 0; storyTime = 0 }
+                Button(names[i]) { chapter = i; topic = 0; question = 0; storyTime = 0 }.help("Dieses Produktkapitel öffnen")
             }
         } label: { Text(names[chapter]).lineLimit(1) }.help("Kapitel")
         if topics.indices.contains(topic) {
             Menu {
                 ForEach(topics.indices, id:\.self) { i in
-                    Button(topics[i].title) { topic = i; question = 0; storyTime = 0 }
+                    Button(topics[i].title) { topic = i; question = 0; storyTime = 0 }.help("Dieses Thema von vorn öffnen")
                 }
             } label: { Text(topics[topic].title).lineLimit(1) }.help("Thema")
         }
@@ -577,17 +577,17 @@ struct Showbox: View {
             .background(LinearGradient(colors: [.indigo.opacity(0.8), .black], startPoint: .topLeading,
                                        endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 10))
             HStack {
-                Button { question -= 1; storyTime = 0 } label: { Label("Vorherige Frage", systemImage: "backward.end") }
+                Button { question -= 1; storyTime = 0 } label: { Label("Vorherige Frage", systemImage: "backward.end") }.help("Zur vorherigen Frage springen")
                     .disabled(question == 0)
                 Text("\(question + 1) / \(pairs.count)").monospacedDigit()
-                Button { nextQuestion(automatic: false) } label: { Label("Nächste Frage", systemImage: "forward.end") }
+                Button { nextQuestion(automatic: false) } label: { Label("Nächste Frage", systemImage: "forward.end") }.help("Zur nächsten Frage springen")
                     .disabled(storyTime >= duration)
                 Button(action: nextTopic) { Label("Nächstes Thema", systemImage: "forward.end.alt") }
                     .help("Nächstes Thema")
             }.labelStyle(.iconOnly)
             HStack {
-                Toggle("Shuffle", isOn: $shuffle)
-                Toggle("Autoplay", isOn: $autoplay)
+                Toggle("Shuffle", isOn: $shuffle).help("Reihenfolge zufällig wählen")
+                Toggle("Autoplay", isOn: $autoplay).help("Wiedergabe automatisch fortsetzen")
             }
             if chapter == 3 && hasContinuation { Text("Fortsetzung").foregroundStyle(.secondary) }
         }
@@ -601,9 +601,9 @@ struct Showbox: View {
                 .aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10))
             ProgressView(value: min(60, filmTime), total: 60)
             HStack {
-                Button { skipFilm(-1) } label: { Label("Vorheriger Film", systemImage: "backward.end") }
+                Button { skipFilm(-1) } label: { Label("Vorheriger Film", systemImage: "backward.end") }.help("Vorherigen Film zeigen")
                 Text("\(filmPosition + 1) / \(order.count)").monospacedDigit()
-                Button { skipFilm(1) } label: { Label("Nächster Film", systemImage: "forward.end") }
+                Button { skipFilm(1) } label: { Label("Nächster Film", systemImage: "forward.end") }.help("Nächsten Film zeigen")
             }.labelStyle(.iconOnly)
             Text(film.titel).font(.headline).multilineTextAlignment(.center)
             Text(film.text).fixedSize(horizontal: false, vertical: true)
@@ -617,8 +617,8 @@ struct Showbox: View {
                 Text("Showbox").font(.title2.bold())
                 Picker("Bereich", selection:$section) {
                     ForEach(ShowboxSection.allCases, id:\.self) { tab in Text(tab.rawValue).tag(tab) }
-                }.labelsHidden().pickerStyle(.segmented)
-                Button("Schließen") { dismiss() }.keyboardShortcut(.cancelAction)
+                }.labelsHidden().pickerStyle(.segmented).help("Bereich der Showbox wählen")
+                Button("Schließen") { dismiss() }.keyboardShortcut(.cancelAction).help("Zurück zu TollGate")
             }
             Group {
                 switch section {
@@ -741,7 +741,7 @@ private struct ShowboxHelp: View {
             let controls = sidebar ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             controls {
                 TextField("Hilfe durchsuchen",text:$search)
-                Toggle("Aktivhilfe",isOn:$active)
+                Toggle("Aktivhilfe",isOn:$active).help("Details beim Zeigen auf einen Hilfseintrag einblenden")
             }
             if let guide {
                 let entries = guide.gruppen.flatMap { $0.eintraege }.filter {
@@ -762,7 +762,7 @@ private struct ShowboxHelp: View {
                         }
                     }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
                         .onHover { if $0 { focused = entry.name } }
-                        .onTapGesture { focused = entry.name }
+                        .onTapGesture { focused = entry.name }.help("Bedienung und Ergebnis anzeigen")
                 }
                 Text("Geprüfter Stand · \(guide.stand) · \(guide.quelle)").font(.caption).foregroundColor(.secondary)
             } else { Text("Hilfe nicht verfügbar.") }
@@ -797,7 +797,7 @@ private struct ShowboxNews: View {
                         Text("\(item.datum) · \(item.produkt) · \(item.titel)").font(.headline)
                         Text(verbatim:item.text)
                         if ShowboxLibrary.isolated { Text(item.quelle).font(.caption) }
-                        else if let url = URL(string:item.quelle) { Link("Quelle · \(item.quelle)", destination:url).font(.caption) }
+                        else if let url = URL(string:item.quelle) { Link("Quelle · \(item.quelle)", destination:url).font(.caption).help("Quelle im Browser öffnen") }
                     }.padding(.vertical,4)
                 }
             } else { Text("News nicht verfügbar.") }
@@ -837,7 +837,7 @@ private struct ShowboxExtras: View {
                 music = url.lastPathComponent
                 player = AVPlayer(url:url)
                 player?.play()
-            }
+            }.help("Lokale MP3-Datei auswählen und abspielen")
             Text(music.isEmpty ? "Die Datei bleibt auf diesem Gerät." : music).foregroundColor(.secondary)
             if let player { VideoPlayer(player:player).frame(width:sidebar ? nil : 430,height:100) }
             Divider()
@@ -854,7 +854,7 @@ private struct ShowboxExtras: View {
             }.help("Sendet eine Anfrage an open-meteo.com.")
             Text(weather)
             if ShowboxLibrary.isolated { Text("Quelle · Open-Meteo") }
-            else { Link("Quelle · Open-Meteo",destination:URL(string:"https://open-meteo.com/")!) }
+            else { Link("Quelle · Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).help("Wetterquelle öffnen") }
         }.onDisappear { player?.pause() }
         .onChange(of: phase) { if sidebar && $0 != .active { player?.pause() } }
     }
@@ -1089,19 +1089,19 @@ private struct ShowboxProgram: View {
                 if !sidebar {
                     Picker("Seite",selection:$side) {
                         Text("Links").tag("links"); Text("Rechts").tag("rechts")
-                    }.pickerStyle(.segmented).frame(width:178)
+                    }.pickerStyle(.segmented).frame(width:178).help("Linkes oder rechtes Programm auswählen")
                 } else { Text("Programm · " + side).font(.headline) }
                 Picker("Kampagne",selection:$selection) {
                     Text("Automatisch").tag("")
                     ForEach((available[side] ?? [:]).keys.filter { !$0.isEmpty }.sorted(),id:\.self) { Text($0).tag($0) }
-                }
+                }.help("Kampagne für diese Seite auswählen")
                 Button("ZIP importieren") {
                     guard !ShowboxLibrary.isolated else { return }
                     let panel = NSOpenPanel()
                     panel.allowedContentTypes = [.zip]
                     if panel.runModal() == .OK, let file = panel.url { Task { await load(file) } }
-                }
-                Button("Aktualisieren") { Task { await load(nil) } }
+                }.help("Lokales Kampagnenarchiv auswählen und prüfen")
+                Button("Aktualisieren") { Task { await load(nil) } }.help("Kampagnen erneut laden")
             }.disabled(loading)
             if !message.isEmpty { Text(message).foregroundColor(.secondary) }
             if loading { ProgressView() }
@@ -1122,9 +1122,9 @@ private struct ShowboxProgram: View {
                     Button(running ? "Anhalten" : "Abspielen") {
                         if time >= project.dauer_ms { time = 0; loop += 1 }
                         running.toggle()
-                    }
-                    Button("Stoppen") { running = false; time = 0; loop += 1 }
-                    Button(muted ? "Ton einschalten" : "Ton ausschalten") { muted.toggle() }
+                    }.help("Kampagne abspielen oder pausieren")
+                    Button("Stoppen") { running = false; time = 0; loop += 1 }.help("Wiedergabe stoppen und zum Anfang springen")
+                    Button(muted ? "Ton einschalten" : "Ton ausschalten") { muted.toggle() }.help("Ton ein- oder ausschalten")
                 }
             } else { Spacer() }
         }
