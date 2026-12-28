@@ -190,6 +190,15 @@ private func adaptiveHeader(_ dark: String, _ light: String) -> Color {
     })
 }
 
+// KiraBridge / KirOS FamilyViewSupport.swift (678c09a9).
+enum FamilyPalette {
+    static let surface = adaptiveHeader("1a1c20", "ffffff")
+    static let raised = adaptiveHeader("25282e", "eceef2")
+    static let border = adaptiveHeader("353940", "d8dce4")
+    static let edge = adaptiveHeader("808996", "687381")
+    static let showbox = adaptiveHeader("1c1e23", "f5f6f8")
+}
+
 private let headerIsolated = ProcessInfo.processInfo.environment["TG_SWIFT_TEST_HOME"] != nil
 
 @MainActor
@@ -376,7 +385,7 @@ struct FamilyHeader: View {
             }
         }
         .padding(.top, 12).frame(maxWidth: .infinity, minHeight: 100, maxHeight: 100, alignment: .top)
-        .background(adaptiveHeader("1a1c20", "ffffff"))
+        .background(FamilyPalette.surface)
 
         .task { await state.monitor() }
     }

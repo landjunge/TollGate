@@ -4,7 +4,8 @@ private let brand = Color(red: 0.91, green: 0.47, blue: 0.27)
 private extension View {
     func surface() -> some View {
         padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 9))
+            .background(FamilyPalette.surface)
+            .overlay(Rectangle().strokeBorder(FamilyPalette.border).allowsHitTesting(false))
     }
 }
 private struct TabStyle: ButtonStyle {
@@ -12,9 +13,9 @@ private struct TabStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 9).frame(minHeight: 27)
-            .background(brand.opacity(configuration.isPressed ? 0.28 : selected ? 0.15 : 0.02))
-            .clipShape(RoundedRectangle(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).stroke(brand.opacity(selected ? 0.75 : 0.24)))
+            .background(configuration.isPressed ? FamilyPalette.border : FamilyPalette.raised)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? brand.opacity(0.65) : FamilyPalette.edge))
             .contentShape(Rectangle())
     }
 }
@@ -57,6 +58,7 @@ struct Workspace: View {
             Divider()
             footer
         }
+        .background(FamilyPalette.surface)
         .tint(brand)
         .sheet(isPresented: $desk.settings) { preferences }
         .sheet(isPresented: $show) { Showbox(section: "story").frame(width: 760,height: 540) }
@@ -93,7 +95,7 @@ struct Workspace: View {
             }
             Spacer(minLength: 0)
             Button { show = true } label: { Image(systemName: "play.rectangle") }.help("Showbox")
-        }.padding(.horizontal,12).frame(height: 42)
+        }.padding(.horizontal,12).frame(height: 34)
     }
 
     private var footer: some View {
@@ -139,7 +141,7 @@ struct Workspace: View {
                     desk.settings = false; desk.result = [:]; desk.refresh()
                 }.keyboardShortcut(.defaultAction).disabled(desk.writing)
             }
-        }.padding(24).frame(width:440).onAppear { key = desk.key }.onDisappear { key = "" }
+        }.padding(24).frame(width:440).background(FamilyPalette.surface).onAppear { key = desk.key }.onDisappear { key = "" }
     }
 
     private func sidebar(_ left: Bool) -> some View {
@@ -156,7 +158,8 @@ struct Workspace: View {
                 Showbox(section:left ? "story" : "films",sidebar:true)
             } else if left { tree }
             else { ScrollView { details }.textSelection(.enabled) }
-        }.padding(10).frame(maxHeight:.infinity,alignment:.top).background(.primary.opacity(0.025))
+        }.padding(10).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.top)
+            .background(enabled && film.wrappedValue ? FamilyPalette.showbox : FamilyPalette.surface)
     }
 
     private var tree: some View {
@@ -257,7 +260,7 @@ struct Workspace: View {
                     if dashboard { dashboardView } else { reports }
                 } else if desk.failure.isEmpty { ProgressView() }
             }.padding(16).textSelection(.enabled)
-        }.background(Color(nsColor:.textBackgroundColor))
+        }.background(FamilyPalette.surface)
         .disabled(desk.writing)
     }
 
@@ -475,7 +478,7 @@ private struct Protection: View {
                 Button(desk.t("Speichern","Save")) { confirm = true }
                     .disabled(!Desk.validName(name) || envelope == nil)
             }
-        }.frame(width:390).padding(24)
+        }.frame(width:390).padding(24).background(FamilyPalette.surface)
         .onAppear {
             if !row.isEmpty {
                 name = row.str("consumer")
