@@ -901,7 +901,7 @@ def test_native_help_matches_controls():
     for entry in entries:
         assert all(entry[field].strip() for field in ("name", "zweck", "bedienung", "ergebnis"))
     names = {item["name"] for item in entries}
-    for panel in ("Kosten", "Verbrauch", "Budgets", "Vergleich", "Übersicht", "Agenten",
+    for panel in ("Dashboard", "Kosten", "Verbrauch", "Budgets", "Vergleich", "Übersicht", "Agenten",
                   "Anbieter", "Belastbarkeit", "Audit", "Schleifentest", "Ausfall testen"):
         assert panel in names
     for filename in ("Workspace.swift", "Showbox.swift"):

@@ -4,16 +4,17 @@ private let brand = Color(red: 0.91, green: 0.47, blue: 0.27)
 private extension View {
     func surface() -> some View {
         padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(FamilyPalette.surface)
-            .overlay(Rectangle().strokeBorder(FamilyPalette.border).allowsHitTesting(false))
+            .background(FamilyPalette.raised.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(FamilyPalette.border).allowsHitTesting(false))
     }
 }
 private struct TabStyle: ButtonStyle {
     let selected: Bool
+    let small: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.system(size: 12, weight: .medium))
-            .padding(.horizontal, 9).frame(minHeight: 27)
-            .background(configuration.isPressed ? FamilyPalette.border : FamilyPalette.raised)
+            .padding(.horizontal, small ? 4 : 9).frame(minHeight: 27)
+            .background(configuration.isPressed ? FamilyPalette.border : (selected ? brand.opacity(0.19) : FamilyPalette.raised))
             .clipShape(RoundedRectangle(cornerRadius: 5))
             .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? brand.opacity(0.65) : FamilyPalette.edge))
             .contentShape(Rectangle())
@@ -23,6 +24,7 @@ private struct TabStyle: ButtonStyle {
 private extension Panel {
     func hint(_ en: Bool) -> String {
         switch self {
+        case .dashboard: return en ? "Open today’s costs, activity, protection and budgets." : "Tageskosten, Aktivität, Schutz und Budgets auf einen Blick."
         case .history: return en ? "Review measured and estimated daily or monthly costs." : "Erfasste und geschätzte Kosten pro Tag oder Monat anzeigen."
         case .usage: return en ? "Check account credit and quotas." : "Guthaben und Kontingente der Konten prüfen."
         case .budget: return en ? "Review spending limits, usage and warnings." : "Ausgabenlimits, Verbrauch und Warnungen prüfen."
@@ -52,7 +54,7 @@ struct Workspace: View {
     private var data: Row { desk.data }
     private var control: Row { desk.control }
     private var focus: Selection? { desk.selection }
-    private var dashboard: Bool { desk.panel.rawValue >= 4 }
+    private var controlPanel: Bool { desk.panel.rawValue >= Panel.overview.rawValue }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,19 +106,33 @@ struct Workspace: View {
             }.onEnded { _ in dragging = nil })
     }
 
-    private var bar: some View {
-        HStack(spacing: 5) {
-            ForEach(Panel.allCases, id: \.self) { panel in
+    private func openPanel(_ panel: Panel) {
+        desk.panel = panel
+        desk.refresh()
+    }
+
+    private func tabs(_ small: Bool) -> some View {
+        HStack(spacing: small ? 3 : 5) {
+            ForEach([Panel.dashboard] + Panel.allCases.filter { $0 != .dashboard }, id: \.self) { panel in
                 if panel == .overview { Divider().frame(height: 22) }
-                Button(panel.name(desk.en)) { desk.panel = panel; desk.refresh() }
-                    .buttonStyle(TabStyle(selected: panel == desk.panel))
+                Button(panel.name(desk.en)) { openPanel(panel) }
+                    .buttonStyle(TabStyle(selected: panel == desk.panel, small: small))
                     .accessibilityLabel(panel.name(desk.en))
                     .help(panel.hint(desk.en))
-                    .keyboardShortcut(KeyEquivalent(Character(String(panel.rawValue + 1))), modifiers: .option)
+                    .keyboardShortcut(KeyEquivalent(Character(String((panel.rawValue + 1) % 10))), modifiers: .option)
             }
         }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var bar: some View {
+        ViewThatFits(in: .horizontal) {
+            tabs(false)
+            tabs(true)
+            ScrollView(.horizontal) { tabs(true) }
+        }
         .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.horizontal, 52)
+        .padding(.horizontal, 40)
         .overlay(alignment: .trailing) {
             Button { show = true } label: { Image(systemName: "play.rectangle") }
                 .accessibilityLabel("Showbox")
@@ -196,6 +212,7 @@ struct Workspace: View {
         let names = Set(models.keys).union(accounts.keys).sorted()
         let query = desk.filter.trimmingCharacters(in:.whitespaces)
         return VStack(alignment:.leading) {
+            Text(t("Katalog","Catalog")).font(.headline)
             TextField(t("Anbieter, Modell oder Konto","Provider, model or account"),text:$desk.filter)
             Button(t("Alle Anbieter","All providers")) { desk.select(nil) }.buttonStyle(.link).help(t("Anbieterauswahl aufheben","Clear provider selection"))
             ScrollView {
@@ -259,7 +276,7 @@ struct Workspace: View {
                 }
                 quota
             } else {
-                Text(t("Katalog","Catalog")).font(.headline)
+                Text(t("Datenstand","Data status")).font(.headline)
                 facts(desk.status)
                 Text(t("Links Anbieter, Konto oder Modell auswählen, um Tarife und Limits zu sehen.","Select a provider, account or model for prices and limits.")).foregroundStyle(.secondary)
             }
@@ -270,12 +287,14 @@ struct Workspace: View {
         ScrollView {
             LazyVStack(alignment:.leading,spacing:12) {
                 HStack {
-                    Text(desk.panel.name(desk.en)).font(.title2.bold())
+                    Text(desk.panel.name(desk.en)).font(.title.bold())
+                    if desk.busy { ProgressView().controlSize(.small) }
                     Spacer()
-                    if !dashboard, let s = focus {
+                    if !controlPanel, let s = focus {
                         Button(s.provider + "  ×") { desk.select(nil) }.help(t("Anbieterauswahl aufheben","Clear provider selection"))
                     }
                 }
+                Text(desk.panel.hint(desk.en)).foregroundStyle(.secondary)
                 if !desk.failure.isEmpty { Text(desk.failure).foregroundStyle(.red) }
                 ForEach(desk.errors.keys.sorted(),id:\.self) { k in
                     Text(k + " · " + (desk.errors[k] ?? "")).foregroundStyle(.red)
@@ -285,13 +304,92 @@ struct Workspace: View {
                     HStack { facts(desk.result); Button { desk.result = [:] } label: { Image(systemName:"xmark") }.help(t("Meldung ausblenden","Dismiss message")) }
                 }
                 if desk.backend != nil {
-                    if dashboard { dashboardView } else { reports }
+                    if desk.panel == .dashboard { dailyBoard } else if controlPanel { controlView } else { reports }
                 } else if desk.failure.isEmpty { ProgressView() }
             }.padding(16).textSelection(.enabled)
         }.background(FamilyPalette.surface)
         // Each panel has its own lazy rows. Never recycle agent actions as provider controls.
         .id(desk.panel)
         .disabled(desk.writing)
+    }
+
+    private func metric(_ title: String, _ value: String, _ icon: String, _ target: Panel) -> some View {
+        Button { openPanel(target) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: icon).foregroundStyle(brand)
+                    Text(title).font(.subheadline.weight(.medium))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                }
+                Text(value).font(.title2.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+            }.surface().contentShape(Rectangle())
+        }.buttonStyle(.plain).help(target.name(desk.en) + " · " + target.hint(desk.en))
+    }
+
+    private var cards: [GridItem] { [GridItem(.adaptive(minimum: 285), spacing: 12, alignment: .top)] }
+
+    @ViewBuilder private var dailyBoard: some View {
+        let summary = control.obj("summary")
+        if !summary.isEmpty {
+            HStack {
+                Label(t("Heute","Today") + " · " + control.str("day"), systemImage: "calendar").font(.headline)
+                Spacer()
+                if summary.yes("frozen") {
+                    Button(t("Gesperrt · Übersicht öffnen","Frozen · Open overview")) { openPanel(.overview) }
+                        .help(Panel.overview.hint(desk.en))
+                }
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 10)], spacing: 10) {
+                metric(t("Ausgaben","Spending"), summary["usd"] is NSNumber ? "$" + summary.str("usd") : "—", "dollarsign.circle", .history)
+                metric(t("Aufrufe","Calls"), summary.str("calls"), "waveform.path.ecg", .overview)
+                metric(t("Geschützte Agenten","Protected agents"), summary.str("consumers_protected"), "shield", .agents)
+                metric(t("Fehler","Errors"), summary.str("errors"), "exclamationmark.triangle", .providers)
+            }
+            let notes = control.rows("attention")
+            if !notes.isEmpty {
+                Text(t("Hinweise","Attention")).font(.headline)
+                ForEach(notes.indices,id:\.self) { i in
+                    Label(notes[i].str("message"), systemImage: notes[i].str("level") == "ok" ? "info.circle" : "exclamationmark.triangle")
+                        .surface()
+                }
+            }
+        }
+        HStack {
+            Text("Budgets").font(.headline)
+            Spacer()
+            Button(t("Alle Budgets","All budgets")) { openPanel(.budget) }.help(Panel.budget.hint(desk.en))
+        }.padding(.top, 6)
+        if let budgets = data["budget"] as? [Row] {
+            if budgets.isEmpty { Text(t("Keine Budgets eingerichtet","No budgets configured")).foregroundStyle(.secondary) }
+            LazyVGrid(columns: cards, spacing: 12) {
+                ForEach(budgets.prefix(4).indices, id: \.self) { i in budgetCard(budgets[i]) }
+            }
+        }
+    }
+
+    private func budgetState(_ row: Row) -> String {
+        switch row.str("state") {
+        case "exceeded": return t("Limit erreicht","Limit reached")
+        case "warn": return t("Warnschwelle","Warning")
+        case "ok": return t("Im Rahmen","Within budget")
+        default: return row.str("state")
+        }
+    }
+
+    private func budgetCard(_ r: Row) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(r.str("scope") == "global" ? t("Gesamtbudget","Global budget") : r.str("scope_id")).font(.headline)
+            HStack {
+                Text([r.str("scope"), r.str("window")].joined(separator: " · ")).foregroundStyle(.secondary)
+                Spacer()
+                Text(budgetState(r)).font(.caption.bold()).foregroundStyle(r.str("state") == "exceeded" ? Color.red : Color.primary)
+            }
+            if let limit = r["limit_microusd"] as? Double, limit > 0, let used = r["used_at_least_microusd"] as? Double {
+                ProgressView(value:min(1,max(0,used/limit))).tint(used >= limit ? .red : brand)
+            }
+            values(r,["used_at_least_microusd","limit_microusd","unknown_events","mode"])
+        }.surface()
     }
 
     private var quota: some View {
@@ -305,7 +403,7 @@ struct Workspace: View {
         return VStack(alignment:.leading) {
             Text(id).font(.headline)
             if row.yes("known") {
-                facts(row,["remaining_microusd","remaining_lower_microusd","certain","snapshot_quality","as_of"])
+                values(row,["remaining_microusd","remaining_lower_microusd","certain","snapshot_quality","as_of"])
             } else { Text(t("Guthaben unbekannt","Credit unknown")).foregroundStyle(.secondary) }
         }
     }
@@ -319,17 +417,15 @@ struct Workspace: View {
         case .usage:
             let accounts = data.rows("accounts")
             if accounts.isEmpty { empty }
-            ForEach(accounts.indices,id:\.self) { i in credit(accounts[i].str("account_id")) }
+            LazyVGrid(columns: cards, spacing: 12) {
+                ForEach(accounts.indices,id:\.self) { i in credit(accounts[i].str("account_id")).surface() }
+            }
             if focus != nil { quota }
         case .budget:
             let rows = data.rows("budget")
             if rows.isEmpty { empty }
-            ForEach(rows.indices,id:\.self) { i in
-                let r = rows[i]
-                facts(r,["scope","scope_id","window","limit_microusd","used_at_least_microusd","unknown_events","state","mode"])
-                if let limit = r["limit_microusd"] as? Double, limit > 0, let used = r["used_at_least_microusd"] as? Double {
-                    ProgressView(value:min(1,max(0,used/limit))).tint(used >= limit ? .red : brand)
-                }
+            LazyVGrid(columns: cards, spacing: 12) {
+                ForEach(rows.indices,id:\.self) { i in budgetCard(rows[i]) }
             }
         case .compare:
             records(data.rows("providers"),["provider","events","firm_microusd","unknown_events","list_input_per_1M_usd"])
@@ -339,7 +435,7 @@ struct Workspace: View {
         }
     }
 
-    @ViewBuilder private var dashboardView: some View {
+    @ViewBuilder private var controlView: some View {
         switch desk.panel {
         case .overview:
             Text(control.str("headline")).font(.headline)
@@ -351,8 +447,16 @@ struct Workspace: View {
                 }.help(t("Nach Bestätigung wieder Anfragen zulassen","Resume admission after confirmation"))
             }
             Button(t("Agent schützen","Protect agent")) { editing = [:] }.help(t("Limits für einen neuen Agenten festlegen","Set limits for a new agent"))
-            facts(control.obj("protection_summary"))
-            facts(control.obj("summary"))
+            LazyVGrid(columns: cards, spacing: 12) {
+                VStack(alignment: .leading) {
+                    Text(t("Schutz","Protection")).font(.headline)
+                    values(control.obj("protection_summary"), [])
+                }.surface()
+                VStack(alignment: .leading) {
+                    Text(t("Betrieb","Operations")).font(.headline)
+                    values(control.obj("summary"), [])
+                }.surface()
+            }
             ForEach(["attention","activity","recent_denies","discovered_agents"],id:\.self) { name in
                 if !control.rows(name).isEmpty {
                     Text(label(name)).font(.headline)
@@ -363,32 +467,37 @@ struct Workspace: View {
         case .agents:
             Button(t("Agent schützen","Protect agent")) { editing = [:] }.help(t("Limits für einen neuen Agenten festlegen","Set limits for a new agent"))
             let agents = control.rows("consumers")
-            ForEach(agents.indices,id:\.self) { i in
-                VStack(alignment: .leading, spacing: 10) {
-                    let agent = agents[i]
-                    let name = agent.str("consumer")
-                    HStack {
+            if agents.isEmpty { empty }
+            LazyVGrid(columns: cards, spacing: 12) {
+                ForEach(agents.indices,id:\.self) { i in
+                    VStack(alignment: .leading, spacing: 10) {
+                        let agent = agents[i]
+                        let name = agent.str("consumer")
                         Text(name).font(.headline)
-                        Spacer()
-                        Button(t("Limits bearbeiten","Edit limits")) { editing = agent }.help(t("Geld- und Aufruflimits bearbeiten","Edit spending and request limits"))
-                        Button(t("Schleifentest","Loop test")) {
-                            desk.change = Change(title:t("Test für \(name) mit 999 Werkzeugaufrufen simulieren? Kann eine echte, kostenpflichtige Anfrage auslösen.","Test \(name) with 999 estimated tool calls? May trigger a paid provider request."),
-                                path:"invoke",body:["provider":"opencode_zen","op":"chat","tool_calls_est":999,"tokens_est":10,
-                                "arguments":["message":"ui loop test"],"agent_id":name,"request_class":"interactive"],consumer:name)
-                        }.help(t("Schleifenschutz testen. Nach Bestätigung sind Kosten möglich.","Test loop protection. Charges may apply after confirmation."))
-                    }
-                    facts(agent,["protected","status","usd","remaining_usd"] + Protection.fields)
-                    DisclosureGroup(t("Alle Details","All details")) { facts(agent) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
+                        HStack {
+                            Button(t("Limits bearbeiten","Edit limits")) { editing = agent }.help(t("Geld- und Aufruflimits bearbeiten","Edit spending and request limits"))
+                            Button(t("Schleifentest","Loop test")) {
+                                desk.change = Change(title:t("Test für \(name) mit 999 Werkzeugaufrufen simulieren? Kann eine echte, kostenpflichtige Anfrage auslösen.","Test \(name) with 999 estimated tool calls? May trigger a paid provider request."),
+                                    path:"invoke",body:["provider":"opencode_zen","op":"chat","tool_calls_est":999,"tokens_est":10,
+                                    "arguments":["message":"ui loop test"],"agent_id":name,"request_class":"interactive"],consumer:name)
+                            }.help(t("Schleifenschutz testen. Nach Bestätigung sind Kosten möglich.","Test loop protection. Charges may apply after confirmation."))
+                        }
+                        values(agent,["protected","status","usd","remaining_usd"] + Protection.fields)
+                        DisclosureGroup(t("Alle Details","All details")) { facts(agent) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
+                    }.surface()
                 }
             }
         case .providers:
             let providers = control.rows("providers")
-            ForEach(providers.indices,id:\.self) { i in
-                VStack(alignment: .leading, spacing: 10) {
-                    let row = providers[i]
-                    Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.buttonStyle(.link).help(t("Anbieterdetails öffnen","Open provider details"))
-                    facts(row,["enabled","status","success_rate","latency_ms_avg","usd","circuit"])
-                    DisclosureGroup("Details") { facts(row) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
+            if providers.isEmpty { empty }
+            LazyVGrid(columns: cards, spacing: 12) {
+                ForEach(providers.indices,id:\.self) { i in
+                    VStack(alignment: .leading, spacing: 10) {
+                        let row = providers[i]
+                        Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.font(.headline).buttonStyle(.link).help(t("Anbieterdetails öffnen","Open provider details"))
+                        values(row,["enabled","status","success_rate","latency_ms_avg","usd","circuit"])
+                        DisclosureGroup("Details") { facts(row) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
+                    }.surface()
                 }
             }
         case .proof:
@@ -400,8 +509,11 @@ struct Workspace: View {
                 }.disabled(provider.isEmpty).help(t("Acht Testanfragen nach Bestätigung. Kosten möglich.","Send eight requests after confirmation. Charges may apply."))
             }
             Button(t("Zertifikat aktualisieren","Refresh certificate")) { desk.refresh() }.help(t("Aktuellen Prüfnachweis neu laden","Reload the latest test certificate"))
+            Text(t("Prüfnachweis","Certificate")).font(.headline)
             facts(data.obj("certificate"))
+            Text(t("Belastbarkeit","Resilience")).font(.headline)
             facts(control.obj("resilience"))
+            Text(t("Ausfalltest","Failure test")).font(.headline)
             facts(control.obj("chaos"))
         case .audit:
             Toggle(t("Nur abgelehnte Anfragen","Denied only"),isOn:$desk.denied).onChange(of:desk.denied) { _ in desk.refresh() }.help(t("Protokoll auf Ablehnungen einschränken","Filter the log to rejected requests"))
@@ -418,7 +530,25 @@ struct Workspace: View {
     }
     @ViewBuilder private func records(_ rows:[Row], _ keys:[String] = []) -> some View {
         if rows.isEmpty { empty }
-        ForEach(rows.indices,id:\.self) { index in facts(rows[index],keys) }
+        LazyVGrid(columns: cards, spacing: 12) {
+            ForEach(rows.indices,id:\.self) { index in
+                let row = rows[index]
+                let lead = keys.first ?? "event"
+                if row[lead] is String {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(row.str(lead)).font(.headline)
+                        values(row, (keys.isEmpty ? row.keys.sorted() : keys).filter { $0 != lead })
+                    }.surface()
+                } else { facts(row,keys) }
+            }
+        }
+    }
+    private func display(_ row: Row, _ field: String) -> String {
+        if field.hasSuffix("_microusd") { return row.money(field) }
+        if field == "success_rate", let rate = row[field] as? Double {
+            return rate.formatted(.percent.precision(.fractionLength(0...1)))
+        }
+        return row.str(field)
     }
     private func label(_ key:String) -> String {
         if expert { return key }
@@ -427,6 +557,10 @@ struct Workspace: View {
         return name.replacingOccurrences(of:"_",with:" ").capitalized
     }
     private static let labels = [
+        "consumers_protected":"Geschützte Agenten","consumers_pressure":"Agenten am Limit","admit_denies":"Ablehnungen",
+        "latency_ms_avg":"Mittlere Latenz (ms)","circuit":"Schutzschalter","scope_id":"Geltungsbereich","limit":"Limit",
+        "loop_stops":"Schleifen gestoppt","failovers_seen":"Ausweichrouten","agent_protection_blocks":"Schutzstopps",
+        "resilience_score":"Belastbarkeit","providers_degraded":"Eingeschränkte Anbieter","circuits_open":"Offene Schutzschalter",
         "provider":"Anbieter","model_id":"Modell","model":"Modell","events":"Ereignisse","period":"Zeitraum",
         "firm":"Belegt","estimated":"Geschätzt","unknown_events":"Unbekannt","unknown_floor":"Mindestens",
         "component":"Komponente","variant":"Variante","amount":"Betrag","currency":"Währung","unit":"Einheit",
@@ -445,6 +579,9 @@ struct Workspace: View {
         "usd_spent_today":"Heute (USD)","score":"Bewertung","message":"Meldung","reason":"Grund","event":"Ereignis"
     ]
     private func facts(_ row:Row, _ keys:[String] = []) -> some View {
+        Group { if !row.isEmpty { values(row,keys).surface() } }
+    }
+    private func values(_ row:Row, _ keys:[String]) -> some View {
         let fields = (keys.isEmpty ? row.keys.sorted() : keys).filter { row[$0] != nil }
         return Group {
             if !fields.isEmpty {
@@ -456,12 +593,12 @@ struct Workspace: View {
                             DisclosureGroup(label(field) + " · \(list.count)") { AnyView(records(list)) }.help(t("Einzelheiten ein- oder ausblenden","Show or hide details"))
                         } else {
                             LabeledContent(label(field)) {
-                                Text(field.hasSuffix("_microusd") ? row.money(field) : row.str(field))
+                                Text(display(row,field))
                                     .monospacedDigit().multilineTextAlignment(.trailing).foregroundStyle(.primary)
                             }
                         }
                     }
-                }.font(.system(size:12)).surface()
+                }.font(.system(size:12))
             }
         }
     }
