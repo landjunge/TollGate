@@ -10,7 +10,7 @@
           "name": "Dashboard",
           "zweck": "Ausgaben, Aufrufe, Schutz und Fehler für heute prüfen.",
           "bedienung": "Mit ⌥0 öffnen. Eine Kennzahl anklicken, um den zugehörigen Bereich zu öffnen.",
-          "ergebnis": "Hinweise und Budgetstände erscheinen neben den Tageswerten. Ein Strich bedeutet, dass ein Wert fehlt."
+          "ergebnis": "Tageslimits der Agenten und Abrechnungsbudgets sind getrennt aufgeführt. Ein Strich bedeutet, dass ein Wert fehlt."
         },
         {
           "name": "Kosten",

@@ -277,7 +277,9 @@ struct Workspace: View {
                 quota
             } else {
                 Text(t("Datenstand","Data status")).font(.headline)
-                facts(desk.status)
+                facts(desk.status,["models","prices","rev","synced","last_ok_at","stale_warning"])
+                DisclosureGroup(t("Technische Details","Technical details")) { facts(desk.status) }
+                    .help(t("Alle Katalogdaten ein- oder ausblenden","Show or hide all catalog data"))
                 Text(t("Links Anbieter, Konto oder Modell auswählen, um Tarife und Limits zu sehen.","Select a provider, account or model for prices and limits.")).foregroundStyle(.secondary)
             }
         }
@@ -323,11 +325,34 @@ struct Workspace: View {
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
                 }
                 Text(value).font(.title2.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-            }.surface().contentShape(Rectangle())
+            }.surface().frame(minWidth: 168).contentShape(Rectangle())
         }.buttonStyle(.plain).help(target.name(desk.en) + " · " + target.hint(desk.en))
     }
 
     private var cards: [GridItem] { [GridItem(.adaptive(minimum: 285), spacing: 12, alignment: .top)] }
+
+    @ViewBuilder private func metrics(_ summary: Row) -> some View {
+        metric(t("Ausgaben","Spending"), summary["usd"] is NSNumber ? "$" + summary.str("usd") : "—", "dollarsign.circle", .history)
+        metric(t("Aufrufe","Calls"), summary.str("calls"), "waveform.path.ecg", .overview)
+        metric(t("Geschützte Agenten","Protected agents"), summary.str("consumers_protected"), "shield", .agents)
+        metric(t("Fehler","Errors"), summary.str("errors"), "exclamationmark.triangle", .providers)
+    }
+
+    private func limitSummary(_ agent: Row) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Text(agent.str("consumer")).font(.headline)
+                Spacer()
+                if agent.yes("protected") { Image(systemName: "checkmark.shield").foregroundStyle(brand) }
+            }
+            if let limit = agent["max_usd_day"] as? Double, limit > 0, let used = agent["usd"] as? Double {
+                Text("$" + agent.str("usd") + t(" von $"," of $") + agent.str("max_usd_day")).monospacedDigit()
+                ProgressView(value: min(1,max(0,used/limit))).tint(used >= limit ? .red : brand)
+            } else {
+                Text(t("Kein Tagesbetrag verfügbar","Daily amount unavailable")).foregroundStyle(.secondary)
+            }
+        }.surface()
+    }
 
     @ViewBuilder private var dailyBoard: some View {
         let summary = control.obj("summary")
@@ -340,12 +365,11 @@ struct Workspace: View {
                         .help(Panel.overview.hint(desk.en))
                 }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 10)], spacing: 10) {
-                metric(t("Ausgaben","Spending"), summary["usd"] is NSNumber ? "$" + summary.str("usd") : "—", "dollarsign.circle", .history)
-                metric(t("Aufrufe","Calls"), summary.str("calls"), "waveform.path.ecg", .overview)
-                metric(t("Geschützte Agenten","Protected agents"), summary.str("consumers_protected"), "shield", .agents)
-                metric(t("Fehler","Errors"), summary.str("errors"), "exclamationmark.triangle", .providers)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { metrics(summary) }
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) { metrics(summary) }
             }
+
             let notes = control.rows("attention")
             if !notes.isEmpty {
                 Text(t("Hinweise","Attention")).font(.headline)
@@ -356,14 +380,21 @@ struct Workspace: View {
             }
         }
         HStack {
-            Text("Budgets").font(.headline)
+            Text(t("Abrechnungsbudgets","Accounting budgets")).font(.headline)
             Spacer()
             Button(t("Alle Budgets","All budgets")) { openPanel(.budget) }.help(Panel.budget.hint(desk.en))
         }.padding(.top, 6)
         if let budgets = data["budget"] as? [Row] {
-            if budgets.isEmpty { Text(t("Keine Budgets eingerichtet","No budgets configured")).foregroundStyle(.secondary) }
+            if budgets.isEmpty { Text(t("Keine Abrechnungsbudgets eingerichtet","No budgets configured")).foregroundStyle(.secondary) }
             LazyVGrid(columns: cards, spacing: 12) {
                 ForEach(budgets.prefix(4).indices, id: \.self) { i in budgetCard(budgets[i]) }
+            }
+        }
+        let agents = control.rows("consumers")
+        if !agents.isEmpty {
+            Text(t("Tageslimits der Agenten","Agent daily limits")).font(.headline).padding(.top, 6)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 192), spacing: 10)], spacing: 10) {
+                ForEach(agents.indices, id: \.self) { i in limitSummary(agents[i]) }
             }
         }
     }
@@ -544,6 +575,10 @@ struct Workspace: View {
         }
     }
     private func display(_ row: Row, _ field: String) -> String {
+        if !expert, field.hasSuffix("_at"), let stamp = row[field] as? String,
+           let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(stamp) {
+            return date.formatted(date: .numeric, time: .shortened)
+        }
         if field.hasSuffix("_microusd") { return row.money(field) }
         if field == "success_rate", let rate = row[field] as? Double {
             return rate.formatted(.percent.precision(.fractionLength(0...1)))
