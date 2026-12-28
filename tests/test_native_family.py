@@ -305,7 +305,7 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     root = tmp_path / "source"
     native = root / "native/macos"
     native.mkdir(parents=True)
-    for name in ("Info.plist", "backend_host.py", "KirOS.png"):
+    for name in ("Info.plist", "backend_host.py", "KirOS.png", "Help.json"):
         shutil.copy2(NATIVE / name, native / name)
     (root / "src/tollgate").mkdir(parents=True)
     shutil.copytree(ROOT / "src/tollgate/static/np", root / "src/tollgate/static/np")
@@ -892,3 +892,20 @@ import Foundation
     subprocess.run(["swiftc", "-parse-as-library", NATIVE / "FamilySwitch.swift", NATIVE / "NativeBackend.swift",
                     NATIVE / "Desk.swift", fixture, "-o", binary], check=True, timeout=240)
     subprocess.run([binary], check=True, timeout=30)
+
+
+def test_native_help_matches_controls():
+    import re
+    guide = json.loads((NATIVE / "Help.json").read_text())
+    entries = [item for group in guide["gruppen"] for item in group["eintraege"]]
+    for entry in entries:
+        assert all(entry[field].strip() for field in ("name", "zweck", "bedienung", "ergebnis"))
+    names = {item["name"] for item in entries}
+    for panel in ("Kosten", "Verbrauch", "Budgets", "Vergleich", "Übersicht", "Agenten",
+                  "Anbieter", "Belastbarkeit", "Audit", "Schleifentest", "Ausfall testen"):
+        assert panel in names
+    for filename in ("Workspace.swift", "Showbox.swift"):
+        source = (NATIVE / filename).read_text()
+        # A new button needs its own help, not just a hint on a later neighbour.
+        for button in re.split(r"\bButton(?=[ (])", source)[1:]:
+            assert ".help(" in "\n".join(button.splitlines()[:12]), button[:90]

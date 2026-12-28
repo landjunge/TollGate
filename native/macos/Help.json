@@ -1,0 +1,156 @@
+{
+  "stand": "SwiftUI 1.0.12",
+  "quelle": "TollGate für macOS",
+  "kurz": "Zeige auf einen Schalter oder suche hier nach seinem Namen.",
+  "gruppen": [
+    {
+      "titel": "TollGate",
+      "eintraege": [
+        {
+          "name": "Kosten",
+          "zweck": "Kosten je Anbieter ansehen.",
+          "bedienung": "Tag oder Monat auswählen.",
+          "ergebnis": "Feste, geschätzte und unbekannte Kosten sind getrennt."
+        },
+        {
+          "name": "Verbrauch",
+          "zweck": "Kontostand und Kontingente prüfen.",
+          "bedienung": "Links ein Konto auswählen.",
+          "ergebnis": "Fehlende Guthabeninformationen bleiben als unbekannt markiert."
+        },
+        {
+          "name": "Budgets",
+          "zweck": "Ausgaben mit gesetzten Grenzen vergleichen.",
+          "bedienung": "Budgets öffnen und den Zeitraum der Regel prüfen.",
+          "ergebnis": "Du siehst Warnungen und die bisher erfassten Kosten. Agentenlimits stehen unter Agenten."
+        },
+        {
+          "name": "Vergleich",
+          "zweck": "Anbieter und Modelle vergleichen.",
+          "bedienung": "Vergleich öffnen.",
+          "ergebnis": "TollGate zeigt Kosten je Erfolg und Erfolgsraten, soweit erfasst."
+        },
+        {
+          "name": "Übersicht",
+          "zweck": "Schutzstatus und letzte Aktivitäten prüfen.",
+          "bedienung": "Übersicht öffnen.",
+          "ergebnis": "Du siehst auch eine aktive Sperre."
+        },
+        {
+          "name": "Agenten",
+          "zweck": "Einzelne Agenten prüfen.",
+          "bedienung": "Agenten öffnen und Alle Details wählen.",
+          "ergebnis": "Die Limits und der erfasste Verbrauch erscheinen."
+        },
+        {
+          "name": "Anbieter",
+          "zweck": "Verfügbarkeit und Antwortzeiten prüfen.",
+          "bedienung": "Den Anbieternamen anklicken.",
+          "ergebnis": "Die rechte Seitenleiste zeigt die Details."
+        },
+        {
+          "name": "Belastbarkeit",
+          "zweck": "Nachweise zum Ausfallschutz lesen.",
+          "bedienung": "Zertifikat aktualisieren anklicken.",
+          "ergebnis": "TollGate lädt den aktuellen Nachweis ohne Ausfalltest."
+        },
+        {
+          "name": "Audit",
+          "zweck": "Ereignisse prüfen.",
+          "bedienung": "Nur abgelehnte Anfragen aktivieren.",
+          "ergebnis": "Das Protokoll zeigt nur Ablehnungen."
+        },
+        {
+          "name": "Agent schützen · Limits bearbeiten",
+          "zweck": "Anfragen und Ausgaben begrenzen.",
+          "bedienung": "Für neue Agenten einen Namen und mindestens ein positives Limit eintragen. Speichern und mit OK bestätigen.",
+          "ergebnis": "Abbrechen verwirft die Eingabe. Leere Felder können beim Bearbeiten Limits entfernen."
+        },
+        {
+          "name": "Schleifentest",
+          "zweck": "Schutz vor zu vielen Werkzeugaufrufen prüfen.",
+          "bedienung": "Erst die Warnung lesen. Bestätigen kann eine kostenpflichtige Anfrage auslösen.",
+          "ergebnis": "Abbrechen verhindert den Versand."
+        },
+        {
+          "name": "Ausfall testen",
+          "zweck": "Reaktion auf einen Anbieterausfall prüfen.",
+          "bedienung": "Anbieter eintragen und die Warnung lesen.",
+          "ergebnis": "Bestätigen startet acht Testanfragen. Kosten sind möglich. Abbrechen sendet nichts."
+        },
+        {
+          "name": "Sperre aufheben",
+          "zweck": "Anfragen wieder zulassen.",
+          "bedienung": "Nur bei gewollter Freigabe bestätigen.",
+          "ergebnis": "Andere Schutzregeln bleiben aktiv."
+        },
+        {
+          "name": "Alle Anbieter · ×",
+          "zweck": "Anbieterauswahl zurücksetzen.",
+          "bedienung": "Links Alle Anbieter oder beim Anbieter das Kreuz wählen.",
+          "ergebnis": "Die Auswahl wird aufgehoben. Das Kreuz an einer Meldung blendet nur die Meldung aus."
+        },
+        {
+          "name": "Abgleichen · Neu laden",
+          "zweck": "Preise und Modelle aktuell halten.",
+          "bedienung": "Unten Abgleichen für den Server wählen. Der Kreispfeil oben lädt lokale Daten.",
+          "ergebnis": "Die Fußzeile zeigt die Katalogrevision und das Alter des letzten Abgleichs."
+        },
+        {
+          "name": "KiraBridge · ThreadDesk · 4AllPass · TollGate · Agent Authority · KirOS",
+          "zweck": "Family-App wählen.",
+          "bedienung": "Symbol oder Namen oben anklicken.",
+          "ergebnis": "Das zugehörige Programm kommt nach vorn. TollGate ist die aktuelle App."
+        },
+        {
+          "name": "Fenstermagnet · Seitenleisten",
+          "zweck": "Fenster und Seitenbereiche steuern.",
+          "bedienung": "Magnet in der Titelleiste oder links und rechts die Schalter für Anbieter und Details verwenden.",
+          "ergebnis": "Der Magnet koppelt die Family-Fenster. Die Seitenschalter verändern die Ansicht."
+        },
+        {
+          "name": "Einstellungen · Layout zurücksetzen",
+          "zweck": "Sprache, Expertenansicht und Showbox einstellen.",
+          "bedienung": "Zahnrad öffnen. Layout zurücksetzen stellt die Standardansicht wieder her.",
+          "ergebnis": "OK übernimmt die Einstellungen. Der Consumer-Schlüssel gilt nur für die Sitzung."
+        },
+        {
+          "name": "GitHub · Website · API",
+          "zweck": "Dokumentation aufrufen.",
+          "bedienung": "In den Einstellungen einen Link wählen.",
+          "ergebnis": "GitHub und Website öffnen externe Seiten. API öffnet die lokale Dokumentation."
+        },
+        {
+          "name": "Showbox · Schließen",
+          "zweck": "Hilfe oder Medien öffnen.",
+          "bedienung": "Das Wiedergabesymbol rechts oder Showbox in einer Seitenleiste wählen.",
+          "ergebnis": "Schließen führt zurück zum Arbeitsbereich."
+        },
+        {
+          "name": "Hilfe · Aktivhilfe",
+          "zweck": "Bedienelemente finden.",
+          "bedienung": "Einen Begriff eingeben und bei aktiver Hilfe auf einen Eintrag zeigen.",
+          "ergebnis": "Die Bedienung und das Ergebnis erscheinen."
+        },
+        {
+          "name": "Story · Filme",
+          "zweck": "Eine Geschichte oder einen Film ansehen.",
+          "bedienung": "Kapitel und Thema wählen. Start, Pause, vorherige und nächste Frage oder Film nutzen.",
+          "ergebnis": "Next Show wechselt das Thema. Shuffle mischt die Reihenfolge. Autoplay setzt die Wiedergabe fort."
+        },
+        {
+          "name": "Programm · ZIP importieren · Aktualisieren",
+          "zweck": "Eine Kampagne wählen.",
+          "bedienung": "Seite und Kampagne einstellen, ein Archiv importieren oder die Liste aktualisieren.",
+          "ergebnis": "Abspielen und Anhalten steuern den Ablauf. Stoppen setzt ihn zurück. Ton lässt sich ein- und ausschalten."
+        },
+        {
+          "name": "News · Extras",
+          "zweck": "Quellen und Zusatzfunktionen öffnen.",
+          "bedienung": "Eine Quelle wählen, eigene MP3 abspielen oder Wetter Berlin abrufen.",
+          "ergebnis": "Die MP3 bleibt lokal. Die Wetterabfrage kontaktiert Open-Meteo."
+        }
+      ]
+    }
+  ]
+}
