@@ -17,10 +17,10 @@ extension Dictionary where Key == String, Value == Any {
 }
 
 enum Panel: Int, CaseIterable {
-    case history, usage, budget, compare, overview, agents, providers, proof, audit
+    case history, usage, budget, compare, overview, agents, providers, proof, audit, dashboard
     func name(_ en: Bool) -> String {
-        let labels = en ? ["Costs","Usage","Budgets","Compare","Overview","Agents","Providers","Resilience","Audit"]
-            : ["Kosten","Verbrauch","Budgets","Vergleich","Übersicht","Agenten","Anbieter","Belastbarkeit","Audit"]
+        let labels = en ? ["Costs","Usage","Budgets","Compare","Overview","Agents","Providers","Resilience","Audit","Dashboard"]
+            : ["Kosten","Verbrauch","Budgets","Vergleich","Übersicht","Agenten","Anbieter","Belastbarkeit","Audit","Dashboard"]
         return labels[rawValue]
     }
 }
@@ -67,7 +67,7 @@ final class Desk: ObservableObject {
     @AppStorage("tg.showLeft") var showLeft = true
     @AppStorage("tg.showRight") var showRight = true
     @AppStorage("tg.languageEN") var en = Locale.preferredLanguages.first?.hasPrefix("de") != true
-    @AppStorage("tg.panel") var panel = Panel.history
+    @AppStorage("tg.panel") var panel = Panel.dashboard
     @AppStorage("tg.month") var month = false
     @Published var denied = false
     var key = ""
@@ -164,6 +164,9 @@ final class Desk: ObservableObject {
             var query = ["group":month ? "month" : "day"]
             query["provider"] = selected?.provider
             routes["history"] = Self.route("accounting/report/history",query)
+        case .dashboard:
+            routes["control"] = "control"
+            routes["budget"] = "accounting/budget"
         case .budget: routes["budget"] = "accounting/budget"
         case .compare:
             routes["providers"] = "accounting/report/providers"

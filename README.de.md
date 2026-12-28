@@ -68,6 +68,8 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 
 ## Funktionen und Stand
 
+Die macOS-Quellversion bietet ein Dashboard (⌥0) mit Tageskosten, Aufrufen, geschützten Agenten, Fehlern und Budgetständen. Ein Klick auf eine Kennzahl öffnet den passenden Bereich. Die neun bisherigen Ansichten (⌥1 bis ⌥9) behalten ihre Kürzel und gruppieren zusammengehörige Daten in Karten.
+
 Im Quellstand bieten die Showboxen neben den Kampagnen die Reiter Filme (jede Minute eine zufällige Demo: allgemeine und eigene der App), Hilfe, News und Extras. Veröffentlichte Installer enthalten das noch nicht.
 
 Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden werden. Nur eine zulässige, nachweislich unversandte Ablehnung erlaubt einen eindeutigen Folgeversuch. Der Katalogdienst allein gibt keine kostenpflichtigen Anfragen frei.

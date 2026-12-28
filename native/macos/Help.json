@@ -7,6 +7,12 @@
       "titel": "TollGate",
       "eintraege": [
         {
+          "name": "Dashboard",
+          "zweck": "Ausgaben, Aufrufe, Schutz und Fehler für heute prüfen.",
+          "bedienung": "Mit ⌥0 öffnen. Eine Kennzahl anklicken, um den zugehörigen Bereich zu öffnen.",
+          "ergebnis": "Tageslimits der Agenten und Abrechnungsbudgets sind getrennt aufgeführt. Ein Strich bedeutet, dass ein Wert fehlt."
+        },
+        {
           "name": "Kosten",
           "zweck": "Kosten je Anbieter ansehen.",
           "bedienung": "Tag oder Monat auswählen.",
