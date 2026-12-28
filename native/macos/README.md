@@ -1,24 +1,20 @@
 # TollGate macOS candidate / macOS-Kandidat
 
 DE: Entwicklungsstand, keine produktive Installation oder native Fünf-App-Abnahme.
-Der Host zeigt das bestehende Dashboard; bestehende Budget-, Stop-, Provider- und
+Der Desktop verwendet SwiftUI für Arbeitsbereich, Dashboard und Showbox. Bestehende Budget-, Stop-, Provider- und
 Auth-Verträge bleiben maßgeblich. Er vergibt keine zusätzlichen Rechte.
 
 Der Host reserviert einen Listener ausschließlich auf `127.0.0.1` und übergibt ihn
 seinem eigenen Python-Kind über fd 0. Er lädt erst nach bestätigtem Kind-PID und
 frischem Nonce. Es gibt keine Übernahme eines fremden Servers. Close verbirgt das
-Fenster und erhält Backend/Zustand; Quit beendet nur das eigene Kind. Die
-WK-Bridge verlangt die eigene WebView, Mainframe, aktuellen Dokument-Origin und
-exakten Port. Navigation ist an denselben Origin gebunden. Aus dem Web kommen
-nur `requestId` und Katalog-ID, niemals Pfad, URL, PID oder argv.
+Fenster und erhält Backend/Zustand; Quit beendet nur das eigene Kind.
 
-Der Startbeleg von `GET /_native/ready` enthält Start-Nonce und Kind-PID.
-Der Host gleicht beides mit seinem laufenden Kind und der exakten Loopback-URL
-ab. Für eine spätere Family-Anbindung sind die bestätigte TollGate-Origin und
-`/dashboard?embed=1` als Hauptdokument die Anzeigegrenze. TollGate behält
-die Consumer-Anmeldung. Start und Anbindung einer laufenden Instanz durch
-einen anderen Host brauchen noch einen eigenen TollGate-Vertrag. Die
-gebündelten Bootstrap-Aufrufe bleiben Teil des TollGate-Hosts.
+Die SwiftUI-Ansichten lesen die vorhandene lokale API. Der Schlüssel bleibt im
+Speicher der Sitzung. Weiterleitungen sind gesperrt. Die Anzeige Server bezieht
+sich auf den letzten Katalogabgleich. Der Fenstermagnet bleibt in der Mitte der
+nativen Symbolleiste. Die sechs Produktschalter verwenden die vorhandene
+Fenstersteuerung. Kopf und Showbox basieren auf ThreadDesk PR 189 (4a255db).
+Die Browseransichten und der fensterlose Family-Start bleiben separat verfügbar.
 
 Das Python-Kind hält während seiner gesamten Laufzeit eine exklusive Sperre
 für den kanonischen `User/`-Ordner. Ein zweiter nativer Start mit denselben
@@ -29,17 +25,6 @@ Der Entwicklungsquellstand bietet einen fensterlosen Start über das geprüfte
 TollGate-Executable und zwei geerbte Pipes. Ein belegter Datenordner bleibt in
 der bestehenden Instanz. Der KiraBridge-Host und die sichere Anbindung einer
 bereits gestarteten Instanz sind eigenständige Integrationsschritte.
-
-Ein Familienwechsel verwendet die feste installierte KiraBridge-CLI. Das IPC
-läuft außerhalb des MainActor, leert beide Pipes mit je 64 KiB Grenze und wartet
-höchstens 30,5 Sekunden plus kurzer Kindbereinigung. Nur ein Versuch ist aktiv;
-UNKNOWN bleibt gesperrt, ohne automatischen Retry oder neuen Brokerstart. Ein
-Erfolg benötigt Exit 0, echtes JSON-Bool, passendes Ziel, genau ein sichtbares
-Familienfenster und endliche positive äußere Maße. Bekannte Ablehnungen benötigen
-Exit 2, Fehlercode und explizit `execution_outcome_unknown: false`. Andere oder
-widersprüchliche Ergebnisse bleiben UNKNOWN. Dokumentwechsel erhalten keine
-veralteten Callbacks. Das kanonische Modul 1.2.2 erhält 31 Sekunden für das native
-Resultat; seine Peer-Prüfung bleibt davon getrennt.
 
 ## Voraussetzungen und Build
 
@@ -67,7 +52,7 @@ die Auswahl. Der Host prüft die Python-Voraussetzungen beim Start im Zielkonto.
 Für die anderen Modi erfolgt zusätzlich die bestehende Importprüfung beim
 Build. Der Builder installiert keine Abhängigkeiten.
 
-Außerdem: ein Intel-Mac (x86_64, Ziel macOS 13+), Swift/Cocoa/WebKit und die vorhandene originale `TollGate.icns`.
+Außerdem: ein Intel-Mac (x86_64, Ziel macOS 13+), Swift/SwiftUI/AppKit und die vorhandene originale `TollGate.icns`.
 Beispiel (alle Pfade müssen bereits passend vorhanden sein):
 
 ```sh
@@ -170,15 +155,10 @@ authorization stay on that origin. The private bootstrap flags above are used by
 the bundled TollGate host. Directly calling those files from another installed
 product or attaching to a port discovered by scanning has no supported contract.
 
-Native messages require the owned WebView, main frame and exact current loopback
-origin/port. Navigation uses the same binding. The page supplies only request ID
-and catalog ID; the native host owns all CLI arguments and its caller PID. IPC
-runs off the main thread, drains both bounded pipes, permits one in-flight switch
-and has a 30.5-second deadline plus short child cleanup. UNKNOWN never retries and
-blocks later requests. Strict receipts require real booleans, matching target,
-exit status, one visible window and finite positive outer bounds. Navigation
-invalidates callbacks to the former document. Shared module 1.2.2 allows 31 seconds
-for native completion, separately from peer checks.
+SwiftUI owns the desktop workspace and dashboard. Its ephemeral client rejects
+redirects and keeps credentials in memory. Server status describes catalog sync.
+The Family header uses native window switching and the existing desktop magnet.
+The separate browser interface and headless helper retain their own contracts.
 
 The default build uses the explicit Python 3.11+ environment in `TOLLGATE_PYTHON`.
 That environment must be available at the same path on the target machine.

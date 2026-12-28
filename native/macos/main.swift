@@ -1,22 +1,17 @@
 // Native display host. No budget, stop, provider or OS-permission grants.
 import Cocoa
-@preconcurrency import WebKit
+import SwiftUI
 import Darwin
 import UniformTypeIdentifiers
 
 @MainActor
-final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, NSWindowDelegate, NSToolbarDelegate {
+final class TollGateHost: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarDelegate {
     var window: NSWindow!
-    var webView: WKWebView!
+    let desk = Desk()
     var backend: Process?
-    var origin: DashboardOrigin?
-    var documentGeneration = 0
     var terminating = false
-    let familyGate = FamilySwitchGate()
     private weak var magnetButton: NSButton?
-    private var workspaceItems: [NSToolbarItem] = []
     var magnet: FamilyWindowMagnet?
-    let contentController = WKUserContentController()
     var english: Bool { Locale.preferredLanguages.first?.hasPrefix("de") != true }
     func text(_ de: String, _ en: String) -> String { english ? en : de }
 
@@ -26,27 +21,15 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         menu.addItem(item)
         appMenu.addItem(withTitle: text("TollGate beenden", "Quit TollGate"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.submenu = appMenu; NSApp.mainMenu = menu
-        let configuration = WKWebViewConfiguration()
-        configuration.userContentController = contentController
-        contentController.add(self, name: "familySwitch")
-        contentController.add(self, name: "magnet")
-        contentController.addScriptMessageHandler(StoryChapter("tollgate") { [weak self] message in
-            guard let self, message.webView === self.webView, let origin = self.origin else { return false }
-            return origin.permitsMessage(mainFrame: message.frameInfo.isMainFrame,
-                scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
-                port: message.frameInfo.securityOrigin.port, frameURL: message.frameInfo.request.url,
-                documentURL: self.webView.url)
-        }, contentWorld: .page, name: "storyChapter")
-        contentController.addUserScript(WKUserScript(source: "window.__tgNative = true;",
-            injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        configuration.websiteDataStore = .nonPersistent()
-        configuration.applicationNameForUserAgent = "TollGateDesktop"
-        webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.uiDelegate = self; webView.navigationDelegate = self
+        let edit = NSMenuItem(), actions = NSMenu(title: "Edit")
+        menu.addItem(edit); edit.submenu = actions
+        for (name, action, key) in [("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")] {
+            actions.addItem(withTitle: name, action: NSSelectorFromString(action), keyEquivalent: key)
+        }
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "TollGate"
-        window.contentView = FamilyShell(content: webView)
+        window.contentView = NSHostingView(rootView: Workspace(desk: desk))
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.tabbingMode = .disallowed
@@ -59,10 +42,8 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         window.titleVisibility = .hidden
         let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? window.frame
         let available = window.contentRect(forFrameRect: area).size
-        window.setContentSize(FamilyLayout.startupSize(requested: NSSize(width: 1360, height: 780),
-                                                       available: available, divider: 1))
-        window.contentMinSize = NSSize(width: min(FamilyLayout.minWindowWidth, available.width),
-                                       height: min(FamilyLayout.minWindowHeight, available.height))
+        window.setContentSize(NSSize(width: min(1360, available.width), height: min(780, available.height)))
+        window.contentMinSize = NSSize(width: min(820, available.width), height: min(600, available.height))
         let initialFrame = FamilyWindowMagnet.centeredFrame(size: window.frame.size, in: area)
         let shared = FamilyWindowMagnet(window: window, initialFrame: initialFrame,
                                         hasPeers: FamilyWindowMagnet.hasRunningPeers())
@@ -72,10 +53,6 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         window.makeKeyAndOrderFront(nil)
         Task { await startBackendAndLoad() }
         NSApp.activate(ignoringOtherApps: true)
-    }
-
-    func applicationDidBecomeActive(_ notification: Notification) {
-        (window?.contentView as? FamilyShell)?.products.refreshInstallations()
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -116,20 +93,14 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
         }
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: item.label)
         item.toolTip = item.label
-        item.isEnabled = false
-        workspaceItems.append(item)
+        item.isEnabled = true
         return item
     }
 
     @objc private func toggleMagnet() { magnet?.toggle() }
-    @objc private func toggleLeft() { workspaceAction("document.getElementById('toggleLeft').click()") }
-    @objc private func toggleRight() { workspaceAction("document.getElementById('toggleRight').click()") }
-    @objc private func toggleSettings() { workspaceAction("document.querySelector('#settings summary').click()") }
-    private func workspaceAction(_ script: String) {
-        guard backend?.isRunning == true, origin?.permits(webView.url) == true,
-              webView.url?.path == "/workspace" else { return }
-        webView.evaluateJavaScript(script, completionHandler: nil)
-    }
+    @objc private func toggleLeft() { desk.toggle(left: true) }
+    @objc private func toggleRight() { desk.toggle(left: false) }
+    @objc private func toggleSettings() { desk.settings.toggle() }
 
     func startBackendAndLoad() async {
         guard let runtime = NativeBackendRuntime(resources: Bundle.main.resourceURL) else {
@@ -150,8 +121,8 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
             let owned = try runtime.launch(), process = owned.process
             backend = process
             if await owned.confirm(timeout: startupTimeout, whileWanted: { !self.terminating }) {
-                origin = DashboardOrigin(port: owned.port)
-                webView.load(URLRequest(url: URL(string: owned.origin + "/workspace")!))
+                desk.backend = owned
+                desk.refresh()
             } else if owned.dataInUse {
                 loadErrorPage(text("Eine andere native TollGate-Instanz verwendet diesen Datenordner.",
                                    "Another native TollGate instance is using this data folder."))
@@ -166,107 +137,23 @@ final class TollGateHost: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavig
             loadErrorPage(text("Backend konnte nicht gestartet werden.", "Backend could not be started."))
         }
     }
-    func loadErrorPage(_ text: String) {
-        origin = nil
-        // All messages above are fixed native strings, never provider/user data.
-        webView.loadHTMLString("<meta charset='utf-8'><p>\(text)</p>", baseURL: nil)
-    }
+    func loadErrorPage(_ text: String) { desk.failure = text }
 
-    /// The page learns the Magnet state only from the host; it can only ask for a toggle.
     func pushMagnetState() {
         let enabled = magnet?.state?.enabled == true
         magnetButton?.isEnabled = magnet?.state != nil
         magnetButton?.state = enabled ? .on : .off
-        magnetButton?.contentTintColor = enabled ? Palette.hex("7bdaa7") : .secondaryLabelColor
+        magnetButton?.contentTintColor = enabled ? NSColor.systemGreen : .secondaryLabelColor
         magnetButton?.toolTip = enabled ? text("Fenstermagnet ausschalten", "Disable window magnet")
                                         : text("Fenstermagnet einschalten", "Enable window magnet")
         magnetButton?.setAccessibilityLabel(text("Fenstermagnet", "Window magnet"))
-        guard backend?.isRunning == true, let origin, origin.permits(webView.url) else { return }
-        webView.evaluateJavaScript("window.__tgMagnet && window.__tgMagnet(\(enabled));", completionHandler: nil)
-    }
-    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
-        if view === webView {
-            for item in workspaceItems { item.isEnabled = view.url?.path == "/workspace" }
-            pushMagnetState()
-        }
-    }
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard controller === contentController, message.webView === webView,
-              message.name == "familySwitch" || message.name == "magnet",
-              backend?.isRunning == true, let origin,
-              origin.permitsMessage(mainFrame: message.frameInfo.isMainFrame,
-                scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
-                port: message.frameInfo.securityOrigin.port, frameURL: message.frameInfo.request.url, documentURL: webView.url)
-        else { return }
-        if message.name == "magnet" {
-            if let body = message.body as? [String: Any], Set(body.keys) == ["action"], body["action"] as? String == "toggle" {
-                magnet?.toggle()
-            }
-            return
-        }
-        guard let body = message.body as? [String: Any], Set(body.keys) == ["requestId", "appId"],
-              let requestId = body["requestId"] as? String,
-              requestId.range(of: "^[A-Za-z0-9_-]{1,128}$", options: .regularExpression) != nil,
-              let appId = body["appId"] as? String, FamilySwitch.isValidTarget(appId) else { return }
-        switch familyGate.begin(requestId) {
-        case .duplicate: return // do not resolve/overwrite the original in-flight request
-        case .busy: resolve(requestId, outcome: .failed); return
-        case .unknown: resolve(requestId, outcome: .uncertain); return
-        case .started: break
-        }
-        let generation = documentGeneration
-        Task {
-            let result = await NativeIPC.switchTarget(appId, sourcePid: ProcessInfo.processInfo.processIdentifier)
-            familyGate.finish(result)
-            // Never deliver a former document's receipt into its replacement.
-            guard generation == documentGeneration, backend?.isRunning == true,
-                  origin.permits(webView.url) else { return }
-            resolve(requestId, outcome: result)
-        }
-    }
-    func resolve(_ requestId: String, outcome: FamilySwitch.Outcome) {
-        guard let id = FamilySwitch.jsonString(requestId), let result = FamilySwitch.jsonString(outcome.rawValue) else { return }
-        webView.evaluateJavaScript("window.__tgFamilySwitchResolve && window.__tgFamilySwitchResolve(\(id), \(result));", completionHandler: nil)
-    }
-    func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if view === webView, origin == nil, action.request.url?.absoluteString == "about:blank" {
-            decisionHandler(.allow); return
-        }
-        // A click on a Showbox news source opens in the browser; this window stays on its own page.
-        if view === webView, origin != nil, action.targetFrame == nil, action.navigationType == .linkActivated,
-           let url = action.request.url, DashboardOrigin.isFamilySource(url) {
-            NSWorkspace.shared.open(url); decisionHandler(.cancel); return
-        }
-        guard view === webView, backend?.isRunning == true, let origin, action.targetFrame != nil,
-              origin.permits(action.request.url) else { decisionHandler(.cancel); return }
-        decisionHandler(.allow)
-    }
-    func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
-        guard view === webView, frame.isMainFrame, let origin, origin.permits(frame.request.url), let window
-        else { completionHandler(nil); return }
-        let dialog = NSOpenPanel()
-        dialog.allowedContentTypes = [.mp3]
-        dialog.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? dialog.urls : nil) }
-    }
-    func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-        if view === webView, origin == nil, response.response.url?.absoluteString == "about:blank" {
-            decisionHandler(.allow); return
-        }
-        guard view === webView, backend?.isRunning == true, let origin, origin.permits(response.response.url) else {
-            decisionHandler(.cancel); return
-        }
-        decisionHandler(.allow)
-    }
-    func webView(_ view: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        if view === webView { documentGeneration += 1 }
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         window?.makeKeyAndOrderFront(nil); return true
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool { sender.orderOut(nil); return false }
     func applicationWillTerminate(_ notification: Notification) {
-        terminating = true; origin = nil
+        terminating = true; desk.backend = nil
         if let backend, backend.isRunning { backend.terminate() }
     }
 }
@@ -311,49 +198,4 @@ MainActor.assumeIsolated {
     let app = NSApplication.shared
     app.delegate = host
     withExtendedLifetime(host) { app.run() }
-}
-
-// A panel can only read its own continuation and mark the next chapter.
-// No URLs, file names, user content or app launches are accepted from JavaScript.
-@MainActor
-private final class StoryChapter: NSObject, WKScriptMessageHandlerWithReply {
-    let product: String
-    let owns: (WKScriptMessage) -> Bool
-    init(_ product: String, owns: @escaping (WKScriptMessage) -> Bool) {
-        self.product = product
-        self.owns = owns
-    }
-
-    func userContentController(_ controller: WKUserContentController,
-                               didReceive message: WKScriptMessage,
-                               replyHandler: @escaping (Any?, String?) -> Void) {
-        let routes = ["kirabridge":"threaddesk", "threaddesk":"kiros", "kiros":"tollgate",
-                      "tollgate":"4allpass", "4allpass":"agent-authority", "agent-authority":"blockdesign"]
-        guard message.frameInfo.isMainFrame, owns(message),
-              let target = routes[product], let op = message.body as? String else {
-            replyHandler(false, nil)
-            return
-        }
-        let base = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/KirasShowbox")
-        do {
-            if op == "complete" {
-                try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-                try Data(UUID().uuidString.utf8).write(to: base.appendingPathComponent(target), options: .atomic)
-                replyHandler(true, nil)
-                return
-            }
-            if op == "read" {
-                let file = try FileHandle(forReadingFrom: base.appendingPathComponent(product))
-                defer { try? file.close() }
-                let data = try file.read(upToCount: 37) ?? Data()
-                if let token = String(data: data, encoding: .utf8), token.count <= 36,
-                   !token.isEmpty, token.allSatisfy({ $0.isHexDigit || $0 == "-" }) {
-                    replyHandler(token, nil)
-                    return
-                }
-            }
-        } catch { /* No pending chapter or local storage unavailable. */ }
-        replyHandler(false, nil)
-    }
 }

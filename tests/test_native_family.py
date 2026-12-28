@@ -308,8 +308,7 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     for name in ("Info.plist", "backend_host.py", "KirOS.png"):
         shutil.copy2(NATIVE / name, native / name)
     (root / "src/tollgate").mkdir(parents=True)
-    if mode == "home":
-        shutil.copytree(ROOT / "src/tollgate/static/np", root / "src/tollgate/static/np")
+    shutil.copytree(ROOT / "src/tollgate/static/np", root / "src/tollgate/static/np")
     (root / "LICENSE").write_text("fixture license")
     icon = tmp_path / "TollGate.icns"
     icon.write_bytes(b"icns fixture")
@@ -361,6 +360,8 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     builder.main()
 
     resources = out / "Contents/Resources"
+    assert (resources / "Showbox/tollgate.json").is_file()
+    assert len(list((resources / "ProductHeader").glob("*.png"))) == 6
     assert (resources / "KirOS.png").read_bytes() == (NATIVE / "KirOS.png").read_bytes()
     result = json.loads(evidence.read_text())
     assert result["runtime_bundled"] is bundled
