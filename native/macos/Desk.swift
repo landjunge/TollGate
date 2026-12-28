@@ -198,17 +198,30 @@ final class Desk: ObservableObject {
         !name.hasPrefix("_") && name.range(of:"^[A-Za-z0-9._-]{1,64}\\z",options:.regularExpression) != nil
     }
 
+    static func checkedPolicies(_ response: Row) throws -> Row {
+        guard response.yes("ok"), let config = response["config"] as? Row,
+              !config.yes("_corrupt"), let policies = config["consumer_envelopes"] as? Row,
+              policies["_default"] is Row else { throw URLError(.cannotParseResponse) }
+        return policies
+    }
+
     static func patch(_ action: Change, config: Row) throws -> Change {
         let changes = action.body.obj("consumer_envelopes")
         guard config.yes("ok"), config["config"] is Row, changes.count == 1,
               let name = changes.keys.first, validName(name) else { throw URLError(.cannotParseResponse) }
-        let policies = config.obj("config").obj("consumer_envelopes")
+        let policies = try checkedPolicies(config)
+        guard policies[name] == nil || policies[name] is Row else { throw URLError(.cannotParseResponse) }
         guard !action.creating || policies[name] == nil else { throw CocoaError(.fileWriteFileExists) }
         var values = changes.obj(name)
         if policies[name] == nil {
             // A named policy replaces the entire inherited envelope in limits.py.
             var inherited = policies.obj("_default")
-            for key in ["allowed_ops","allowed_intents"] where !(inherited[key] as? [String] ?? []).isEmpty {
+            for key in ["allowed_ops","allowed_intents"] {
+                // limits.py also accepts delimited strings and mixed JSON lists.
+                if let text = inherited[key] as? String {
+                    let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ",;"))
+                    if text.trimmingCharacters(in: separators).isEmpty { continue }
+                } else if (inherited[key] as? [Any] ?? []).isEmpty { continue }
                 values.removeValue(forKey:key)
             }
             inherited.merge(values) { _, edited in edited }
@@ -220,6 +233,9 @@ final class Desk: ObservableObject {
     private func prepare(_ action: Change) async throws -> Change {
         if action.path == "config" {
             return try Self.patch(action,config:try await request("config") as? Row ?? [:])
+        }
+        if action.path == "freeze" {
+            _ = try Self.checkedPolicies(try await request("config") as? Row ?? [:])
         }
         if action.path == "invoke" {
             let auth = try await request("auth") as? Row ?? [:]

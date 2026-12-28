@@ -864,3 +864,31 @@ def test_magnet_store_protocol_native_fixture(tmp_path):
     assert build.returncode == 0, build.stderr
     run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0 and run.stdout.strip() == "OK", run.stdout + run.stderr
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="SwiftUI policy fixture")
+def test_inherited_native_scopes(tmp_path):
+    fixture = tmp_path / "main.swift"
+    fixture.write_text("""
+import Foundation
+@main struct Test {
+    @MainActor static func main() throws {
+        let limits: Row = ["allowed_intents":["free_llm","llm"],"allowed_ops":["status","chat"]]
+        let action = Change(title:"test",path:"config",body:["consumer_envelopes":["test":limits]],creating:true)
+        for scope: Any in ["free_llm", ["free_llm"], ["free_llm", 1] as [Any]] {
+            let defaults: Row = ["allowed_intents":scope,"allowed_ops":"status","max_calls_day":5]
+            let config: Row = ["consumer_envelopes":["_default":defaults]]
+            let result = try Desk.patch(action,config:["ok":true,"config":config])
+            let row = result.body.obj("consumer_envelopes").obj("test")
+            precondition(NSDictionary(dictionary:row).isEqual(to:defaults))
+            var corrupt = config
+            corrupt["_corrupt"] = true
+            precondition((try? Desk.patch(action,config:["ok":true,"config":corrupt])) == nil)
+        }
+    }
+}
+""")
+    binary = tmp_path / "scope"
+    subprocess.run(["swiftc", "-parse-as-library", NATIVE / "FamilySwitch.swift", NATIVE / "NativeBackend.swift",
+                    NATIVE / "Desk.swift", fixture, "-o", binary], check=True, timeout=240)
+    subprocess.run([binary], check=True, timeout=30)
