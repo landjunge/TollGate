@@ -308,8 +308,7 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     for name in ("Info.plist", "backend_host.py", "KirOS.png"):
         shutil.copy2(NATIVE / name, native / name)
     (root / "src/tollgate").mkdir(parents=True)
-    if mode == "home":
-        shutil.copytree(ROOT / "src/tollgate/static/np", root / "src/tollgate/static/np")
+    shutil.copytree(ROOT / "src/tollgate/static/np", root / "src/tollgate/static/np")
     (root / "LICENSE").write_text("fixture license")
     icon = tmp_path / "TollGate.icns"
     icon.write_bytes(b"icns fixture")
@@ -361,6 +360,8 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     builder.main()
 
     resources = out / "Contents/Resources"
+    assert (resources / "Showbox/tollgate.json").is_file()
+    assert len(list((resources / "ProductHeader").glob("*.png"))) == 6
     assert (resources / "KirOS.png").read_bytes() == (NATIVE / "KirOS.png").read_bytes()
     result = json.loads(evidence.read_text())
     assert result["runtime_bundled"] is bundled
@@ -863,3 +864,31 @@ def test_magnet_store_protocol_native_fixture(tmp_path):
     assert build.returncode == 0, build.stderr
     run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0 and run.stdout.strip() == "OK", run.stdout + run.stderr
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="SwiftUI policy fixture")
+def test_inherited_native_scopes(tmp_path):
+    fixture = tmp_path / "main.swift"
+    fixture.write_text("""
+import Foundation
+@main struct Test {
+    @MainActor static func main() throws {
+        let limits: Row = ["allowed_intents":["free_llm","llm"],"allowed_ops":["status","chat"]]
+        let action = Change(title:"test",path:"config",body:["consumer_envelopes":["test":limits]],creating:true)
+        for scope: Any in ["free_llm", ["free_llm"], ["free_llm", 1] as [Any]] {
+            let defaults: Row = ["allowed_intents":scope,"allowed_ops":"status","max_calls_day":5]
+            let config: Row = ["consumer_envelopes":["_default":defaults]]
+            let result = try Desk.patch(action,config:["ok":true,"config":config])
+            let row = result.body.obj("consumer_envelopes").obj("test")
+            precondition(NSDictionary(dictionary:row).isEqual(to:defaults))
+            var corrupt = config
+            corrupt["_corrupt"] = true
+            precondition((try? Desk.patch(action,config:["ok":true,"config":corrupt])) == nil)
+        }
+    }
+}
+""")
+    binary = tmp_path / "scope"
+    subprocess.run(["swiftc", "-parse-as-library", NATIVE / "FamilySwitch.swift", NATIVE / "NativeBackend.swift",
+                    NATIVE / "Desk.swift", fixture, "-o", binary], check=True, timeout=240)
+    subprocess.run([binary], check=True, timeout=30)

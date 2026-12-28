@@ -64,7 +64,7 @@ def test_static_header_assets_whitelist_still_serve():
     assert client.get("/static/np/..%2Fserver_v1.py").status_code == 404
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Cocoa/WebKit require macOS")
+@pytest.mark.skipif(sys.platform != "darwin", reason="SwiftUI require macOS")
 def test_native_host_typechecks():
     assert shutil.which("swiftc"), "macOS acceptance requires swiftc"
     result = subprocess.run(
@@ -77,6 +77,9 @@ def test_native_host_typechecks():
             "FamilyShell.swift",
             "FamilyWindowMagnet.swift",
             "NativeBackend.swift",
+            "Showbox.swift",
+            "Workspace.swift",
+            "Desk.swift",
             "main.swift",
         ],
         cwd=str(MACOS),
@@ -95,7 +98,8 @@ def test_magnet_toggle_exists_only_with_the_native_handler_and_cannot_set_state(
     assert "messageHandlers.magnet" in bridge and "if (!handler) return;" in bridge
     assert 'postMessage({action: "toggle"})' in bridge  # the page may only ask for a toggle
     main = (MACOS / "main.swift").read_text(encoding="utf-8")
-    assert 'Set(body.keys) == ["action"]' in main and 'body["action"] as? String == "toggle"' in main
+    assert "WKWebView" not in main and "NSHostingView" in main
+    assert "func toggleMagnet() { magnet?.toggle() }" in main
     assert "FamilyWindowMagnet(window: window" in main
 
 
@@ -124,4 +128,5 @@ def test_native_family_header_keeps_version_out_of_the_magnet_item():
     assert '.init("toolbar.sidebar"), .init("toolbar.inspector")' in host
     assert 'window.title = "TollGate"' in host
     assert 'object(forInfoDictionaryKey: "CFBundleShortVersionString")' in shell
-    assert "versionLabel.frame = NSRect(x: wordmark.frame.minX, y: wordmark.frame.maxY + 1" in shell
+    identity = shell.split("private var identity:", 1)[1]
+    assert identity.index("VStack") < identity.index('Text("Toll")') < identity.index("Text(version") < identity.index("HeaderLight")

@@ -1,0 +1,496 @@
+import SwiftUI
+
+private let brand = Color(red: 0.91, green: 0.47, blue: 0.27)
+private extension View {
+    func surface() -> some View {
+        padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(FamilyPalette.surface)
+            .overlay(Rectangle().strokeBorder(FamilyPalette.border).allowsHitTesting(false))
+    }
+}
+private struct TabStyle: ButtonStyle {
+    let selected: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(size: 12, weight: .medium))
+            .padding(.horizontal, 9).frame(minHeight: 27)
+            .background(configuration.isPressed ? FamilyPalette.border : FamilyPalette.raised)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? brand.opacity(0.65) : FamilyPalette.edge))
+            .contentShape(Rectangle())
+    }
+}
+
+struct Workspace: View {
+    @ObservedObject var desk: Desk
+    @State private var key = ""
+    @State private var leftFilm = false
+    @State private var rightFilm = false
+    @State private var show = false
+    @State private var provider = "opencode_zen"
+    @State private var editing: Row?
+    @AppStorage("tg.expert") private var expert = false
+    @AppStorage("tg.leftWidth") private var leftWidth = 292.0
+    @AppStorage("tg.rightWidth") private var rightWidth = 292.0
+    @State private var dragging: CGFloat?
+    private func t(_ de: String, _ en: String) -> String { desk.t(de,en) }
+    private var data: Row { desk.data }
+    private var control: Row { desk.control }
+    private var focus: Selection? { desk.selection }
+    private var dashboard: Bool { desk.panel.rawValue >= 4 }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            FamilyHeader(local: desk.local, server: desk.server, busy: desk.busy || desk.writing, reload: desk.refresh)
+            Divider()
+            bar
+            Divider()
+            GeometryReader { geo in
+                let compact = geo.size.width < 950
+                let left = desk.left && (!compact || desk.preferLeft || !desk.right)
+                let right = desk.right && (!compact || !desk.preferLeft || !desk.left)
+                let cap = min(390, (geo.size.width - 436) / (left && right ? 2 : 1))
+                HStack(spacing: 0) {
+                    if left { sidebar(true).frame(width: min(leftWidth,cap)); handle(true) }
+                    center.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if right { handle(false); sidebar(false).frame(width: min(rightWidth,cap)) }
+                }.onAppear { desk.compact = compact }.onChange(of:compact) { desk.compact = $0 }
+            }
+            Divider()
+            footer
+        }
+        .background(FamilyPalette.surface)
+        .tint(brand)
+        .sheet(isPresented: $desk.settings) { preferences }
+        .sheet(isPresented: $show) { Showbox(section: "story").frame(width: 760,height: 540) }
+        .sheet(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
+            if let row = editing { Protection(desk: desk, row: row) }
+        }
+        .alert(item: $desk.change) { change in
+            Alert(title: Text(change.title), primaryButton: .default(Text(t("Bestätigen","Confirm"))) {
+                desk.submit(change)
+            }, secondaryButton: .cancel())
+        }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+            if !desk.busy && !desk.writing && desk.backend != nil { desk.refresh() }
+        }
+    }
+
+    private func handle(_ left: Bool) -> some View {
+        Divider().frame(width: 7).contentShape(Rectangle())
+            .onHover { inside in if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() } }
+            .gesture(DragGesture(coordinateSpace: .global).onChanged { value in
+                if dragging == nil { dragging = left ? leftWidth : rightWidth }
+                let width = min(390,max(245,(dragging ?? 292) + value.translation.width * (left ? 1 : -1)))
+                if left { leftWidth = width } else { rightWidth = width }
+            }.onEnded { _ in dragging = nil })
+    }
+
+    private var bar: some View {
+        HStack(spacing: 5) {
+            ForEach(Panel.allCases, id: \.self) { panel in
+                if panel == .overview { Divider().frame(height: 22) }
+                Button(panel.name(desk.en)) { desk.panel = panel; desk.refresh() }
+                    .buttonStyle(TabStyle(selected: panel == desk.panel))
+                    .keyboardShortcut(KeyEquivalent(Character(String(panel.rawValue + 1))), modifiers: .option)
+            }
+            Spacer(minLength: 0)
+            Button { show = true } label: { Image(systemName: "play.rectangle") }.help("Showbox")
+        }.padding(.horizontal,12).frame(height: 34)
+    }
+
+    private var footer: some View {
+        let s = desk.status
+        let counts = [s.str("models") + t(" Modelle"," models"),s.str("prices") + t(" Preise"," prices"),"Rev " + s.str("rev")].joined(separator: " · ")
+        let age = s.yes("synced") ? s.str("age_s")+" s" : t("unbekannt","unknown")
+        return HStack {
+            if desk.busy || desk.writing { ProgressView().controlSize(.small) }
+            Text(counts)
+            Spacer()
+            Text(t("Serverabgleich","Server sync") + " · " + age)
+            if s.yes("stale_warning") { Text(t("Veraltet","Stale")).foregroundStyle(.orange) }
+            Button(t("Abgleichen","Sync now")) { desk.submit(Change(title:"Sync",path:"provider-data/sync",body:[:])) }
+                .disabled(desk.backend == nil || desk.writing)
+        }.font(.caption).lineLimit(1).padding(.horizontal,14).frame(height: 37)
+    }
+
+    private var preferences: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            Text(t("Einstellungen","Settings")).font(.title2.bold())
+            Picker("Sprache / Language", selection: $desk.en) {
+                Text("Deutsch").tag(false); Text("English").tag(true)
+            }.pickerStyle(.segmented)
+            Toggle(t("Expertenansicht · technische Felder","Expert view · technical fields"), isOn:$expert)
+            Toggle("Showbox · " + t("links","left"),isOn:$desk.showLeft)
+            Toggle("Showbox · " + t("rechts","right"),isOn:$desk.showRight)
+            SecureField(t("Consumer-Schlüssel","Consumer key"),text:$key)
+            Text(t("Gilt nur für diese Sitzung. Leer lassen, wenn kein Schlüssel erforderlich ist.","Session only. Leave blank if no key is required.")).foregroundStyle(.secondary)
+            HStack {
+                Link("GitHub",destination:URL(string:"https://github.com/landjunge/TollGate")!)
+                Link("Website",destination:URL(string:"https://landjunge.github.io/TollGate/")!)
+                if let b = desk.backend, b.process.isRunning, let url = URL(string:b.origin+"/docs") { Link("API",destination:url) }
+            }
+            Divider()
+            HStack {
+                Button(t("Layout zurücksetzen","Reset layout")) {
+                    leftWidth = 292; rightWidth = 292; leftFilm = false; rightFilm = false; desk.reset()
+                }
+                Spacer()
+                Button("OK") {
+                    desk.data = [:]; desk.errors = [:]; desk.selection = nil
+                    desk.key = key.trimmingCharacters(in:.whitespacesAndNewlines)
+                    desk.settings = false; desk.result = [:]; desk.refresh()
+                }.keyboardShortcut(.defaultAction).disabled(desk.writing)
+            }
+        }.padding(24).frame(width:440).background(FamilyPalette.surface).onAppear { key = desk.key }.onDisappear { key = "" }
+    }
+
+    private func sidebar(_ left: Bool) -> some View {
+        let enabled = (left ? desk.showLeft : desk.showRight) && ProcessInfo.processInfo.environment["TOLLGATE_SHOWBOX_BASE_URL"] != ""
+        let film = left ? $leftFilm : $rightFilm
+        return VStack(spacing: 10) {
+            if enabled {
+                Picker("",selection:film) {
+                    Text(left ? t("Anbieter","Providers") : "Details").tag(false)
+                    Text("Showbox").tag(true)
+                }.labelsHidden().pickerStyle(.segmented)
+            }
+            if enabled && film.wrappedValue {
+                Showbox(section:left ? "story" : "films",sidebar:true)
+            } else if left { tree }
+            else { ScrollView { details }.textSelection(.enabled) }
+        }.padding(10).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.top)
+            .background(enabled && film.wrappedValue ? FamilyPalette.showbox : FamilyPalette.surface)
+    }
+
+    private var tree: some View {
+        let models = Dictionary(grouping:data.rows("models")) { $0.str("provider_id") }
+        let accounts = Dictionary(grouping:data.rows("accounts")) { $0.str("provider_id") }
+        let names = Set(models.keys).union(accounts.keys).sorted()
+        let query = desk.filter.trimmingCharacters(in:.whitespaces)
+        return VStack(alignment:.leading) {
+            TextField(t("Anbieter, Modell oder Konto","Provider, model or account"),text:$desk.filter)
+            Button(t("Alle Anbieter","All providers")) { desk.select(nil) }.buttonStyle(.link)
+            ScrollView {
+                LazyVStack(alignment:.leading,spacing:4) {
+                    ForEach(names,id:\.self) { name in
+                        let all = query.isEmpty || name.localizedCaseInsensitiveContains(query)
+                        let list = (models[name] ?? []).filter { all || $0.str("model_id").localizedCaseInsensitiveContains(query) }
+                        let accts = (accounts[name] ?? []).filter { all || $0.str("account_id").localizedCaseInsensitiveContains(query) }
+                        if all || !list.isEmpty || !accts.isEmpty {
+                            node(Selection(provider:name),name,"shippingbox",String(list.count))
+                            ForEach(accts.indices,id:\.self) { i in
+                                let a = accts[i]
+                                node(Selection(provider:name,account:a.str("account_id")),a.str("account_id"),"person.crop.circle",a.str("access_kind"))
+                            }
+                            if focus?.provider == name || !query.isEmpty {
+                                ForEach(list.indices,id:\.self) { i in
+                                    let id = list[i].str("model_id")
+                                    node(Selection(provider:name,model:id),id,"cpu",list[i].str("status") == "unknown" ? "?" : "")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func node(_ item: Selection, _ name: String, _ icon: String, _ count: String) -> some View {
+        Button {
+            rightFilm = false; desk.select(item)
+        } label: {
+            HStack {
+                Image(systemName:icon).foregroundStyle(brand)
+                Text(name).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength:2)
+                Text(count).font(.caption).foregroundStyle(.secondary)
+            }.padding(6).background(brand.opacity(focus == item ? 0.18 : 0),in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
+        }.buttonStyle(.plain).help(name)
+    }
+
+    private var details: some View {
+        LazyVStack(alignment:.leading,spacing:10) {
+            if let s = focus {
+                Text(s.provider).font(.title2.bold())
+                if let id = s.account {
+                    if let account = data.rows("accounts").first(where: { $0.str("account_id") == id }) {
+                        facts(account,["account_id","access_kind","plan_id","enabled"])
+                        facts(account.obj("plan"))
+                        facts(account.obj("credential"),["ref","present"])
+                    }
+                    credit(id)
+                } else {
+                    if let model = s.model {
+                        Text(model).bold()
+                        if let row = data.rows("models").first(where: { $0.str("provider_id") == s.provider && $0.str("model_id") == model }) {
+                            facts(row,["context_tokens","max_output_tokens","lifecycle_state","status","retire_on","successor"])
+                        }
+                    }
+                    Text(t("Tarife","Prices")).font(.headline)
+                    records(data.rows("prices"),["model_id","component","variant","amount","currency","unit","status","checked_at"])
+                }
+                quota
+            } else {
+                Text(t("Katalog","Catalog")).font(.headline)
+                facts(desk.status)
+                Text(t("Links Anbieter, Konto oder Modell auswählen, um Tarife und Limits zu sehen.","Select a provider, account or model for prices and limits.")).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var center: some View {
+        ScrollView {
+            LazyVStack(alignment:.leading,spacing:12) {
+                HStack {
+                    Text(desk.panel.name(desk.en)).font(.title2.bold())
+                    Spacer()
+                    if !dashboard, let s = focus {
+                        Button(s.provider + "  ×") { desk.select(nil) }
+                    }
+                }
+                if !desk.failure.isEmpty { Text(desk.failure).foregroundStyle(.red) }
+                ForEach(desk.errors.keys.sorted(),id:\.self) { k in
+                    Text(k + " · " + (desk.errors[k] ?? "")).foregroundStyle(.red)
+                }
+                if desk.status.str("last_error") != "—" { Text(desk.status.str("last_error")).foregroundStyle(.orange) }
+                if !desk.result.isEmpty {
+                    HStack { facts(desk.result); Button { desk.result = [:] } label: { Image(systemName:"xmark") } }
+                }
+                if desk.backend != nil {
+                    if dashboard { dashboardView } else { reports }
+                } else if desk.failure.isEmpty { ProgressView() }
+            }.padding(16).textSelection(.enabled)
+        }.background(FamilyPalette.surface)
+        .disabled(desk.writing)
+    }
+
+    private var quota: some View {
+        Group {
+            Text(t("Kontingente","Quotas")).font(.headline)
+            records(data.rows("quota"),["metric","limit","window","used","remaining","reset_rule"])
+        }
+    }
+    private func credit(_ id:String) -> some View {
+        let row = data.obj("credit:"+id)
+        return VStack(alignment:.leading) {
+            Text(id).font(.headline)
+            if row.yes("known") {
+                facts(row,["remaining_microusd","remaining_lower_microusd","certain","snapshot_quality","as_of"])
+            } else { Text(t("Guthaben unbekannt","Credit unknown")).foregroundStyle(.secondary) }
+        }
+    }
+    @ViewBuilder private var reports: some View {
+        switch desk.panel {
+        case .history:
+            Picker("",selection:$desk.month) {
+                Text(t("Tag","Day")).tag(false); Text(t("Monat","Month")).tag(true)
+            }.labelsHidden().pickerStyle(.segmented).frame(width:180).onChange(of:desk.month) { _ in desk.refresh() }
+            records(data.rows("history"),["period","provider","events","firm_microusd","estimated_microusd","unknown_events","unknown_floor_microusd"])
+        case .usage:
+            let accounts = data.rows("accounts")
+            if accounts.isEmpty { empty }
+            ForEach(accounts.indices,id:\.self) { i in credit(accounts[i].str("account_id")) }
+            if focus != nil { quota }
+        case .budget:
+            let rows = data.rows("budget")
+            if rows.isEmpty { empty }
+            ForEach(rows.indices,id:\.self) { i in
+                let r = rows[i]
+                facts(r,["scope","scope_id","window","limit_microusd","used_at_least_microusd","unknown_events","state","mode"])
+                if let limit = r["limit_microusd"] as? Double, limit > 0, let used = r["used_at_least_microusd"] as? Double {
+                    ProgressView(value:min(1,max(0,used/limit))).tint(used >= limit ? .red : brand)
+                }
+            }
+        case .compare:
+            records(data.rows("providers"),["provider","events","firm_microusd","unknown_events","list_input_per_1M_usd"])
+            Text(t("Kosten je Erfolg","Cost per success")).font(.headline)
+            records(data.rows("tasks"),["provider","model","tasks","succeeded","success_rate","cost_per_success_microusd"])
+        default: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var dashboardView: some View {
+        switch desk.panel {
+        case .overview:
+            Text(control.str("headline")).font(.headline)
+            let freeze = control.obj("freeze")
+            if freeze.yes("frozen") {
+                facts(freeze)
+                Button(t("Sperre aufheben","Unfreeze")) {
+                    desk.change = Change(title:t("Zulassung wieder freigeben?","Resume admission?"),path:"freeze",body:["frozen":false])
+                }
+            }
+            Button(t("Agent schützen","Protect agent")) { editing = [:] }
+            facts(control.obj("protection_summary"))
+            facts(control.obj("summary"))
+            ForEach(["attention","activity","recent_denies","discovered_agents"],id:\.self) { name in
+                if !control.rows(name).isEmpty {
+                    Text(label(name)).font(.headline)
+                    records(control.rows(name))
+                }
+            }
+            facts(data.obj("certificate"),["overall","resilience_score","headline"])
+        case .agents:
+            Button(t("Agent schützen","Protect agent")) { editing = [:] }
+            let agents = control.rows("consumers")
+            ForEach(agents.indices,id:\.self) { i in
+                let agent = agents[i]
+                let name = agent.str("consumer")
+                HStack {
+                    Text(name).font(.headline)
+                    Spacer()
+                    Button(t("Limits bearbeiten","Edit limits")) { editing = agent }
+                    Button(t("Schleifentest","Loop test")) {
+                        desk.change = Change(title:t("Test für \(name) mit 999 Werkzeugaufrufen simulieren? Kann eine echte, kostenpflichtige Anfrage auslösen.","Test \(name) with 999 estimated tool calls? May trigger a paid provider request."),
+                            path:"invoke",body:["provider":"opencode_zen","op":"chat","tool_calls_est":999,"tokens_est":10,
+                            "arguments":["message":"ui loop test"],"agent_id":name,"request_class":"interactive"],consumer:name)
+                    }
+                }
+                facts(agent,["protected","status","usd","remaining_usd"] + Protection.fields)
+                DisclosureGroup(t("Alle Details","All details")) { facts(agent) }
+            }
+        case .providers:
+            let providers = control.rows("providers")
+            ForEach(providers.indices,id:\.self) { i in
+                let row = providers[i]
+                Button(row.str("provider")) { rightFilm = false; desk.select(Selection(provider:row.str("provider"))) }.buttonStyle(.link)
+                facts(row,["enabled","status","success_rate","latency_ms_avg","usd","circuit"])
+                DisclosureGroup("Details") { facts(row) }
+            }
+        case .proof:
+            HStack {
+                TextField(t("Anbieter","Provider"),text:$provider)
+                Button(t("Ausfall testen","Test failure")) {
+                    desk.change = Change(title:t("Acht Testanfragen für \(provider) starten? Providerkosten möglich.","Run eight test requests for \(provider)? Charges may apply."),
+                                         path:"chaos/test",body:["provider":provider,"requests":8,"intent":"free_llm"])
+                }.disabled(provider.isEmpty)
+            }
+            Button(t("Zertifikat aktualisieren","Refresh certificate")) { desk.refresh() }
+            facts(data.obj("certificate"))
+            facts(control.obj("resilience"))
+            facts(control.obj("chaos"))
+        case .audit:
+            Toggle(t("Nur abgelehnte Anfragen","Denied only"),isOn:$desk.denied).onChange(of:desk.denied) { _ in desk.refresh() }
+            records(data.obj("audit").rows("events"))
+        default: EmptyView()
+        }
+    }
+
+    private var empty: some View {
+        VStack(spacing:10) {
+            Image(systemName:"tray").font(.title).foregroundStyle(brand)
+            Text(desk.busy ? t("Wird geladen …","Loading …") : t("Keine Einträge","No entries")).foregroundStyle(.secondary)
+        }.frame(maxWidth:.infinity).padding(.vertical,44)
+    }
+    @ViewBuilder private func records(_ rows:[Row], _ keys:[String] = []) -> some View {
+        if rows.isEmpty { empty }
+        ForEach(rows.indices,id:\.self) { index in facts(rows[index],keys) }
+    }
+    private func label(_ key:String) -> String {
+        if expert { return key }
+        let name = key.replacingOccurrences(of:"_microusd",with:"")
+        if !desk.en, let de = Self.labels[name] { return de }
+        return name.replacingOccurrences(of:"_",with:" ").capitalized
+    }
+    private static let labels = [
+        "provider":"Anbieter","model_id":"Modell","model":"Modell","events":"Ereignisse","period":"Zeitraum",
+        "firm":"Belegt","estimated":"Geschätzt","unknown_events":"Unbekannt","unknown_floor":"Mindestens",
+        "component":"Komponente","variant":"Variante","amount":"Betrag","currency":"Währung","unit":"Einheit",
+        "checked_at":"Geprüft","scope":"Bereich","window":"Zeitraum","used_at_least":"Mindestens verbraucht",
+        "state":"Zustand","mode":"Modus","tasks":"Aufgaben","succeeded":"Erfolgreich","success_rate":"Erfolgsquote",
+        "cost_per_success":"Kosten je Erfolg","remaining":"Verbleibend","remaining_lower":"Mindestens verfügbar",
+        "certain":"Gesichert","snapshot_quality":"Datenqualität","as_of":"Stand","metric":"Messgröße","used":"Verbraucht",
+        "reset_rule":"Rücksetzung","access_kind":"Zugang","account_id":"Konto","present":"Vorhanden","enabled":"Aktiv",
+        "protected":"Geschützt","remaining_usd":"Übrig (USD)","attention":"Hinweise","activity":"Aktivität",
+        "recent_denies":"Letzte Ablehnungen","discovered_agents":"Erkannte Agenten","models":"Modelle","prices":"Preise",
+        "last_ok_at":"Letzter Erfolg","last_try_at":"Letzter Versuch","age_s":"Alter (s)","stale_warning":"Veraltet",
+        "last_error":"Letzter Fehler","consecutive_failures":"Fehler in Folge","synced":"Abgeglichen",
+        "max_usd_day":"USD / Tag","max_usd_hour":"USD / Stunde","max_usd_request":"USD / Anfrage",
+        "max_tool_calls":"Werkzeugaufrufe","max_requests_minute":"Anfragen / Minute","calls":"Aufrufe","errors":"Fehler",
+        "frozen":"Gesperrt","requests_blocked":"Anfragen blockiert","agents_protected":"Agenten geschützt",
+        "usd_spent_today":"Heute (USD)","score":"Bewertung","message":"Meldung","reason":"Grund","event":"Ereignis"
+    ]
+    private func facts(_ row:Row, _ keys:[String] = []) -> some View {
+        let fields = (keys.isEmpty ? row.keys.sorted() : keys).filter { row[$0] != nil }
+        return Group {
+            if !fields.isEmpty {
+                VStack(alignment:.leading,spacing:6) {
+                    ForEach(fields,id:\.self) { field in
+                        if let child = row[field] as? Row {
+                            DisclosureGroup(label(field)) { AnyView(facts(child)) }
+                        } else if let list = row[field] as? [Row] {
+                            DisclosureGroup(label(field) + " · \(list.count)") { AnyView(records(list)) }
+                        } else {
+                            LabeledContent(label(field)) {
+                                Text(field.hasSuffix("_microusd") ? row.money(field) : row.str(field))
+                                    .monospacedDigit().multilineTextAlignment(.trailing).foregroundStyle(.primary)
+                            }
+                        }
+                    }
+                }.font(.system(size:12)).surface()
+            }
+        }
+    }
+}
+
+private struct Protection: View {
+    static let fields = ["max_usd_day","max_usd_hour","max_usd_request","max_tool_calls","max_requests_minute"]
+    @ObservedObject var desk: Desk
+    let row: Row
+    @Environment(\.dismiss) var dismiss
+    @State private var name = ""
+    @State private var values = Array(repeating:"",count:5)
+    @State private var confirm = false
+    private var envelope: Row? {
+        var limits: Row = [:]
+        for (i,key) in Self.fields.enumerated() {
+            let raw = values[i].replacingOccurrences(of:",",with:".")
+            if raw.isEmpty && row.isEmpty { continue }
+            guard let n = Double(raw.isEmpty ? "0" : raw), n.isFinite, n >= 0 else { return nil }
+            if i >= 3 {
+                guard let count = Int(exactly:n) else { return nil }
+                limits[key] = count
+            } else { limits[key] = n }
+        }
+        if row.isEmpty {
+            guard desk.control.yes("ok"), limits.values.contains(where:{ ($0 as? NSNumber)?.doubleValue ?? 0 > 0 }),
+                  !desk.control.rows("consumers").contains(where: { $0.str("consumer") == name }) else { return nil }
+            limits["allowed_intents"] = ["free_llm","llm"]
+            limits["allowed_ops"] = ["chat","status","search"]
+        }
+        return limits
+    }
+    var body: some View {
+        VStack(alignment:.leading,spacing:14) {
+            Text(desk.t("Agentenschutz","Agent protection")).font(.title2.bold())
+            TextField("Agent",text:$name).disabled(!row.isEmpty)
+            let labels = desk.en ? ["USD / day","USD / hour","USD / request","Tool calls","Requests / minute"] :
+                ["USD / Tag","USD / Stunde","USD / Anfrage","Werkzeugaufrufe","Anfragen / Minute"]
+            ForEach(Self.fields.indices,id:\.self) { i in
+                LabeledContent(labels[i]) { TextField("0",text:$values[i]).frame(width:120) }
+            }
+            Text(row.isEmpty ? desk.t("Neuer Name und mindestens ein positives Limit. Freigaben für free_llm, llm · chat, status, search.","New name and at least one positive limit. Allows free_llm, llm · chat, status, search.") :
+                    desk.t("Leere Felder werden als 0 gespeichert. Bestehende Limits können entfallen.","Blank fields save as 0 and may remove existing limits."))
+                .foregroundStyle(.secondary)
+            HStack {
+                Button(desk.t("Abbrechen","Cancel")) { dismiss() }
+                Spacer()
+                Button(desk.t("Speichern","Save")) { confirm = true }
+                    .disabled(!Desk.validName(name) || envelope == nil)
+            }
+        }.frame(width:390).padding(24).background(FamilyPalette.surface)
+        .onAppear {
+            if !row.isEmpty {
+                name = row.str("consumer")
+                values = Self.fields.map { row.str($0) == "—" ? "" : row.str($0) }
+            }
+        }.alert(desk.t("Limits für \(name) speichern?","Save limits for \(name)?"),isPresented:$confirm) {
+            Button("OK") {
+                guard let envelope else { return }
+                desk.submit(Change(title:name,path:"config",body:["consumer_envelopes":[name:envelope]], creating:row.isEmpty))
+                dismiss()
+            }
+            Button(desk.t("Abbrechen","Cancel"),role:.cancel) {}
+        }
+    }
+}

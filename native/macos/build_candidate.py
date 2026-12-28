@@ -159,6 +159,9 @@ def main():
         "FamilyShell.swift",
         "FamilyWindowMagnet.swift",
         "NativeBackend.swift",
+        "Showbox.swift",
+        "Desk.swift",
+        "Workspace.swift",
         "main.swift",
     )
     with tempfile.TemporaryDirectory(prefix="tollgate-candidate-") as temporary:
@@ -180,11 +183,12 @@ def main():
         )
         prerequisites = runtime_contract(runtime, native)
         target = ["-target", "x86_64-apple-macos13.0"]
-        run("swiftc", *target, "-typecheck", *source_files, cwd=native)
+        run("swiftc", *target, "-whole-module-optimization", "-typecheck", *source_files, cwd=native)
         run(
             "swiftc",
             *target,
             "-O",
+            "-whole-module-optimization",
             *source_files,
             "-o",
             str(macos / "TollGateHost"),
@@ -192,6 +196,16 @@ def main():
         )
         shutil.copy2(native / "Info.plist", app / "Contents/Info.plist")
         shutil.copy2(native / "KirOS.png", resources / "KirOS.png")
+        assets = ROOT / "src/tollgate/static/np"
+        header = resources / "ProductHeader"
+        header.mkdir()
+        for image in [native / "KirOS.png", *assets.glob("np-appbar-*-dark-256.png")]:
+            shutil.copy2(image, header)
+        showbox = resources / "Showbox"
+        showbox.mkdir()
+        for file in [*assets.glob("*.mjs"), assets / "family-news.json"]:
+            shutil.copy2(file, showbox)
+        shutil.copy2(assets / "hilfe-tollgate.json", showbox / "tollgate.json")
         shutil.copy2(icon, resources / "TollGate.icns")
         shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")
         shutil.copytree(
