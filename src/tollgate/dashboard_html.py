@@ -1063,8 +1063,7 @@ async function loadAll() {
       const area = $(id);
       if (area) area.textContent = '';
     }
-    $('statusBadge').className = 'badge warn';
-    $('statusText').textContent = 'ATTENTION';
+    setStatus({attention: [{level: 'warn'}]});
     $('headline').textContent = '{{ui.err.control_plane}} ' + e.message;
   }
 }

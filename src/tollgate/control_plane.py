@@ -120,8 +120,11 @@ def provider_health(*, root: Any = None, snapshot: dict[str, Any] | None = None)
     rows.sort(key=lambda r: (-float(r.get("score") or 0), str(r.get("provider"))))
     if not usage["ok"]:
         for row in rows:
-            row.update(dict.fromkeys("calls errors usd score success_rate latency_ms_avg latency_ms_last".split()))
-            row["status"] = "usage_unavailable"
+            row.update(dict.fromkeys("calls errors usd success_rate latency_ms_avg latency_ms_last".split()))
+            # Disabled and open circuits have independent state and fixed scores.
+            if row["status"] not in ("disabled", "circuit_open"):
+                row["score"] = None
+                row["status"] = "usage_unavailable"
     return rows
 
 

@@ -95,7 +95,11 @@ def test_dashboard_usage_is_read_only(tmp_path, monkeypatch, case):
         assert (
             row["usd"] is None
             and row["calls"] is None
-            and row["status"] == "usage_unavailable"
+            and row["status"] == (
+                "disabled" if row.get("enabled") is False
+                else "circuit_open" if row.get("circuit") == "open"
+                else "usage_unavailable"
+            )
         )
     assert all(row["remaining_usd"] is None for row in control["consumers"])
 
@@ -154,3 +158,24 @@ for (const state of JSON.parse(require('fs').readFileSync(0,'utf8'))) {
     subprocess.run(
         ["node", "-e", js + harness], input=json.dumps(fixtures), text=True, check=True
     )
+
+
+def test_missing_usage_keeps_independent_provider_alerts(tmp_path, monkeypatch):
+    from tollgate import control_plane, resilience
+
+    monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path))
+    providers = {"example": {}, "inactive": {}, "normal": {}}
+    monkeypatch.setattr(control_plane, "load_config", lambda: {"providers": providers})
+    monkeypatch.setattr(control_plane, "is_provider_enabled", lambda pid: pid != "inactive")
+    monkeypatch.setattr(control_plane, "_circuit_map", lambda: {"example": {"state": "open"}})
+    state = control_snapshot(root=tmp_path)
+    rows = {r["provider"]: r for r in state["providers"]}
+    assert state["usage_status"] == "missing"
+    assert rows["example"]["status"] == "circuit_open"
+    assert rows["inactive"]["status"] == "disabled"
+    assert rows["normal"]["status"] == "usage_unavailable"
+    assert all(r["calls"] is None and r["usd"] is None for r in rows.values())
+    assert {"provider_health", "usage_missing"} <= {a["code"] for a in state["attention"]}
+    warnings = resilience.resilience_score(root=tmp_path)["warnings"]
+    assert "Circuit OPEN on example" in warnings
+    assert not usage_ledger.usage_path(tmp_path).exists()
