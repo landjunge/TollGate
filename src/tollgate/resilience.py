@@ -40,12 +40,17 @@ def resilience_score(*, root: Any = None) -> dict[str, Any]:
     enabled = [p for p in health if p.get("enabled")]
     open_c = [p for p in enabled if p.get("circuit") == "open"]
 
+    # Match the idle-provider baseline only for unavailable scores. A measured
+    # zero and fixed open-circuit scores remain part of the calculation.
+    neutral = 50.0
+    unknown = [p["provider"] for p in enabled if p.get("score") is None]
     # Reliability 0–100
     if not enabled:
         reliability = 20.0
     else:
-        avg_score = sum(float(p.get("score") or 0) for p in enabled) / len(enabled)
-        reliability = avg_score
+        reliability = sum(
+            neutral if p.get("score") is None else float(p["score"]) for p in enabled
+        ) / len(enabled)
         if open_c:
             reliability = min(reliability, 40.0)
 
@@ -121,6 +126,8 @@ def resilience_score(*, root: Any = None) -> dict[str, Any]:
 
     warnings: list[str] = []
     ok_items: list[str] = []
+    if unknown:
+        warnings.append(f"Reliability estimate uses neutral {neutral:g}/100 for {len(unknown)} unknown provider score(s)")
 
     if not multi_free and not multi_paid:
         warnings.append("No multi-provider fallback chain — only one lane for LLM intents")
@@ -198,6 +205,7 @@ def resilience_score(*, root: Any = None) -> dict[str, Any]:
         "product": "Tollgate",
         "title": "AI Resilience Score",
         "score": round(overall, 1),
+        "reliability_fallback": {"score": neutral, "providers": unknown} if unknown else None,
         "availability_estimate_pct": round(availability_est, 2),
         "dimensions": {
             "reliability": round(reliability, 1),

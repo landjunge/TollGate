@@ -750,7 +750,7 @@ function renderOverview(ctrl, cert) {
   const score = res.score != null ? Number(res.score) : null;
   const g = grade(score);
   $('ring').style.setProperty('--p', score == null ? 0 : Math.max(0, Math.min(100, score)));
-  $('ringVal').textContent = score == null ? '—' : Math.round(score);
+  $('ringVal').textContent = score == null ? '—' : (res.reliability_fallback ? '≈' : '') + Math.round(score);
   $('grade').innerHTML = `<span class="${g.c}">${g.t}</span>`;
   const dayLabel = $('dayLabel');
   if (dayLabel) dayLabel.textContent = ctrl.day ? '· ' + ctrl.day : '';
@@ -1001,7 +1001,7 @@ function renderProve(ctrl, cert) {
   const score = res.score;
   $('proveScore').innerHTML = `
     <div class="stats">
-      <div class="stat"><b>${score != null ? Math.round(score) : '—'}</b><span>{{ui.resilience}}</span></div>
+      <div class="stat"><b>${score != null ? (res.reliability_fallback ? '≈' : '') + Math.round(score) : '—'}</b><span>{{ui.resilience}}</span></div>
       <div class="stat"><b>${res.policy_compliant === true ? 'OK' : (res.policy_compliant === false ? '⚠' : '—')}</b><span>{{ui.policy}}</span></div>
       <div class="stat"><b>${(ctrl.chaos && ctrl.chaos.history || []).length}</b><span>{{ui.dr_history}}</span></div>
     </div>
@@ -1026,7 +1026,7 @@ function renderProve(ctrl, cert) {
     $('certCard').innerHTML = `<h2 class="sec" style="margin-top:0">{{ui.report_title}}</h2>
       <div class="muted">${esc(cert.application || '')} {{ui.suffix.overall}} <b class="${cls(cert.overall)}">${esc(cert.overall)}</b></div>
       ${checks}
-      <div style="margin-top:.75rem">{{ui.resilience}} <b>${cert.resilience_score ?? '—'}</b>/100</div>`;
+      <div style="margin-top:.75rem">{{ui.resilience}} <b>${cert.reliability_fallback ? '≈' : ''}${cert.resilience_score ?? '—'}</b>/100</div>`;
   }
 }
 

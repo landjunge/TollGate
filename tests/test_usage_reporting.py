@@ -142,8 +142,10 @@ for (const state of JSON.parse(require('fs').readFileSync(0,'utf8'))) {
   const valid = state.usage_status === 'available';
   state.consumers = [{consumer:'example', protected:true, max_usd_day:5,
     status:valid?'ok':'usage_unavailable', calls:state.summary.calls, usd:state.summary.usd}];
+  state.resilience = {score: 65, reliability_fallback: valid ? null : {score: 50}};
   setStatus(state);
   renderOverview(state, null);
+  assert.equal(dom.ringVal.textContent, valid ? '65' : '≈65');
   renderAgents(state);
   renderProviders(state);
   assert.equal(dom.stats.innerHTML.includes('$0.00'),valid);
@@ -179,3 +181,22 @@ def test_missing_usage_keeps_independent_provider_alerts(tmp_path, monkeypatch):
     warnings = resilience.resilience_score(root=tmp_path)["warnings"]
     assert "Circuit OPEN on example" in warnings
     assert not usage_ledger.usage_path(tmp_path).exists()
+
+
+def test_neutral_resilience_only_for_unknown_scores(tmp_path, monkeypatch):
+    from tollgate import resilience
+    from tollgate.certificate import build_certificate
+
+    monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path))
+    row = {"provider": "example", "enabled": True, "circuit": "closed", "score": None}
+    monkeypatch.setattr(resilience, "provider_health", lambda **kw: [row])
+    fallback = {"score": 50.0, "providers": ["example"]}
+    result = resilience.resilience_score(root=tmp_path)
+    assert result["dimensions"]["reliability"] == 50
+    assert result["reliability_fallback"] == fallback
+    assert any("neutral" in warning for warning in result["warnings"])
+    assert build_certificate(root=tmp_path)["reliability_fallback"] == fallback
+    row["score"] = 0
+    result = resilience.resilience_score(root=tmp_path)
+    assert result["dimensions"]["reliability"] == 0
+    assert result["reliability_fallback"] is None

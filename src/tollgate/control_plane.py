@@ -573,7 +573,8 @@ def control_snapshot(*, root: Any = None) -> dict[str, Any]:
         headline = "Verbrauchsdaten nicht verfügbar · Usage unavailable"
         attention.insert(0, {"level": "warn", "code": "usage_" + usage["usage_status"], "message": headline})
     if res_score is not None:
-        headline = f"Resilience {res_score}/100 · " + headline
+        estimate = "≈" if (res_blob or {}).get("reliability_fallback") else ""
+        headline = f"Resilience {estimate}{res_score}/100 · " + headline
     if freeze_blob.get("frozen"):
         headline = "⛔ FROZEN · " + headline
     if over:
