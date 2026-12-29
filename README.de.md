@@ -90,6 +90,8 @@ Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/l
 
 Die Desktop-Starter wählen dasselbe Nutzerprofil. Wenn Alt- und Family-Profil Daten enthalten, legt `TOLLGATE_HOME` den Ordner fest, der `User` enthält. Der Katalogserver benötigt einen eigenen absoluten Datenpfad. Weitere Hinweise stehen im [Prüfplan für Profile und Offline-Installation](docs/TOLLGATE-PROFILE-RELEASE.md).
 
+Das Dashboard unterscheidet fehlende oder unlesbare Tagesdaten von einem gemessenen Nullverbrauch. Beim Katalogabgleich bleiben Preise pro Stunde und pro Stück erhalten.
+
 Mit Python 3.11+ und der passenden [Lizenz](LICENSE) lässt sich die lokale Protect-Demo aus dem Quellordner starten:
 
 ```sh

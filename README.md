@@ -90,6 +90,8 @@ The source version is **1.0.12**. The [announcement release](https://github.com/
 
 The desktop launchers share one profile resolver. Set `TOLLGATE_HOME` to the directory containing `User` if both the old and Family profiles hold data. The provider server requires a separate absolute data directory. See the [profile and offline release checks](docs/TOLLGATE-PROFILE-RELEASE.md).
 
+The dashboard distinguishes an unavailable daily usage report from a measured zero. Catalog copies preserve hourly and per-count pricing during synchronization.
+
 With Python 3.11+ and permission under the [license](LICENSE), run the local Protect demo from the source checkout:
 
 ```sh
