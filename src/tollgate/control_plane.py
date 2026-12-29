@@ -13,7 +13,7 @@ from typing import Any
 
 from tollgate.app_config import is_provider_enabled, load_config
 from tollgate.limits import check_consumer_limits, consumer_envelope
-from tollgate.usage_ledger import load_usage
+from tollgate.usage_ledger import usage_summary
 
 
 def _day_fraction() -> float:
@@ -50,11 +50,11 @@ def _circuit_map() -> dict[str, dict[str, Any]]:
         return {}
 
 
-def provider_health(*, root: Any = None) -> list[dict[str, Any]]:
+def provider_health(*, root: Any = None, snapshot: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """
     Per-provider day health: success rate, avg latency, $, circuit, score.
     """
-    usage = load_usage(root=root)
+    usage = snapshot if snapshot is not None else usage_summary(root=root)
     providers = usage.get("providers") or {}
     circuits = _circuit_map()
     cfg = load_config()
@@ -118,14 +118,18 @@ def provider_health(*, root: Any = None) -> list[dict[str, Any]]:
         )
 
     rows.sort(key=lambda r: (-float(r.get("score") or 0), str(r.get("provider"))))
+    if not usage["ok"]:
+        for row in rows:
+            row.update(dict.fromkeys("calls errors usd score success_rate latency_ms_avg latency_ms_last".split()))
+            row["status"] = "usage_unavailable"
     return rows
 
 
-def consumer_burn(*, root: Any = None) -> list[dict[str, Any]]:
+def consumer_burn(*, root: Any = None, snapshot: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """
     Per-consumer day spend + envelope + end-of-day projection.
     """
-    usage = load_usage(root=root)
+    usage = snapshot if snapshot is not None else usage_summary(root=root)
     consumers = usage.get("consumers") or {}
     cfg = load_config()
     envelopes = cfg.get("consumer_envelopes") or {}
@@ -146,7 +150,7 @@ def consumer_burn(*, root: Any = None) -> list[dict[str, Any]]:
         named = isinstance(envelopes.get(cid), dict) and not str(cid).startswith("_")
         max_usd = float(env.get("max_usd_day") or 0.0)
         max_calls = int(env.get("max_calls_day") or 0)
-        lim = check_consumer_limits(cid)
+        lim = check_consumer_limits(cid) if usage["ok"] else {"allowed": False}
         projected = used_usd / frac if used_usd > 0 else 0.0
         status = "ok"
         if max_usd > 0:
@@ -196,6 +200,10 @@ def consumer_burn(*, root: Any = None) -> list[dict[str, Any]]:
         )
 
     rows.sort(key=lambda r: -float(r.get("usd") or 0))
+    if not usage["ok"]:
+        for row in rows:
+            row.update(dict.fromkeys("calls tokens usd projected_usd_eod remaining_usd remaining_calls".split()))
+            row["status"] = "usage_unavailable"
     return rows
 
 
@@ -361,10 +369,10 @@ def _protected_lane_count() -> int:
 
 def control_snapshot(*, root: Any = None) -> dict[str, Any]:
     """Full control-plane pane for API / dashboard / CLI."""
-    usage = load_usage(root=root)
+    usage = usage_summary(root=root)
     totals = usage.get("totals") or {}
-    providers = provider_health(root=root)
-    consumers = consumer_burn(root=root)
+    providers = provider_health(root=root, snapshot=usage)
+    consumers = consumer_burn(root=root, snapshot=usage)
     open_circuits = sum(1 for p in providers if p.get("circuit") == "open")
     degraded = sum(1 for p in providers if p.get("status") in ("degraded", "circuit_open"))
     protected_cfg = _protected_lane_count()
@@ -558,6 +566,9 @@ def control_snapshot(*, root: Any = None) -> dict[str, Any]:
 
         soft_fail("control_freeze", e)
 
+    if not usage["ok"]:
+        headline = "Verbrauchsdaten nicht verfügbar · Usage unavailable"
+        attention.insert(0, {"level": "warn", "code": "usage_" + usage["usage_status"], "message": headline})
     if res_score is not None:
         headline = f"Resilience {res_score}/100 · " + headline
     if freeze_blob.get("frozen"):
@@ -567,6 +578,7 @@ def control_snapshot(*, root: Any = None) -> dict[str, Any]:
 
     return {
         "ok": True,
+        "usage_status": usage["usage_status"],
         "product": "Tollgate",
         "tagline": (
             "Safety layer between AI agents and the internet — "
@@ -578,12 +590,12 @@ def control_snapshot(*, root: Any = None) -> dict[str, Any]:
         ),
         "pillars": ["protect", "route", "prove"],
         "day": usage.get("day"),
-        "updated_at": usage.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+        "updated_at": usage.get("updated_at"),
         "headline": headline,
         "summary": {
-            "calls": day_calls,
-            "errors": day_errors,
-            "usd": round(day_usd, 6),
+            "calls": day_calls if usage["ok"] else None,
+            "errors": day_errors if usage["ok"] else None,
+            "usd": round(day_usd, 6) if usage["ok"] else None,
             "circuits_open": open_circuits,
             "providers_degraded": degraded,
             "consumers_protected": protected,
@@ -600,7 +612,7 @@ def control_snapshot(*, root: Any = None) -> dict[str, Any]:
             "requests_blocked": denies,
             "failovers_seen": int(audit.get("failovers_hint") or 0),
             "agents_protected": protected,
-            "usd_spent_today": round(day_usd, 6),
+            "usd_spent_today": round(day_usd, 6) if usage["ok"] else None,
             "tagline": "Connect your agent. Tollgate protects it automatically.",
         },
         "attention": attention[:12],
