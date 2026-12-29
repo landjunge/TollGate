@@ -17,7 +17,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          # Keep the matrix interpreter first on PATH and provide the
+          # actual Python 3.13 used for the offline installer rehearsal.
+          python-version: |
+            3.13
+            ${{ matrix.python-version }}
+      - name: Require offline installer prerequisites
+        run: python3.13 -IB -c 'import ensurepip, venv'
       - name: Install
         run: |
           python -m pip install -U pip
