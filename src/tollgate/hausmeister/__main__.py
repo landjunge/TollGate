@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from pathlib import Path
 
 from tollgate.hausmeister import pipeline
 from tollgate.hausmeister.adapters import REGISTRY
@@ -20,7 +19,7 @@ def main(argv=None) -> int:
     ap.add_argument("--since", type=int, default=0)
     ap.add_argument("--level", choices=["info", "change", "anomaly", "problem"])
     a = ap.parse_args(argv)
-    db = store.connect(Path(a.data_dir) / "provider.db", server=True)
+    db = store.connect(store.server_directory(a.data_dir, require_auth=False) / "provider.db", server=True)
     if a.cmd == "crosscheck":
         from tollgate.hausmeister import crosscheck
         r = crosscheck.run(db)

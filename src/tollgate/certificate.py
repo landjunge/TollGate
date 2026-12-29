@@ -153,6 +153,7 @@ def build_certificate(*, root: Any = None, application: str = "") -> dict[str, A
         "version": __version__,
         "overall": overall,
         "resilience_score": score,
+        "reliability_fallback": res.get("reliability_fallback"),
         "frozen": frozen,
         "checks": checks,
         "headline": snap.get("headline"),
@@ -192,6 +193,8 @@ def format_certificate_text(cert: dict[str, Any] | None = None, *, root: Any = N
         f"  Resilience Score        {score if score is not None else '—'} / 100",
         "",
     ]
+    if c.get("reliability_fallback"):
+        lines.append("  Estimate includes a neutral 50/100 for unknown provider scores.")
     if c.get("prove_pending"):
         lines.append("  · Prove pending (OK) — Protect can pass without chaos.")
         lines.append("    Need ≥2 providers + keys, then: tollgate chaos test <provider>")

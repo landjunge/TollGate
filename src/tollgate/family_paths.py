@@ -10,7 +10,9 @@ def internal_dir(home: Path) -> Path:
     elif sys.platform == "win32":
         parent = Path(os.environ.get("LOCALAPPDATA") or home / "AppData/Local")
     else:
-        parent = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
+        parent = Path(os.environ.get("XDG_DATA_HOME", ""))
+        if not parent.is_absolute():
+            parent = home / ".local/share"
     return parent / "KiraBridge Family" / "TollGate"
 
 

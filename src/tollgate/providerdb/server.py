@@ -19,7 +19,7 @@ from tollgate.redact import redact_secrets
 
 def create_app(data_dir: str | Path, backup_dir: str | Path | None = None) -> FastAPI:
     d = Path(data_dir)
-    d.mkdir(parents=True, exist_ok=True)
+    d.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = d / "provider.db"
     store.connect(path, server=True).close()                      # create / check schema once
     app = FastAPI(title="TollGate provider data", docs_url=None, redoc_url=None, openapi_url=None)  # no public schema browser
@@ -134,7 +134,8 @@ def main(argv=None) -> None:
     import logging
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     ops.install_log_redaction()
-    app = create_app(a.data_dir, a.backup_dir)
+    directory = store.server_directory(a.data_dir, bootstrap=bool(a.bootstrap_admin))
+    app = create_app(directory, a.backup_dir)
     if a.bootstrap_admin and not app.state.auth.execute("SELECT 1 FROM principal LIMIT 1").fetchone():
         tok = security.add_principal(app.state.auth, a.bootstrap_admin, "admin")
         if a.token_file:

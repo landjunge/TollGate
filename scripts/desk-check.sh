@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Quick desk health: Tollgate + optional Gnom env tips
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 BASE="${TOLLGATE_URL:-http://127.0.0.1:8787}"
 BASE="${BASE%/v1}"
-export TOLLGATE_HOME="${TOLLGATE_HOME:-${GNOM_WS:-$HOME/WS-gnom-hub-v1}}"
 
 echo "== Tollgate $BASE =="
 if ! curl -sf "$BASE/v1/health" >/dev/null; then

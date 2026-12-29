@@ -3,13 +3,11 @@
 # Requires: tollgate serve on 127.0.0.1:8787
 # Optional: gnom-hub with TOLLGATE_URL set (manual UI tests in docs/E2E_GNOM_HUB.md)
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 export HOST="${HOST:-127.0.0.1}"
 export PORT="${PORT:-8787}"
 BASE="http://${HOST}:${PORT}"
 CONSUMER="${TOLLGATE_CONSUMER:-gnom}"
-PY="${ROOT}/.venv/bin/python"
-[[ -x "$PY" ]] || PY=python3
 MODE="${1:-all}"
 
 pass=0
@@ -160,8 +158,6 @@ run_restart() {
   ok "Tollgate down (expected mid-restart)"
 
   # restart: prefer venv uvicorn with same env if available
-  export TOLLGATE_HOME="${TOLLGATE_HOME:-$HOME/.tollgate}"
-  export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:$PYTHONPATH}"
   nohup "$PY" -m uvicorn tollgate.server_v1:app --host "$HOST" --port "$PORT" \
     > /tmp/tollgate-e2e-restart.log 2>&1 &
   NEW_PID=$!

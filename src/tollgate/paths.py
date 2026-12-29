@@ -120,26 +120,40 @@ def resolve_portable_home(root: Path | None = None) -> Path:
         return hub.resolve()
 
 
-def data_home() -> Path:
-    """
-    Root for Key.txt, keys_app.json, keys_usage.json.
+def _profile(root: Path) -> Path:
+    """Reject broken aliases and wrong directory levels without creating anything."""
+    for folder in (root, root / "User"):
+        if folder.is_symlink() or folder.exists():
+            if not folder.is_dir():
+                raise ValueError("Invalid TollGate profile directory or broken link")
+    root = root.resolve()
+    if any((root / name).exists() for name in ("provider.db", "auth.db", "accounting.db")):
+        raise ValueError("Expected the profile parent of User, not a database directory")
+    if (root / "User" / "auth.db").exists():
+        raise ValueError("Server directory cannot be a personal profile")
+    return root
 
-    Order:
-      1. TOLLGATE_HOME
-      2. GNOM_WS (compat while migrating from gnom)
-      3. portable/USB layout (sibling WS-tollgate or colocated)
-      4. Existing ~/.tollgate or the platform Family application data directory
-    """
+
+def _occupied(root: Path) -> bool:
+    user = root / "User"
+    return user.is_dir() and any(item.name != ".DS_Store" for item in user.iterdir())
+
+
+def data_home() -> Path:
+    """Explicit, portable, then an unambiguous desktop profile. Never move data."""
     for env in ("TOLLGATE_HOME", "GNOM_WS"):
-        v = (os.environ.get(env) or "").strip()
-        if v:
-            return Path(v).expanduser().resolve()
+        value = os.environ.get(env, "").strip()
+        if value:
+            return _profile(Path(value).expanduser())
     if is_portable_mode():
-        return resolve_portable_home()
-    legacy = Path.home() / ".tollgate"
-    if legacy.exists() or legacy.is_symlink():
-        return legacy.resolve()
-    return internal_dir(Path.home()).resolve()
+        return _profile(resolve_portable_home())
+    legacy = _profile(Path.home() / ".tollgate")
+    family = _profile(internal_dir(Path.home()))
+    if _occupied(family):
+        if _occupied(legacy) and (legacy / "User").resolve() != (family / "User").resolve():
+            raise ValueError("Two TollGate profiles found. Select TOLLGATE_HOME explicitly.")
+        return family
+    return legacy if legacy.is_dir() else family
 
 
 def user_dir(root: Path | None = None) -> Path:

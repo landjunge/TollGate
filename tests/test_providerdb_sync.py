@@ -113,3 +113,36 @@ def test_change_with_fetch_evidence_applies_regardless_of_table_order(pair):
     assert sync.client_sync(c, online(srv)) == "ok" and same(c, srv)
     assert c.execute("SELECT COUNT(*) FROM change_log WHERE fetch_id=?", (fid,)).fetchone()[0] == 1
     assert c.execute("PRAGMA foreign_key_check").fetchall() == []                  # consistent after the transaction
+
+
+def test_media_units_reach_the_selected_desktop_profile(tmp_path, monkeypatch):
+    """Use a temporary server and a desktop copy, never a deployed catalog."""
+    import json
+    from tollgate.providerdb import client
+
+    schema = json.loads((DATA.parent / "provider-data-schema-v1.json").read_bytes())
+    units = schema["$defs"]["money"]["properties"]["unit"]["enum"]
+    assert {"hour", "count"} <= set(units)
+
+    records = I.load_files(DATA)
+    prices = (row["price"] for record in records for row in record["prices"]
+              if row["price"].get("amount") is not None)
+    for unit in ("hour", "count"):
+        next(prices)["unit"] = unit
+
+    profile = tmp_path / "desktop"
+    monkeypatch.setenv("TOLLGATE_HOME", str(profile))
+    assert client.local_db_path() == profile / "User/provider.db"
+    srv = P.connect(tmp_path / "provider.db", server=True)
+    replica = client.open_local()
+    try:
+        I.import_dataset(srv, records)
+        assert sync.client_sync(replica, online(srv)) == "ok"
+        assert same(replica, srv)
+        found = replica.execute("SELECT DISTINCT unit FROM v_price WHERE unit IN ('hour','count')")
+        assert {row[0] for row in found} == {"hour", "count"}
+        assert not (profile / "User/accounting.db").exists()
+        assert not (profile / "User/keys_usage.json").exists()
+    finally:
+        replica.close()
+        srv.close()

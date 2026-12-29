@@ -2,13 +2,10 @@
 # Killer demo: Protect (tool loop block) + optional Prove (chaos).
 # Story: "My AI agent must never go out of control."
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export TOLLGATE_HOME="${TOLLGATE_HOME:-${GNOM_WS:-$HOME/.tollgate}}"
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 export HOST="${HOST:-127.0.0.1}"
 export PORT="${PORT:-8787}"
 BASE="http://${HOST}:${PORT}"
-PY="${ROOT}/.venv/bin/python"
-[[ -x "$PY" ]] || PY=python3
 CONSUMER="${DEMO_CONSUMER:-support-agent}"
 CHAOS_PROVIDER="${DEMO_CHAOS_PROVIDER:-opencode_zen}"
 SKIP_CHAOS="${SKIP_CHAOS:-0}"

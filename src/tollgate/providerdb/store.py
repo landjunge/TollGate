@@ -45,16 +45,64 @@ def _enable_wal(db: sqlite3.Connection) -> None:
     raise ProviderDBError("could not switch the database to WAL mode (locked)")
 
 
+def server_directory(directory: str | Path, *, bootstrap: bool = False,
+                     require_auth: bool = True) -> Path:
+    """Only explicit bootstrap may start with a missing server database."""
+    raw = Path(directory)
+    if not raw.is_absolute() or raw.is_symlink():
+        raise ProviderDBError("Use an absolute, dedicated server data directory")
+    root = raw.resolve()
+    if root.name.casefold() == "user" or any(
+        (root / f).exists() for f in ("User", "provider_sync.json", "accounting.db", "keys_app.json")
+    ):
+        raise ProviderDBError("A personal directory cannot host server data")
+    files = [root / "provider.db"]
+    if require_auth:
+        files.append(root / "auth.db")
+    if bootstrap and not any(p.exists() or p.is_symlink() for p in files):
+        if root.exists() and any(root.iterdir()):
+            raise ProviderDBError("Bootstrap requires an empty server directory")
+        return root
+    if any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in files):
+        raise ProviderDBError("Missing or invalid server database. Check --data-dir.")
+    for path in files:
+        db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+        try:
+            if path.name == "provider.db":
+                if schema_version(db) != SCHEMA_VERSION:
+                    raise ProviderDBError("Missing or incompatible server schema")
+                check_role(db, server=True)
+            elif db.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('principal','audit')").fetchone()[0] != 2:
+                raise ProviderDBError("Missing server authentication schema")
+        finally:
+            db.close()
+    return root
+
+
+def check_role(db: sqlite3.Connection, *, server: bool) -> None:
+    epoch = db.execute("SELECT 1 FROM schema_info WHERE k='epoch'").fetchone()
+    replica = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sync_state'").fetchone()
+    if bool(epoch) != server or bool(replica) == server:
+        raise ProviderDBError("Wrong or ambiguous provider database role")
+
+
 def connect(path: str | Path, *, server: bool = False) -> sqlite3.Connection:
     """Open (and create) a provider DB. WAL + foreign keys; isolation_level=None -> explicit transactions."""
     db = sqlite3.connect(str(path), isolation_level=None, timeout=10)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys=ON")
-    if str(path) != ":memory:":
-        _enable_wal(db)
-    db.execute("PRAGMA synchronous=FULL" if server else "PRAGMA synchronous=NORMAL")
-    init_schema(db, server=server)
-    return db
+    try:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
+        if schema_version(db) == SCHEMA_VERSION:
+            check_role(db, server=server)
+        if str(path) != ":memory:":
+            _enable_wal(db)
+        db.execute("PRAGMA synchronous=FULL" if server else "PRAGMA synchronous=NORMAL")
+        init_schema(db, server=server)
+        check_role(db, server=server)
+        return db
+    except BaseException:
+        db.close()
+        raise
 
 
 def schema_version(db: sqlite3.Connection) -> int | None:

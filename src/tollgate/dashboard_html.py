@@ -663,10 +663,10 @@ function cls(s) {
   return 'bad';
 }
 function money(n) {
-  const v = Number(n || 0);
-  return '$' + (Math.abs(v) >= 10 ? v.toFixed(2) : v.toFixed(2));
+  if (n == null || !Number.isFinite(n)) return "—";
+  return '$' + n.toFixed(2);
 }
-function money4(n) { return '$' + Number(n || 0).toFixed(4); }
+function money4(n) { return Number.isFinite(n) ? '$' + n.toFixed(4) : '—'; }
 function pct(n) { return n == null ? '—' : (Number(n) * 100).toFixed(1) + '%'; }
 function when(ts) {
   if (ts == null || ts === '') return '—';
@@ -692,7 +692,7 @@ function agentAccent(agent) {
   return colors[hash % colors.length];
 }
 function cardTone(c) {
-  if (!c.protected) return 'is-warn';
+  if (!c.protected || c.status === 'usage_unavailable') return 'is-warn';
   if (c.status === 'over_budget' || c.status === 'blocked') return 'is-bad';
   if (c.status === 'warn' || c.status === 'likely_over') return 'is-warn';
   return 'is-ok';
@@ -750,14 +750,14 @@ function renderOverview(ctrl, cert) {
   const score = res.score != null ? Number(res.score) : null;
   const g = grade(score);
   $('ring').style.setProperty('--p', score == null ? 0 : Math.max(0, Math.min(100, score)));
-  $('ringVal').textContent = score == null ? '—' : Math.round(score);
+  $('ringVal').textContent = score == null ? '—' : (res.reliability_fallback ? '≈' : '') + Math.round(score);
   $('grade').innerHTML = `<span class="${g.c}">${g.t}</span>`;
   const dayLabel = $('dayLabel');
   if (dayLabel) dayLabel.textContent = ctrl.day ? '· ' + ctrl.day : '';
   $('headline').textContent = ctrl.headline || '';
   $('stats').innerHTML = [
     ['{{ui.stat.spent_today}}', money(s.usd)],
-    ['{{ui.stat.requests}}', String(s.calls ?? 0)],
+    ['{{ui.stat.requests}}', String(s.calls ?? '—')],
     ['{{ui.stat.success}}', s.errors != null && s.calls ? pct(1 - (s.errors / (s.calls || 1))) : '—'],
     ['{{ui.stat.agent_stops}}', String(s.agent_protection_blocks ?? 0)],
     ['{{ui.stat.circuits_open}}', String(s.circuits_open ?? 0)],
@@ -774,7 +774,7 @@ function renderOverview(ctrl, cert) {
       return `<div class="mini-agent" data-goto-agent="${esc(c.consumer)}">
         <div class="n agent-accent" style="--agent-color:${agentAccent(c)}">${esc(c.consumer)}</div>
         <div class="s">${money4(c.usd)}</div>
-        <div class="l">${day}${hour} · ${c.calls || 0} {{ui.suffix.req}}</div>
+        <div class="l">${day}${hour} · ${c.calls ?? '—'} {{ui.suffix.req}}</div>
       </div>`;
     }).join('');
     document.querySelectorAll('[data-goto-agent]').forEach(el => {
@@ -830,6 +830,9 @@ function renderOverview(ctrl, cert) {
   } else if (last.survived === false) {
     recos.push({ level: 'bad', text: `Last DR test failed for ${esc(last.chaos_provider)}.`, href: '#prove' });
   }
+  if (ctrl.usage_status && ctrl.usage_status !== 'available') {
+    recos.unshift({ level: 'warn', text: ctrl.headline, href: null });
+  }
   if (!recos.length) recos.push({ level: 'ok', text: '{{ui.desk_protected}}', href: null });
   $('reco').innerHTML = recos.map(r =>
     `<div class="reco ${r.level}">${esc(r.text)}${r.href ? ` <a href="${esc(r.href)}">{{ui.open_arrow}}</a>` : ''}</div>`
@@ -862,9 +865,9 @@ function renderAgents(ctrl) {
   }
   $('agentsList').innerHTML = list.map((c, i) => {
     const max = Number(c.max_usd_day || 0);
-    const used = Number(c.usd || 0);
-    const rem = max > 0 ? Math.max(0, (c.remaining_usd != null ? Number(c.remaining_usd) : max - used)) : null;
-    const ratio = max > 0 ? Math.min(100, (used / max) * 100) : 0;
+    const used = Number.isFinite(c.usd) ? c.usd : null;
+    const rem = used != null && max > 0 ? Math.max(0, (c.remaining_usd != null ? Number(c.remaining_usd) : max - used)) : null;
+    const ratio = used != null && max > 0 ? Math.min(100, (used / max) * 100) : 0;
     const barC = (c.status === 'over_budget' || c.status === 'blocked') ? 'bad'
       : (c.status === 'warn' || c.status === 'likely_over') ? 'warn' : '';
     const st = c.protected ? (c.status === 'ok' ? 'Protected' : c.status) : 'Unprotected';
@@ -880,10 +883,10 @@ function renderAgents(ctrl) {
           <div class="cap">${max > 0 ? '{{ui.of_open}}' + money(max) + '{{ui.per_day}}' : '{{ui.spent_today_lower}}'}${rem != null && max > 0 ? ' · ' + money4(rem) + '{{ui.left_suffix}}' : ''}</div>
         </div>
       </div>
-      ${max > 0 ? `<div class="bar ${barC}"><i style="width:${ratio}%"></i></div>` : ''}
+      ${used != null && max > 0 ? `<div class="bar ${barC}"><i style="width:${ratio}%"></i></div>` : ''}
       <div class="limit-row">${limitPills(c)}</div>
       <div class="agent-foot">
-        <span class="muted">${c.calls || 0} {{ui.eod_line}} ${money4(c.projected_usd_eod)}</span>
+        <span class="muted">${c.calls ?? '—'} {{ui.eod_line}} ${money4(c.projected_usd_eod)}</span>
         <div style="display:flex;gap:.4rem">
           <button type="button" class="ghost sm" data-edit="${i}">{{ui.limits.edit}}</button>
           <button type="button" class="ghost sm" data-loop="${esc(c.consumer)}">{{ui.test_loop}}</button>
@@ -980,8 +983,8 @@ function renderProviders(ctrl) {
         <div class="kv" style="margin-top:.75rem">
           <div><b>{{ui.health_score}}</b>${p.score ?? '—'}</div>
           <div><b>{{ui.status}}</b><span class="${cls(p.status)}">${esc(p.status)}</span></div>
-          <div><b>{{ui.requests_today}}</b>${p.calls ?? 0}</div>
-          <div><b>{{ui.errors}}</b>${p.errors ?? 0}</div>
+          <div><b>{{ui.requests_today}}</b>${p.calls ?? '—'}</div>
+          <div><b>{{ui.errors}}</b>${p.errors ?? '—'}</div>
           <div><b>{{ui.col.success}}</b>${pct(p.success_rate)}</div>
           <div><b>{{ui.avg_latency}}</b>${p.latency_ms_avg != null ? Math.round(p.latency_ms_avg) + ' ms' : '—'}</div>
           <div><b>{{ui.usd_today}}</b>${money4(p.usd)}</div>
@@ -998,7 +1001,7 @@ function renderProve(ctrl, cert) {
   const score = res.score;
   $('proveScore').innerHTML = `
     <div class="stats">
-      <div class="stat"><b>${score != null ? Math.round(score) : '—'}</b><span>{{ui.resilience}}</span></div>
+      <div class="stat"><b>${score != null ? (res.reliability_fallback ? '≈' : '') + Math.round(score) : '—'}</b><span>{{ui.resilience}}</span></div>
       <div class="stat"><b>${res.policy_compliant === true ? 'OK' : (res.policy_compliant === false ? '⚠' : '—')}</b><span>{{ui.policy}}</span></div>
       <div class="stat"><b>${(ctrl.chaos && ctrl.chaos.history || []).length}</b><span>{{ui.dr_history}}</span></div>
     </div>
@@ -1023,7 +1026,7 @@ function renderProve(ctrl, cert) {
     $('certCard').innerHTML = `<h2 class="sec" style="margin-top:0">{{ui.report_title}}</h2>
       <div class="muted">${esc(cert.application || '')} {{ui.suffix.overall}} <b class="${cls(cert.overall)}">${esc(cert.overall)}</b></div>
       ${checks}
-      <div style="margin-top:.75rem">{{ui.resilience}} <b>${cert.resilience_score ?? '—'}</b>/100</div>`;
+      <div style="margin-top:.75rem">{{ui.resilience}} <b>${cert.reliability_fallback ? '≈' : ''}${cert.resilience_score ?? '—'}</b>/100</div>`;
   }
 }
 
@@ -1056,6 +1059,11 @@ async function loadAll() {
     renderProviders(CTRL);
     renderProve(CTRL, CERT);
   } catch (e) {
+    for (const id of ['stats','costSplit','agentsList','provTable','provDetail','provGlance','reco','attention']) {
+      const area = $(id);
+      if (area) area.textContent = '';
+    }
+    setStatus({attention: [{level: 'warn'}]});
     $('headline').textContent = '{{ui.err.control_plane}} ' + e.message;
   }
 }

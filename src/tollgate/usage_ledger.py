@@ -7,6 +7,7 @@ File: <WS>/User/keys_usage.json
 from __future__ import annotations
 
 import json
+import math
 import threading
 import time
 from datetime import date, datetime, timezone
@@ -436,14 +437,48 @@ def extract_tokens_from_result(result: Any) -> tuple[int, int, int]:
     return tin, tout, chars
 
 
+def _valid_counters(row: Any) -> bool:
+    if not isinstance(row, dict):
+        return False
+    for key in ("usd", "calls", "errors", "tokens", "latency_ms_n", "latency_ms_sum", "latency_ms_last"):
+        if key not in row and key not in ("usd", "calls", "errors"):
+            continue
+        value = row.get(key)
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            return False
+        if key in ("calls", "errors", "tokens", "latency_ms_n") and type(value) is not int:
+            return False
+    return True
+
+
 def usage_summary(*, root: Path | None = None) -> dict[str, Any]:
-    data = load_usage(root=root)
-    return {
-        "ok": True,
-        "day": data.get("day"),
-        "updated_at": data.get("updated_at"),
-        "totals": data.get("totals") or {},
-        "providers": data.get("providers") or {},
-        "consumers": data.get("consumers") or {},
-        "path": str(usage_path(root)),
-    }
+    """Read-only reporting. Never initialize or roll over a file from a dashboard GET."""
+    path = usage_path(root)
+
+    def unknown(reason: str) -> dict[str, Any]:
+        return {"ok": False, "usage_status": reason, "day": _today(), "updated_at": None,
+                "totals": {"usd": None, "calls": None, "errors": None},
+                "providers": {}, "consumers": {}, "path": str(path)}
+
+    try:
+        # The writer replaces the complete file atomically. Read a single snapshot.
+        data = json.loads(path.read_bytes().decode("utf-8"))
+        if not isinstance(data, dict) or data.get("_corrupt"):
+            return unknown("invalid")
+        if data.get("day") != _today():
+            return unknown("stale" if date.fromisoformat(data.get("day")) < date.today() else "invalid")
+        if not _valid_counters(data.get("totals")):
+            return unknown("invalid")
+        for group in ("providers", "consumers"):
+            rows = data.get(group)
+            if not isinstance(rows, dict) or not all(_valid_counters(r) for r in rows.values()):
+                return unknown("invalid")
+    except FileNotFoundError:
+        return unknown("missing")
+    except OSError:
+        return unknown("unreadable")
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        return unknown("invalid")
+    return {"ok": True, "usage_status": "available", "day": data["day"],
+            "updated_at": data.get("updated_at"), "totals": data["totals"],
+            "providers": data["providers"], "consumers": data["consumers"], "path": str(path)}
