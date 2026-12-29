@@ -2,11 +2,8 @@
 # Live smoke against a running Tollgate (or starts one).
 # Usage: TOLLGATE_HOME=… ./scripts/live_smoke.sh
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export TOLLGATE_HOME="${TOLLGATE_HOME:-${GNOM_WS:-$HOME/WS-gnom-hub-v1}}"
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 BASE="${TOLLGATE_URL:-http://127.0.0.1:8787}"
-PY="${ROOT}/.venv/bin/python"
-[[ -x "$PY" ]] || PY=python3
 
 echo "doctor…"
 "$PY" -m tollgate.cli doctor || true

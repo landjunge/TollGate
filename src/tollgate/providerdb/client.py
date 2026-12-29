@@ -56,6 +56,11 @@ def open_local_readonly(root: Path | None = None):
     if version < store.SCHEMA_VERSION:
         db.close()
         raise SyncConfigError("local provider catalogue needs migration")
+    try:
+        store.check_role(db, server=False)
+    except store.ProviderDBError:
+        db.close()
+        raise
     return db
 
 

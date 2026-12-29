@@ -3,8 +3,7 @@
 # Conversion metric: install → first protected request (loop block felt).
 # No feature tour. No architecture. One result.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export TOLLGATE_HOME="${TOLLGATE_HOME:-${GNOM_WS:-$HOME/.tollgate}}"
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 export HOST="${HOST:-127.0.0.1}"
 export PORT="${PORT:-8787}"
 BASE="http://${HOST}:${PORT}"
@@ -14,8 +13,6 @@ OPEN_DASH="${OPEN_DASHBOARD:-1}"
 cd "$ROOT"
 mkdir -p "$TOLLGATE_HOME/User"
 
-PY="${ROOT}/.venv/bin/python"
-[[ -x "$PY" ]] || PY=python3
 
 echo ""
 echo "  TOLLGATE — 10-minute test"
