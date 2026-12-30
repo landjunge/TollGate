@@ -70,7 +70,7 @@ TollGate prüft Modell- und Werkzeugaufrufe, die über seinen eingerichteten Gat
 
 Die macOS-Quellversion bietet ein Dashboard (⌥0) mit Tageskosten, Aufrufen, geschützten Agenten, Fehlern und Budgetständen. Ein Klick auf eine Kennzahl öffnet den passenden Bereich. Die neun bisherigen Ansichten (⌥1 bis ⌥9) behalten ihre Kürzel und gruppieren zusammengehörige Daten in Karten.
 
-Im Quellstand bieten die Showboxen neben den Kampagnen die Reiter Filme (jede Minute eine zufällige Demo: allgemeine und eigene der App), Hilfe, News und Extras. Veröffentlichte Installer enthalten das noch nicht.
+Im Quellstand bieten die Showboxen neben den Kampagnen die Reiter Filme (jede Minute eine zufällige Demo: allgemeine und eigene der App), Hilfe, News und Extras.
 
 Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden werden. Nur eine zulässige, nachweislich unversandte Ablehnung erlaubt einen eindeutigen Folgeversuch. Der Katalogdienst allein gibt keine kostenpflichtigen Anfragen frei.
 
@@ -84,7 +84,12 @@ Angebundene kostenpflichtige Workflows teilen sich ein [Projektbudget](docs/WORK
 
 ## Downloads
 
-Die Quellversion ist **1.0.12**. Das [Ankündigungsrelease](https://github.com/landjunge/TollGate/releases/tag/announce-public) enthält keine Installer. Das Quellcode-ZIP oben ist der Einstieg für die lokale Einrichtung.
+Die [Vorabversion 1.0.12 für den Stand `bb1d7839`](https://github.com/landjunge/TollGate/releases/tag/preview-1.0.12-bb1d7839) enthält folgende geprüfte Pakete.
+
+- [Intel-Mac ab macOS 13](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-bb1d7839-Intel.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/intel-SHA256SUMS) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/intel-manifest.json)
+- [Debian 13 Server für amd64](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-bb1d7839-debian-server-amd64.deb) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/debian-SHA256SUMS) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/debian-manifest.json)
+
+Das Intel-PKG ist unsigniert. Die App ist ad hoc signiert und hat keine Apple-Notarisierung. macOS kann die Installation blockieren. Lass die Schutzfunktionen aktiviert. Lade das PKG und die Prüfsummendatei in denselben Ordner und prüfe dort vor dem Öffnen `shasum -a 256 -c intel-SHA256SUMS`. Sichere App und Profil getrennt, falls du eine bestehende Installation ersetzt.
 
 ## Installation
 
