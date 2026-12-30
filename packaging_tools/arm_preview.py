@@ -80,6 +80,18 @@ def prepare(work):
     run(*pip, "install", "--no-index", "--no-deps", "--only-binary=:all:",
         "--no-compile", "--require-hashes", "--find-links", wheels, "-r", requirements)
     run(*pip, "check")
+    # The pinned upstream archive records its temporary pip build directory.
+    # Exclude precisely that metadata file and its matching RECORD entry.
+    metadata = root / "lib/python3.14/site-packages/pip-26.3.1.dist-info"
+    provenance = metadata / "direct_url.json"
+    require(builder.sha(provenance) == "ce74b6a146262a63eb2049ce164a7116062c712fb763368e7409054acd499428", "Unexpected pip provenance")
+    record = metadata / "RECORD"
+    lines = record.read_bytes().splitlines(keepends=True)
+    missing = b"pip-26.3.1.dist-info/direct_url.json,sha256=znS2oUYmKmPrIEnOFkpxFgYscS-3YzaOdAkFSs1JlCg,305"
+    require(sum(line.rstrip() == missing for line in lines) == 1, "Unexpected pip RECORD")
+    provenance.unlink()
+    record.write_bytes(b"".join(line for line in lines if line.rstrip() != missing))
+    run(*pip, "check")
     # Console scripts from pip point to a staging path. Only Python is launched.
     for p in (root / "bin").iterdir():
         if p.name not in {"python", "python3", "python3.14"}:
