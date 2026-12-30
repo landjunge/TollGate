@@ -34,7 +34,7 @@ _Aktuelle Aufnahmen der neuen nativen macOS-Oberfläche folgen._
 <p align="center">
   <img src="assets/readme/download-macos-apple-silicon.svg" alt="macOS Apple Silicon: In Vorbereitung / Coming soon" width="190" height="52">
   &nbsp;
-  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg" title="macOS Intel preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel" width="190" height="52"></a>
+  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg" title="macOS Intel PKG 1.0.12.1230.2 preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel PKG 1.0.12.1230.2" width="190" height="52"></a>
   &nbsp;
   <img src="assets/readme/download-windows.svg" alt="Windows: In Vorbereitung / Coming soon" width="190" height="52">
   &nbsp;
@@ -86,10 +86,12 @@ Angebundene kostenpflichtige Workflows teilen sich ein [Projektbudget](docs/WORK
 
 Die [Vorabversion 1.0.12 für den Stand `bb1d7839`](https://github.com/landjunge/TollGate/releases/tag/preview-1.0.12-bb1d7839) enthält folgende geprüfte Pakete.
 
-- [Intel-Mac ab macOS 13](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-bb1d7839-Intel.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/intel-SHA256SUMS) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/intel-manifest.json)
+- [Intel-Mac ab macOS 13 · PKG 1.0.12.1230.2](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg.sha256) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/intel-1230.2-manifest.json)
 - [Debian 13 Server für amd64](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-bb1d7839-debian-server-amd64.deb) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/debian-SHA256SUMS) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/debian-manifest.json)
 
-Das Intel-PKG ist unsigniert. Die App ist ad hoc signiert und hat keine Apple-Notarisierung. macOS kann die Installation blockieren. Lass die Schutzfunktionen aktiviert. Lade das PKG und die Prüfsummendatei in denselben Ordner und prüfe dort vor dem Öffnen `shasum -a 256 -c intel-SHA256SUMS`. Sichere App und Profil getrennt, falls du eine bestehende Installation ersetzt.
+**Intel-Build 1230.2 behebt den FastAPI-Startfehler.** Falls du Build 1230.1 installiert hast, beende TollGate und führe den neuen Installer aus. Der Start als normaler Benutzer mit einem getrennten Testprofil wurde geprüft.
+
+Das Intel-PKG ist unsigniert. Die App ist ad hoc signiert und hat keine Apple-Notarisierung. macOS kann die Installation blockieren. Lass die Schutzfunktionen aktiviert. Lade das PKG und die Prüfsummendatei in denselben Ordner und prüfe dort vor dem Öffnen `shasum -a 256 -c TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg.sha256`. Sichere App und Profil getrennt, falls du eine bestehende Installation ersetzt.
 
 ## Installation
 
