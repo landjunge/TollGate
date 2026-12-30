@@ -1,0 +1,88 @@
+name: TollGate Apple Silicon preview
+
+on:
+  push:
+    branches: ['build/arm64-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arm64-candidate-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'landjunge/TollGate' && github.event_name == 'push' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == '1' &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.event.after == github.sha &&
+      github.ref == format('refs/heads/build/arm64-{0}', github.sha)
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      REVIEWED_SHA: ${{ github.sha }}
+      PRODUCT_SHA: bb1d7839a0a78951515d893a71f89890e76d8ccb
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Verify the exact case-sensitive branch and first push
+        shell: bash
+        env:
+          CREATED: ${{ github.event.created }}
+          DELETED: ${{ github.event.deleted }}
+          FORCED: ${{ github.event.forced }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          [[ "$CREATED" == true && "$DELETED" == false && "$FORCED" == false ]] || exit 1
+          [[ "$BEFORE" =~ ^0{40}$ && "$AFTER" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$GITHUB_REF" == "refs/heads/build/arm64-$GITHUB_SHA" ]] || exit 1
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$(uname -m)" == arm64 ]] || exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: tooling
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          persist-credentials: false
+          path: product
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+          architecture: arm64
+
+      - name: Verify the product and packaging pins
+        working-directory: product
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test "$(git -C ../tooling rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          test -z "$(git -C ../tooling status --porcelain)"
+          bash native/macos/intel_icon.sh "$RUNNER_TEMP/icon"
+          python3 -IB -c 'import sys; assert sys.version_info >= (3, 12)'
+
+      - name: Build once and verify the mounted, self-contained preview
+        working-directory: product
+        run: |
+          set -euo pipefail
+          python3 -IB ../tooling/packaging_tools/arm_preview.py
+          cd "$RUNNER_TEMP/artifacts"
+          shasum -a 256 -c arm64-SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TollGate-arm64-${{ env.PRODUCT_SHA }}
+          path: ${{ runner.temp }}/artifacts/
+          if-no-files-found: error
+          compression-level: 0
