@@ -31,7 +31,15 @@ def test_github_packages_only_arm_on_explicit_request():
         for bad in ("macos-15-intel", "build/intel-", "build/arm64-", ".dmg", "hdiutil"):
             assert bad not in path.read_text()
     assert "workflow_dispatch:" in WORKFLOW and "push:" not in WORKFLOW
-    assert "runs-on: macos-26" in WORKFLOW and "architecture: arm64" in WORKFLOW
+    assert "architecture: arm64" in WORKFLOW and '[[ "$(uname -m)" == arm64' in WORKFLOW
+    assert "default: macos-26" in WORKFLOW and "options: [macos-26, macos-15, xcode-27]" in WORKFLOW
+    assert ("(inputs.arm_image == 'macos-26' || inputs.arm_image == 'macos-15' || "
+            "inputs.arm_image == 'xcode-27')") in WORKFLOW
+    runners = [line.strip() for line in WORKFLOW.splitlines() if line.strip().startswith("runs-on:")]
+    assert runners == [
+        "runs-on: ${{ inputs.arm_image == 'macos-15' && 'macos-15' || "
+        "inputs.arm_image == 'xcode-27' && 'xcode-27' || 'macos-26' }}"
+    ]
     assert "permissions:\n  contents: read" in WORKFLOW
     assert WORKFLOW.count("persist-credentials: false") == 2
     assert "ref: ${{ github.sha }}" in WORKFLOW and "ref: ${{ env.PRODUCT_SHA }}" in WORKFLOW
