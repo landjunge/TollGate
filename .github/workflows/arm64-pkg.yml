@@ -1,0 +1,78 @@
+name: TollGate Apple Silicon PKG preview
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Reviewed packaging commit on main (40 lowercase hex digits)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: tollgate-arm64-pkg
+  cancel-in-progress: false
+jobs:
+  package:
+    if: >-
+      github.repository == 'landjunge/TollGate' && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' && inputs.reviewed_sha == github.sha &&
+      github.run_attempt == '1'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      PRODUCT_SHA: bb1d7839a0a78951515d893a71f89890e76d8ccb
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Require reviewed main and native Apple Silicon
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$(uname -m)" == arm64 && "$(id -u)" != 0 ]] || exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: tooling
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          persist-credentials: false
+          path: product
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+          architecture: arm64
+
+      - name: Verify the product and packaging pins
+        working-directory: product
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test "$(git -C ../tooling rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          test -z "$(git -C ../tooling status --porcelain)"
+          bash native/macos/intel_icon.sh "$RUNNER_TEMP/icon"
+          python3 -IB -c 'import sys; assert sys.version_info >= (3, 12)'
+
+      - name: Build once and verify the extracted PKG
+        working-directory: product
+        run: |
+          set -euo pipefail
+          python3 -IB ../tooling/packaging_tools/mac_preview.py
+          cd "$RUNNER_TEMP/artifacts"
+          shasum -a 256 -c arm64-SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TollGate-arm64-${{ env.PRODUCT_SHA }}
+          path: |
+            ${{ runner.temp }}/artifacts/*-macos-arm64.pkg
+            ${{ runner.temp }}/artifacts/arm64-manifest.json
+            ${{ runner.temp }}/artifacts/arm64-SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0

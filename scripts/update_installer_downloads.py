@@ -11,6 +11,26 @@ START = "<!-- AUTO-DOWNLOADS:START -->"
 END = "<!-- AUTO-DOWNLOADS:END -->"
 SLOTS = [("macos-apple-silicon", "macOS Apple Silicon"), ("macos-intel", "macOS Intel"), ("windows", "Windows"), ("linux-desktop", "Linux Desktop"), ("debian-server", "Debian Server")]
 
+# Add a tuple only after the anonymous download and target checks succeed.
+# No architecture inference for a historical, unverified or renamed Mac asset.
+MAC_PACKAGES = {
+    "TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg": (
+        "macos-intel", "preview-1.0.12-bb1d7839", "1.0.12.1230.2",
+        "sha256:5ab2b9bde0af73ca978bc60af17ea428b66d9ade6124f3c92cba447169899a75",
+    ),
+}
+
+
+def verified_mac(release, asset):
+    name = asset.get("name", "")
+    if name not in MAC_PACKAGES:
+        return False
+    slot, tag, build, digest = MAC_PACKAGES[name]
+    return (release.get("tag_name") == tag and asset.get("digest") == digest
+            and asset.get("browser_download_url") ==
+            f"https://github.com/landjunge/TollGate/releases/download/{tag}/{name}")
+
+
 def classify(name, product):
     n = name.lower()
     if any(x in n for x in ("source", "checksum", "sha256", "debug", "symbols", "sbom", "manifest")):
@@ -24,9 +44,7 @@ def classify(name, product):
     ):
         return ["windows"]
     if n.endswith((".dmg", ".pkg")):
-        if "universal" in n:
-            return ["macos-apple-silicon", "macos-intel"]
-        return ["macos-apple-silicon" if re.search(r"(arm64|aarch64|apple.?silicon)", n) else "macos-intel"]
+        return [MAC_PACKAGES[name][0]] if name in MAC_PACKAGES else []
     if n.endswith((".exe", ".msi")) and re.search(r"(win|setup)", n):
         return ["windows"]
     if n.endswith((".appimage", ".deb", ".rpm")):
@@ -40,6 +58,8 @@ def select(releases, product):
             if asset.get("state") != "uploaded" or not asset.get("size") or not asset.get("browser_download_url"):
                 continue
             for key in classify(asset["name"], product):
+                if key.startswith("macos-") and not verified_mac(release, asset):
+                    continue
                 found.setdefault(key, (release["tag_name"], asset["browser_download_url"]))
     return found
 
@@ -51,11 +71,30 @@ def render(found, repo, branch):
             if key == "windows":
                 path = "assets/readme/download-windows-available.svg"
             version, url = found[key]
+            if key.startswith("macos-"):
+                name = url.rsplit("/", 1)[-1]
+                slot, tag, build, _ = MAC_PACKAGES[name]
+                if key != slot or tag != version:
+                    raise ValueError("Mismatched Mac package slot")
+                label += " PKG " + build
             items.append('<a href="' + escape(url, quote=True) + '" title="' + escape(label + " " + version, quote=True) + '"><img src="' + path + '" alt="Download ' + escape(label) + '" width="190" height="52"></a>')
         else:
-            items.append('<img src="' + path + '" alt="' + escape(label) + ': In Vorbereitung / Coming soon" width="190" height="52">')
+            state = "Nicht verfügbar / Unavailable" if key.startswith("macos-") else "In Vorbereitung / Coming soon"
+            items.append('<img src="' + path + '" alt="' + escape(label) + ': ' + state + '" width="190" height="52">')
     source = "https://github.com/" + repo + "/archive/refs/heads/" + branch + ".zip"
     return '<p align="center">\n  ' + '\n  &nbsp;\n  '.join(items) + '\n</p>\n<p align="center"><a href="' + source + '">Quellcode herunterladen / Download source ZIP</a></p>'
+
+def mac_button(key, found):
+    label = dict(SLOTS)[key]
+    if key not in found:
+        return f'<svg xmlns="http://www.w3.org/2000/svg" width="190" height="52" viewBox="0 0 190 52"><rect x="1" y="1" width="188" height="50" rx="10" fill="#555b64" stroke="#858b94"/><text x="95" y="23" text-anchor="middle" font-family="Arial" font-size="13" fill="white">{label}</text><text x="95" y="39" text-anchor="middle" font-family="Arial" font-size="10" fill="white">Nicht verfügbar / Unavailable</text></svg>\n'
+    tag, url = found[key]
+    slot, pin, version, _ = MAC_PACKAGES[url.rsplit("/", 1)[-1]]
+    if slot != key or pin != tag or not re.fullmatch(r"[0-9]+(?:[.][0-9]+)+", version):
+        raise ValueError("Invalid installer identity")
+    build = ".".join(version.split(".")[-2:])
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="190" height="52" viewBox="0 0 190 52" role="img" aria-label="Download {label} PKG {version}"><title>Download {label} PKG {version}</title><rect x="1" y="1" width="188" height="50" rx="10" fill="#555b64" stroke="white" stroke-width="1.5"/><path d="M24 14v14m-6-6 6 6 6-6M17 34h14" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="110" y="23" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" fill="white">{label}</text><text x="110" y="39" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" fill="white">PKG · {build} · Download</text></svg>\n'
+
 
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
@@ -69,6 +108,8 @@ def main():
         releases = json.load(response)
     found = select(releases, repo.rsplit("/", 1)[-1])
     block = render(found, repo, branch)
+    for key in ("macos-intel", "macos-apple-silicon"):
+        Path(f"assets/readme/download-{key}.svg").write_text(mac_button(key, found), encoding="utf-8")
     for page in (Path("README.md"), Path("README.de.md")):
         original = page.read_text(encoding="utf-8")
         if original.count(START) != 1 or original.count(END) != 1:

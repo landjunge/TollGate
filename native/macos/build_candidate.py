@@ -133,10 +133,16 @@ def runtime_contract(runtime: Path | None, native: Path):
     )
 
 
-def main():
+def main(*, source_root=ROOT, architecture="x86_64"):
+    if architecture not in ("arm64", "x86_64"):
+        raise ValueError("Unsupported target architecture")
+    if os.uname().machine != architecture or (architecture == "arm64") != (os.getenv("GITHUB_ACTIONS") == "true"):
+        raise ValueError("Native Intel locally or native ARM on GitHub Actions only")
+    if architecture == "arm64" and not os.environ.get("TOLLGATE_BUNDLED_RUNTIME"):
+        raise ValueError("Apple Silicon requires a native build with a bundled runtime")
     if sys.version_info < (3, 11):  # noqa: UP036 - separate external build interpreter
         raise SystemExit("Build requires Python 3.11+; set TOLLGATE_BUILD_PYTHON")
-    native = ROOT / "native/macos"
+    native = source_root / "native/macos"
     out = Path(
         os.environ.get("TOLLGATE_APP_OUT", str(native / "build/candidate/TollGate.app"))
     ).absolute()
@@ -144,7 +150,7 @@ def main():
         os.environ.get("TOLLGATE_EVIDENCE_OUT", str(out.parent / "bundle-check.json"))
     ).absolute()
     output_paths(out, evidence)
-    pin = clean_source()
+    pin = clean_source(source_root)
     if sys.platform != "darwin":
         raise ValueError("Native macOS build required")
     bundled = os.environ.get("TOLLGATE_BUNDLED_RUNTIME")
@@ -153,7 +159,7 @@ def main():
     if not icon.is_file() or icon.read_bytes()[:4] != b"icns":
         raise ValueError("An existing original ICNS is required")
     original_icon_sha = sha(icon)
-    original_license_sha = sha(ROOT / "LICENSE")
+    original_license_sha = sha(source_root / "LICENSE")
     source_files = (
         "FamilySwitch.swift",
         "FamilyShell.swift",
@@ -175,14 +181,14 @@ def main():
             external,
         )
         if bundled:
-            run("lipo", str(runtime), "-verify_arch", "x86_64")
+            run("lipo", str(runtime), "-verify_arch", architecture)
         selector = (
             HOME_RUNTIME
             if runtime is None
             else str(runtime.relative_to(app) if bundled else runtime)
         )
         prerequisites = runtime_contract(runtime, native)
-        target = ["-target", "x86_64-apple-macos13.0"]
+        target = ["-target", f"{architecture}-apple-macos13.0"]
         run("swiftc", *target, "-whole-module-optimization", "-typecheck", *source_files, cwd=native)
         run(
             "swiftc",
@@ -196,7 +202,7 @@ def main():
         )
         shutil.copy2(native / "Info.plist", app / "Contents/Info.plist")
         shutil.copy2(native / "KirOS.png", resources / "KirOS.png")
-        assets = ROOT / "src/tollgate/static/np"
+        assets = source_root / "src/tollgate/static/np"
         header = resources / "ProductHeader"
         header.mkdir()
         for image in [native / "KirOS.png", *assets.glob("np-appbar-*-dark-256.png")]:
@@ -207,16 +213,16 @@ def main():
             shutil.copy2(file, showbox)
         shutil.copy2(native / "Help.json", showbox / "tollgate.json")
         shutil.copy2(icon, resources / "TollGate.icns")
-        shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")
+        shutil.copy2(source_root / "LICENSE", resources / "LICENSE-TollGate.txt")
         shutil.copytree(
-            ROOT / "src/tollgate",
+            source_root / "src/tollgate",
             resources / "backend/src/tollgate",
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
-        if runtime is None:
+        if runtime is None or bundled:
             portable_appbar(resources / "backend/src/tollgate/static/np")
         shutil.copy2(native / "backend_host.py", resources / "backend/backend_host.py")
-        shutil.copy2(ROOT / "LICENSE", resources / "LICENSE")
+        shutil.copy2(source_root / "LICENSE", resources / "LICENSE")
         (resources / "runtime-prerequisite.json").write_text(
             json.dumps(prerequisites, indent=2) + "\n"
         )
@@ -230,7 +236,7 @@ def main():
             "codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app)
         )
         signature = run("codesign", "-dv", "--verbose=4", str(app))
-        if clean_source() != pin:
+        if clean_source(source_root) != pin:
             raise ValueError("Source changed while building")
         output_paths(out, evidence)
         out.parent.mkdir(parents=True, exist_ok=True)

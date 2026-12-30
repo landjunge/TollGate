@@ -32,7 +32,7 @@ _Updated screenshots of the current native macOS interface will follow._
 
 <!-- AUTO-DOWNLOADS:START -->
 <p align="center">
-  <img src="assets/readme/download-macos-apple-silicon.svg" alt="macOS Apple Silicon: In Vorbereitung / Coming soon" width="190" height="52">
+  <img src="assets/readme/download-macos-apple-silicon.svg" alt="macOS Apple Silicon: Nicht verfügbar / Unavailable" width="190" height="52">
   &nbsp;
   <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg" title="macOS Intel PKG 1.0.12.1230.2 preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel PKG 1.0.12.1230.2" width="190" height="52"></a>
   &nbsp;

@@ -71,30 +71,21 @@ false`, tatsächliche Architektur, Binär-/Originalicon-Hashes, Signaturprüfung
 gewählte Python-Voraussetzungen und alle Bundle-Dateihashes. Kein Appstart,
 Installer oder produktiver Schreibpfad gehört zum Build.
 
-### Intel-Kandidat
+### PKG-Vorabversion
 
-Nach erfolgreichen Pflichtprüfungen legt der zuständige Maintainer einmalig
-den Remote-Branch `build/intel-<sha>` direkt am geprüften Commit an. Für
-`<sha>` die vollständige Commit-ID aus 40 Zeichen (`0–9`, `a–f`) einsetzen.
-Das ist der einzige manuelle Auslöser von `intel-candidate.yml`. Der Workflow
-kann so bereits vor der Aufnahme in den Standardbranch laufen.
+Intel entsteht ausschließlich auf dem Intel-Mac im zugewiesenen Bauzeitfenster.
+Apple Silicon läuft nur über den manuellen Workflow `arm64-pkg.yml` auf dem
+geprüften Hauptbranch. Der eingegebene vollständige Commit muss zu diesem
+Branch passen. Der Produktcommit und sein Git-Baum sind separat festgelegt.
+Branch-Pushs erzeugen keinen Installer.
 
-Nur der erste Versuch des Erstellungs-Pushs darf auf `macos-15-intel` bauen.
-Branchsuffix, Push-Ziel, `github.sha` und Checkout müssen übereinstimmen.
-Tags, Updates, Force-Pushs und Wiederholungen sind ausgeschlossen.
-Es gibt keinen zweiten Weg über `workflow_dispatch`. Den Branch dauerhaft
-behalten und gegen Löschen schützen. Eine Neuanlage nach dem Löschen wäre
-für GitHub wieder ein Erstellungsereignis.
-
-Der Workflow prüft sieben dunkle Original-PNGs aus Git und die daraus mit
-`iconutil` erzeugte ICNS-Datei. Nach dem Entpacken prüft er Signatur, Architektur
-und alle Dateihashes. Das Actions-Artefakt enthält ZIP, `verified.json` und
-`SHA256SUMS`. Nach dem Entpacken des Artefakts prüft `shasum -a 256 -c SHA256SUMS`
-das innere ZIP und den Bericht. Die Ad-hoc-Signatur ist keine Notarisierung.
-
-Der Archivprüfer akzeptiert ausschließlich die Home-Auswahl. Ein vorhandener
-Eintrag `Contents/Resources/runtime` schließt das Archiv aus. Bundle-Laufzeit
-und absoluter Altpfad benötigen eine getrennte Abnahme.
+Für einen Intel-Bau im sauberen Produkt-Checkout `PRODUCT_SHA`, `REVIEWED_SHA`
+(Werkzeuge), `TOLLGATE_PKG_WORK` (leerer privater Ordner),
+`TOLLGATE_BUNDLED_RUNTIME` und dessen geprüfte `TOLLGATE_RUNTIME_SHA256`
+gemäß `release.tree_id` setzen. Die Befehle stehen im englischen Abschnitt.
+Das PKG enthält nur die App und zielt auf `/Applications`. Vor einer
+Veröffentlichung den Start als normaler Benutzer mit einem isolierten
+Testprofil getrennt prüfen. Der Paketbau installiert nichts.
 
 ## EN
 
@@ -184,34 +175,25 @@ file hash. Building never launches or installs the product. Linux CI skips only
 the Cocoa host check; the actual Foundation Swift receipt/IPC fixture runs wherever
 Swift is available. On macOS the compiler and full host check are mandatory.
 
-### Intel candidate
+### PKG preview
 
-Once required checks pass, the designated maintainer creates the remote
-branch `build/intel-<sha>` once at the reviewed commit. Replace `<sha>` with
-the full 40-character commit ID (`0–9`, `a–f`). This is the only manual trigger
-for `intel-candidate.yml`. It works before the workflow reaches the default branch.
+Build Intel on the assigned native Intel Mac only. From the clean pinned
+product checkout set PRODUCT_SHA, REVIEWED_SHA (tooling commit),
+TOLLGATE_PKG_WORK (fresh private folder), TOLLGATE_BUNDLED_RUNTIME and
+TOLLGATE_RUNTIME_SHA256 (approved release.tree_id). TOOLS is the clean
+packaging checkout. Use Python 3.13.
 
-Only the first attempt of the creation push can build on `macos-15-intel`.
-The branch suffix, push target, `github.sha` and checkout must match.
-Tags, updates, force pushes and reruns are excluded. There is no separate
-`workflow_dispatch` path. Keep the branch permanently and protect it from
-deletion. GitHub would treat recreation after deletion as a new creation event.
+```sh
+bash native/macos/intel_icon.sh "$TOLLGATE_PKG_WORK/icon"
+python3.13 -IB "$TOOLS/packaging_tools/mac_preview.py"
+(cd "$TOLLGATE_PKG_WORK/artifacts" && shasum -a 256 -c intel-SHA256SUMS)
+```
 
-Seven pinned dark PNGs feed `iconutil`. The required Intel ICNS SHA-256 is
-`b89fb85cfa4a0e9d6dcd432307adc9ef9063513283ec32fe416035ae8de57e7b`.
-The workflow checks the extracted app's signature, architecture and every
-file hash. Extract the Actions artifact and run `shasum -a 256 -c SHA256SUMS`
-to verify the inner ZIP and `verified.json`. The app is ad hoc signed and
-has no notarization. The workflow publishes no release.
-
-The explicit selector `TOLLGATE_PYTHON='~/tollgate/.venv/bin/python'` stays
-literal in the bundle. For local use with `build.sh`, also set
-`TOLLGATE_BUILD_PYTHON` to an existing Python 3.11+ build interpreter.
-The host resolves the selector against the current user's home and runs
-`-I -B backend_host.py --check` before backend launch. The package records
-this check as pending until launch. No interpreter search or installation
-occurs. The existing absolute path option remains available.
-
-The archive verifier accepts only the Home selector. Any entry at
-`Contents/Resources/runtime` disqualifies the archive. Bundled and absolute
-runtimes require separate acceptance.
+Apple Silicon uses the manual arm64-pkg.yml workflow on reviewed main only.
+Enter the full tooling commit. The separate product commit and tree are pinned
+in mac_preview.py. Keep legacy Intel and ARM push workflows disabled.
+Both paths verify the extracted app, all payload hashes, the root:wheel BOM,
+the ad hoc signature and the bundled Python check as a non-root user.
+The PKG is unsigned and unnotarized. Installation, isolated native launch
+as a regular user and release approval are separate. After anonymous readback
+add the exact PKG digest and URL binding to the README generator.
