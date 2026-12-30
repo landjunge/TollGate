@@ -54,9 +54,9 @@ _Aktuelle Aufnahmen der neuen nativen macOS-Oberfläche folgen._
 
 TollGate ist wie ein Ausgabenlimit mit einer Schranke davor. Wenn ein Agent zum Beispiel immer wieder dasselbe Werkzeug aufruft, kann TollGate diese Aufrufe stoppen und anzeigen, warum es sie erlaubt oder blockiert hat. Das gilt für Aufrufe, die durch TollGate laufen, nicht für Zugriffe am System vorbei.
 
-In der Family verwaltet [4AllPass](https://github.com/landjunge/4AllPass) die Zugänge. TollGate kümmert sich darum, welche Modelle genutzt werden und welche Grenzen gelten. Du kannst TollGate aus dem Quellcode ausprobieren, auch mit einer Demo ohne Anbieterschlüssel. Der durchgängige Ablauf mit den anderen Tools ist noch in Entwicklung.
+In der Family verwaltet [4AllPass](https://github.com/landjunge/4AllPass/blob/main/README.de.md) die Zugänge. TollGate kümmert sich darum, welche Modelle genutzt werden und welche Grenzen gelten. Du kannst TollGate aus dem Quellcode ausprobieren, auch mit einer Demo ohne Anbieterschlüssel. Der durchgängige Ablauf mit den anderen Tools ist noch in Entwicklung.
 
-[KiraBridge Family: Übersicht](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
+[KiraBridge Family: Übersicht](https://github.com/landjunge/KiraBridge-Family#readme)
 
 **Mitmachen:** [Offene Aufgaben und Fehler ansehen](https://github.com/landjunge/TollGate/issues).
 
