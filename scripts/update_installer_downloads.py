@@ -14,6 +14,10 @@ SLOTS = [("macos-apple-silicon", "macOS Apple Silicon"), ("macos-intel", "macOS 
 # Add a tuple only after the anonymous download and target checks succeed.
 # No architecture inference for a historical, unverified or renamed Mac asset.
 MAC_PACKAGES = {
+    "TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg": (
+        "macos-apple-silicon", "preview-1.0.12-bb1d7839", "1.0.12.1230.3",
+        "sha256:86ea6aade6c11b7989c35bb778eea39f74dd9000ca2e84d88eda32c369716a7f",
+    ),
     "TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg": (
         "macos-intel", "preview-1.0.12-bb1d7839", "1.0.12.1230.2",
         "sha256:5ab2b9bde0af73ca978bc60af17ea428b66d9ade6124f3c92cba447169899a75",
@@ -43,7 +47,7 @@ def classify(name, product):
         n,
     ):
         return ["windows"]
-    if n.endswith((".dmg", ".pkg")):
+    if n.endswith(".pkg"):
         return [MAC_PACKAGES[name][0]] if name in MAC_PACKAGES else []
     if n.endswith((".exe", ".msi")) and re.search(r"(win|setup)", n):
         return ["windows"]
