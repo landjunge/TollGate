@@ -322,7 +322,9 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
     evidence = tmp_path / "evidence.json"
     monkeypatch.setattr(builder, "ROOT", root)
     monkeypatch.setattr(builder, "sys", SimpleNamespace(platform="darwin", version_info=(3, 11)))
-    monkeypatch.setattr(builder, "clean_source", lambda: "a" * 40)
+    monkeypatch.setattr(builder, "clean_source", lambda checkout: "a" * 40)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setattr(builder.os, "uname", lambda: SimpleNamespace(machine="x86_64"))
     monkeypatch.setenv("TOLLGATE_APP_OUT", str(out))
     monkeypatch.setenv("TOLLGATE_EVIDENCE_OUT", str(evidence))
     monkeypatch.setenv("TOLLGATE_ICNS", str(icon))
@@ -357,7 +359,7 @@ def test_candidate_builder_runtime_layout(candidate_builder, monkeypatch, tmp_pa
         return SimpleNamespace(stdout=stdout, stderr="")
 
     monkeypatch.setattr(builder, "run", fake_run)
-    builder.main()
+    builder.main(source_root=root)
 
     resources = out / "Contents/Resources"
     assert (resources / "Showbox/tollgate.json").is_file()

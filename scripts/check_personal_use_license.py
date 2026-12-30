@@ -54,7 +54,6 @@ PACKAGE_JSON_FIXED = (
 )
 PACKAGERS = (
     "scripts/build_release.py",
-    "scripts/make-dmg.sh",
     "scripts/check-release-license.py",
     "native/macos/scripts/build_app.py",
     "native/macos/build_candidate.py",
@@ -223,7 +222,7 @@ def check_tauri(repo: Path) -> list[str]:
 # Concrete source-recipe guards, not proof of a built artifact. Unknown recipes fail closed.
 PACKAGER_PROOFS = {
     "native/macos/build_candidate.py": (
-        'shutil.copy2(ROOT / "LICENSE", resources / "LICENSE-TollGate.txt")',
+        'shutil.copy2(source_root / "LICENSE", resources / "LICENSE-TollGate.txt")',
     ),
     "Dockerfile": ("COPY pyproject.toml README.md LICENSE ./",),
 }

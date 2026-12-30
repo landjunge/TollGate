@@ -1,4 +1,4 @@
-"""Offline contracts for the Intel workflow. No app build, signing or launch."""
+"""Offline contracts for local Intel and GitHub ARM. No app build, signing or launch."""
 
 import importlib.util
 import json
@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / "native/macos"
-WORKFLOW = (ROOT / ".github/workflows/intel-candidate.yml").read_text()
+WORKFLOW = (ROOT / ".github/workflows/arm64-pkg.yml").read_text()
 
 
 def load(name):
@@ -26,99 +26,37 @@ builder = load("build_candidate")
 verifier = load("verify_intel")
 
 
-def test_only_reserved_branch_creation_and_checked_archive():
-    trigger = WORKFLOW.split("on:\n", 1)[1].split("permissions:", 1)[0]
-    assert trigger.strip() == "push:\n    branches: ['build/intel-*']"
-    assert "workflow_dispatch" not in WORKFLOW
-    assert "inputs." not in WORKFLOW
-    job_gate = WORKFLOW.split("  package:", 1)[1].split("runs-on:", 1)[0]
-    for condition in (
-        "github.event_name == 'push'",
-        "github.event.created == true",
-        "github.event.deleted == false",
-        "github.event.forced == false",
-        "github.run_attempt == '1'",
-        f"github.event.before == '{'0' * 40}'",
-        "github.event.after == github.sha",
-        "github.ref == format('refs/heads/build/intel-{0}', github.sha)",
-    ):
-        assert condition in job_gate
-    assert "REVIEWED_SHA: ${{ github.sha }}" in WORKFLOW
-    assert "ref: ${{ github.sha }}" in WORKFLOW
-    assert "group: intel-candidate-${{ github.sha }}" in WORKFLOW
-    assert WORKFLOW.index("GITHUB_REF") < WORKFLOW.index("actions/checkout@")
-    assert "runs-on: macos-15-intel" in WORKFLOW
+def test_github_packages_only_arm_on_explicit_request():
+    for path in (ROOT / ".github/workflows").glob("*.yml"):
+        for bad in ("macos-15-intel", "build/intel-", "build/arm64-", ".dmg", "hdiutil"):
+            assert bad not in path.read_text()
+    assert "workflow_dispatch:" in WORKFLOW and "push:" not in WORKFLOW
+    assert "runs-on: macos-26" in WORKFLOW and "architecture: arm64" in WORKFLOW
     assert "permissions:\n  contents: read" in WORKFLOW
-    assert "persist-credentials: false" in WORKFLOW
-    assert WORKFLOW.count("native/macos/build_candidate.py") == 1
+    assert WORKFLOW.count("persist-credentials: false") == 2
+    assert "ref: ${{ github.sha }}" in WORKFLOW and "ref: ${{ env.PRODUCT_SHA }}" in WORKFLOW
     assert WORKFLOW.count("actions/upload-artifact@") == 1
-    assert "TOLLGATE_PYTHON: '" + builder.HOME_RUNTIME + "'" in WORKFLOW
-    markers = [
-        "git rev-parse HEAD",
-        "intel_icon.sh",
-        "build_candidate.py",
-        "ditto -c",
-        "ditto -x",
-        "codesign --verify --deep --strict",
-        "lipo -archs",
-        'python3 -IB "$verifier"',
-        "shasum -a 256 -c",
-        "actions/upload-artifact@",
-    ]
-    assert [WORKFLOW.index(m) for m in markers] == sorted(
-        WORKFLOW.index(m) for m in markers
-    )
+    assert "*-macos-arm64.pkg" in WORKFLOW
+    markers = ["GITHUB_REF", "actions/checkout@", "git rev-parse HEAD", "intel_icon.sh",
+               "mac_preview.py", "shasum -a 256 -c", "actions/upload-artifact@"]
+    assert [WORKFLOW.index(m) for m in markers] == sorted(WORKFLOW.index(m) for m in markers)
 
 
 SHA = "abcdef0123456789" * 2 + "01234567"
-REF = "refs/heads/build/intel-"
 
 
-@pytest.mark.parametrize(
-    "override",
-    [
-        {},
-        {"GITHUB_EVENT_NAME": "workflow_dispatch"},
-        {"GITHUB_EVENT_NAME": "create"},
-        {"GITHUB_RUN_ATTEMPT": "2"},
-        {"CREATED": "false"},
-        {"DELETED": "true"},
-        {"FORCED": "true"},
-        {"BEFORE": "b" * 40},
-        {"AFTER": "b" * 40},
-        {"REVIEWED_SHA": "b" * 40},
-        {"GITHUB_REF": "refs/tags/build/intel-" + SHA},
-        {"GITHUB_REF": "refs/heads/feat/orig-tg4-intel-package"},
-        {"GITHUB_REF": REF + "b" * 40},
-        {"GITHUB_REF": REF + SHA.upper()},
-        {"GITHUB_REF": REF + SHA[:7]},
-        {"GITHUB_REF": REF + SHA + "/extra"},
-        {"GITHUB_REF": REF + "$(exit 0)"},
-        *[
-            dict(GITHUB_REF=REF + bad, GITHUB_SHA=bad, REVIEWED_SHA=bad, AFTER=bad)
-            for bad in (SHA.upper(), SHA[:39], SHA + "0", "z" * 40)
-        ],
-    ],
-)
-def test_reserved_push_gate(override):
+@pytest.mark.parametrize("override", [
+    {}, {"GITHUB_EVENT_NAME": "push"}, {"GITHUB_RUN_ATTEMPT": "2"},
+    {"REVIEWED_SHA": "b" * 40}, {"GITHUB_REF": "refs/heads/build/arm64-" + SHA},
+    {"GITHUB_REF": "refs/heads/build/intel-" + SHA}, {"GITHUB_REF": "refs/tags/main"},
+    *[dict(GITHUB_SHA=val, REVIEWED_SHA=val) for val in (SHA.upper(), SHA[:39], "z" * 40)],
+])
+def test_dispatch_gate(override):
     guard = WORKFLOW.split("run: |", 1)[1].split('[[ "$(uname', 1)[0]
-    result = subprocess.run(
-        ["bash", "-c", guard],
-        check=False,
-        env={
-            "GITHUB_EVENT_NAME": "push",
-            "GITHUB_RUN_ATTEMPT": "1",
-            "GITHUB_REF": REF + SHA,
-            "GITHUB_SHA": SHA,
-            "REVIEWED_SHA": SHA,
-            "CREATED": "true",
-            "DELETED": "false",
-            "FORCED": "false",
-            "BEFORE": "0" * 40,
-            "AFTER": SHA,
-            **override,
-        },
-    )
+    result = subprocess.run(["bash", "-c", guard], check=False, env={
+        "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
+        "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": SHA, "REVIEWED_SHA": SHA, **override,
+    })
     assert (result.returncode == 0) == (not override)
 
 
