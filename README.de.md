@@ -34,7 +34,7 @@ _Aktuelle Aufnahmen der neuen nativen macOS-Oberfläche folgen._
 <p align="center">
   <img src="assets/readme/download-macos-apple-silicon.svg" alt="macOS Apple Silicon: In Vorbereitung / Coming soon" width="190" height="52">
   &nbsp;
-  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-bb1d7839-Intel.pkg" title="macOS Intel preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel" width="190" height="52"></a>
+  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg" title="macOS Intel preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel" width="190" height="52"></a>
   &nbsp;
   <img src="assets/readme/download-windows.svg" alt="Windows: In Vorbereitung / Coming soon" width="190" height="52">
   &nbsp;
