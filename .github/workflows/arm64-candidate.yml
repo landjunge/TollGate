@@ -20,7 +20,7 @@ jobs:
       github.event.before == '0000000000000000000000000000000000000000' &&
       github.event.after == github.sha &&
       github.ref == format('refs/heads/build/arm64-{0}', github.sha)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 20
     env:
       REVIEWED_SHA: ${{ github.sha }}
