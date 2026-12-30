@@ -6,6 +6,12 @@ on:
         description: Reviewed packaging commit on main (40 lowercase hex digits)
         required: true
         type: string
+      arm_image:
+        description: Native standard Apple Silicon image
+        type: choice
+        required: true
+        default: macos-26
+        options: [macos-26, macos-15, xcode-27]
 permissions:
   contents: read
 concurrency:
@@ -16,8 +22,10 @@ jobs:
     if: >-
       github.repository == 'landjunge/TollGate' && github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' && inputs.reviewed_sha == github.sha &&
-      github.run_attempt == '1'
-    runs-on: macos-26
+      github.run_attempt == '1' &&
+      (inputs.arm_image == 'macos-26' || inputs.arm_image == 'macos-15' || inputs.arm_image == 'xcode-27')
+    # Never pass a caller-controlled runner label to the scheduler.
+    runs-on: ${{ inputs.arm_image == 'macos-15' && 'macos-15' || inputs.arm_image == 'xcode-27' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 30
     env:
       REVIEWED_SHA: ${{ inputs.reviewed_sha }}
