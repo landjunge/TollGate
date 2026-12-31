@@ -387,14 +387,24 @@ def check_consumer_limits(
             "used": {"calls": calls, "tokens": tokens, "usd": usd},
         }
 
-    if max_usd > 0 and usd >= max_usd:
+    # Count the pending request too (like max_usd_hour); the tolerance keeps
+    # float rounding from denying a request that lands exactly on the cap.
+    usd_reached = usd >= max_usd
+    if max_usd > 0 and (usd_reached or (usd + req_usd) > max_usd + 1e-9):
         return {
             "allowed": False,
-            "reason": f"consumer {cid} max_usd_day reached ({usd:.4f}/{max_usd})",
+            "reason": (
+                f"consumer {cid} max_usd_day reached ({usd:.4f}/{max_usd})"
+                if usd_reached
+                else (
+                    f"consumer {cid} max_usd_day would exceed "
+                    f"({usd:.4f}+{req_usd:.4f}/{max_usd})"
+                )
+            ),
             "consumer": cid,
             "remaining_calls": max(0, max_calls - calls) if max_calls else None,
             "remaining_tokens": max(0, max_tokens - tokens) if max_tokens else None,
-            "remaining_usd": 0.0,
+            "remaining_usd": max(0.0, max_usd - usd),
             "soft_warn": False,
             "wait_ms": 0,
             "envelope": env,

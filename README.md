@@ -54,7 +54,7 @@ _Updated screenshots of the current native macOS interface will follow._
 
 Think of TollGate as a spending limit and a checkpoint in front of connected AI services. For example, if an agent keeps asking the same tool for help, TollGate can stop repeated calls that pass through it. It can also explain why a call was allowed or blocked. Calls made directly to a provider outside TollGate are not covered.
 
-In the Family, [4AllPass](https://github.com/landjunge/4AllPass) handles credentials and TollGate handles call limits and model routing. You can try TollGate from source, including a demo without provider keys. The coordinated workflow across the Family is still in development.
+In the Family, [4AllPass](https://github.com/landjunge/4AllPass) handles credentials and TollGate handles call limits and model routing. Preview packages for macOS and Debian are listed under [Downloads](#downloads). From source, you can also run a demo without provider keys. The coordinated workflow across the Family is still in development.
 
 [KiraBridge Family overview](https://github.com/landjunge/KiraBridge#the-kirabridge-family)
 
@@ -81,6 +81,8 @@ Workflow reservations can bind an OpenRouter account reference. Only an eligible
 | Planned | A live, coordinated workflow with KiraBridge and 4AllPass, plus verified usage visibility for additional provider plans. |
 
 Connected paid workflows share a [project budget](docs/WORKFLOW-CONTROL.md#project-budget). An unconfirmed dispatch blocks further paid sends in that project until final evidence arrives. Approval follows the signed-in user across devices.
+
+In the current source, a client's daily dollar limit also counts the estimated cost of the request being checked. Previously, a request could still pass just below the limit. The estimate is rough, and parallel requests are not reserved in dollars, so actual spending can still exceed the limit. The preview packages below do not include this change. [Cost limits](docs/COST_LIMITS.md)
 
 ## Downloads
 

@@ -90,6 +90,53 @@ def test_consumer_usd_envelope(monkeypatch, tmp_path):
     assert "max_usd_day" in (lim.get("reason") or "")
 
 
+def _day_budget_lane(monkeypatch, tmp_path, *, cap: float, spent: float) -> None:
+    monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path))
+    (tmp_path / "User").mkdir(parents=True)
+    from tollgate.app_config import load_config, save_config
+    from tollgate.usage_ledger import record_usage
+
+    cfg = load_config(force=True)
+    cfg["consumer_envelopes"] = {"batch": {"max_usd_day": cap}}
+    save_config(cfg)
+    record_usage("deepseek", op="chat", usd=spent, consumer="batch")
+
+
+def test_consumer_usd_day_counts_pending_request(monkeypatch, tmp_path):
+    _day_budget_lane(monkeypatch, tmp_path, cap=5.0, spent=4.9)
+    from tollgate.limits import check_consumer_limits
+
+    denied = check_consumer_limits("batch", usd_est=0.4)
+    assert denied["allowed"] is False
+    assert "max_usd_day would exceed" in denied["reason"]
+    assert abs(denied["remaining_usd"] - 0.1) < 1e-6
+
+    assert check_consumer_limits("batch", usd_est=0.05)["allowed"] is True
+    # no pending request (status / budget views) stays allowed below the cap
+    assert check_consumer_limits("batch")["allowed"] is True
+
+
+def test_consumer_usd_day_allows_landing_exactly_on_cap(monkeypatch, tmp_path):
+    # 0.1 + 0.2 > 0.3 in binary floats
+    _day_budget_lane(monkeypatch, tmp_path, cap=0.3, spent=0.1)
+    from tollgate.limits import check_consumer_limits
+
+    assert check_consumer_limits("batch", usd_est=0.2)["allowed"] is True
+
+
+def test_admit_denies_request_over_remaining_day_budget(monkeypatch, tmp_path):
+    _day_budget_lane(monkeypatch, tmp_path, cap=1.0, spent=0.99)
+    from tollgate.gateway.admit import admit
+    from tollgate.gateway.context import RequestContext
+
+    ctx = RequestContext(consumer="batch", agent_id="batch")
+    # admission estimates from tokens: 40k tokens ~ $0.02, 2k ~ $0.001
+    denied = admit("deepseek", op="chat", tokens_est=40_000, ctx=ctx)
+    assert denied.allowed is False
+    assert "max_usd_day would exceed" in (denied.reason or "")
+    assert admit("deepseek", op="chat", tokens_est=2_000, ctx=ctx).allowed is True
+
+
 def test_budget_endpoint_includes_envelope(monkeypatch, tmp_path):
     monkeypatch.setenv("TOLLGATE_HOME", str(tmp_path))
     monkeypatch.delenv("TOLLGATE_REQUIRE_AUTH", raising=False)

@@ -199,7 +199,9 @@ curl -s localhost:8787/v1/budget -H 'X-Consumer-Key: n8n' | jq .consumer_limits
 On breach: admit **fails closed**, audit row + optional webhook (`agent_protection`).
 
 Works in **open mode** (label only) and **auth mode** (id:secret). Admission denies with
-`consumer <id> max_*_day reached` before the provider call.
+`consumer <id> max_*_day reached` before the provider call. `max_usd_day` and
+`max_tokens_day` also count the estimate for the pending request and deny with
+`max_*_day would exceed`. The dollar figure is an estimate, not a bill.
 
 ## Prefer instead of Google
 
