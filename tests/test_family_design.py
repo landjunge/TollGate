@@ -42,7 +42,7 @@ def test_shared_module_files_match_sha256():
     assert hashlib.sha256(
         (NP / "networkpunkt-appbar-SHA256SUMS").read_bytes()
     ).hexdigest() == (
-        "689bf4c25bdcff41c095791c6f63128b46dc69785adef52b6ffc8c78fd82081e"
+        "9f1c4291838b4a6877879bee7f6cdc3000459e5da66fe7b9e0a914d39219f92a"
     )
 
 
