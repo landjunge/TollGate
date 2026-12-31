@@ -1,5 +1,6 @@
 """Native PKG preview with a clean, separately pinned product checkout."""
 
+import base64
 import hashlib
 import json
 import os
@@ -27,9 +28,12 @@ TREE = "17c921895ce924919967337ae36c39243f84a787"
 ARM = os.environ.get("GITHUB_ACTIONS") == "true"
 ARCH = "arm64" if ARM else "x86_64"
 LABEL = "arm64" if ARM else "intel"
-RUNTIME_ARCH, RUNTIME_SHA = {
-    "arm64": ("aarch64", "31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c"),
-    "x86_64": ("x86_64", "9e108fdb39f20ebcd1e618c3ece8d34e9b98731429e5f81729c867e94604b191"),
+# Archive name, archive hash and hash of the pip origin record inside it.
+RUNTIME_ARCH, RUNTIME_SHA, PIP_ORIGIN_SHA = {
+    "arm64": ("aarch64", "31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c",
+              "ce74b6a146262a63eb2049ce164a7116062c712fb763368e7409054acd499428"),
+    "x86_64": ("x86_64", "9e108fdb39f20ebcd1e618c3ece8d34e9b98731429e5f81729c867e94604b191",
+               "bbf8621e92543a30333d09fd56cc9093982c029fddb34548fccab8cd87a3db83"),
 }[ARCH]
 RUNTIME_URL = (
     "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/"
@@ -93,10 +97,11 @@ def prepare(work):
     # Exclude precisely that metadata file and its matching RECORD entry.
     metadata = root / "lib/python3.14/site-packages/pip-26.3.1.dist-info"
     provenance = metadata / "direct_url.json"
-    require(builder.sha(provenance) == "ce74b6a146262a63eb2049ce164a7116062c712fb763368e7409054acd499428", "Unexpected pip provenance")
+    require(builder.sha(provenance) == PIP_ORIGIN_SHA, "Unexpected pip provenance")
     record = metadata / "RECORD"
     lines = record.read_bytes().splitlines(keepends=True)
-    missing = b"pip-26.3.1.dist-info/direct_url.json,sha256=znS2oUYmKmPrIEnOFkpxFgYscS-3YzaOdAkFSs1JlCg,305"
+    encoded = base64.urlsafe_b64encode(bytes.fromhex(PIP_ORIGIN_SHA)).rstrip(b"=")
+    missing = b"pip-26.3.1.dist-info/direct_url.json,sha256=" + encoded + b",305"
     require(sum(line.rstrip() == missing for line in lines) == 1, "Unexpected pip RECORD")
     provenance.unlink()
     record.write_bytes(b"".join(line for line in lines if line.rstrip() != missing))
