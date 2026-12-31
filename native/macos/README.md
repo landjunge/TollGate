@@ -178,10 +178,10 @@ Swift is available. On macOS the compiler and full host check are mandatory.
 ### PKG preview
 
 Build Intel on the assigned native Intel Mac only. From the clean pinned
-product checkout set PRODUCT_SHA, REVIEWED_SHA (tooling commit),
-TOLLGATE_PKG_WORK (fresh private folder), TOLLGATE_BUNDLED_RUNTIME and
-TOLLGATE_RUNTIME_SHA256 (approved release.tree_id). TOOLS is the clean
-packaging checkout. Use Python 3.13.
+product checkout set PRODUCT_SHA, REVIEWED_SHA (tooling commit) and
+TOLLGATE_PKG_WORK (fresh private folder). TOOLS is the clean packaging
+checkout. Use Python 3.13. The script assembles the bundled Python 3.14 from
+the archive and wheels pinned in intel-pins.json, as on Apple Silicon.
 
 ```sh
 bash native/macos/intel_icon.sh "$TOLLGATE_PKG_WORK/icon"
@@ -192,6 +192,8 @@ python3.13 -IB "$TOOLS/packaging_tools/mac_preview.py"
 Apple Silicon uses the manual arm64-pkg.yml workflow on reviewed main only.
 Enter the full tooling commit. The separate product commit and tree are pinned
 in mac_preview.py. Keep legacy Intel and ARM push workflows disabled.
+The Debian server package comes from the manual debian-server.yml workflow and
+packaging_tools/debian_preview.py with the wheels pinned in debian-pins.json.
 Both paths verify the extracted app, all payload hashes, the root:wheel BOM,
 the ad hoc signature and the bundled Python check as a non-root user.
 The PKG is unsigned and unnotarized. Installation, isolated native launch
