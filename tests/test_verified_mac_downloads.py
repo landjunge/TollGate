@@ -13,12 +13,12 @@ class Downloads(unittest.TestCase):
         packages = tool["MAC_PACKAGES"]
         self.assertEqual({p[0] for p in packages.values()}, {"macos-intel", "macos-apple-silicon"})
         assets = []
-        tag = "preview-1.0.12-bb1d7839"
+        tag = "preview-1.0.12-f577f173"
         for name, (_, pin, _, digest) in packages.items():
             if pin == tag:
                 url = f"https://github.com/landjunge/TollGate/releases/download/{tag}/{name}"
                 assets.append(dict(state="uploaded", size=1, name=name, digest=digest, browser_download_url=url))
-        release = dict(tag_name=tag, published_at="2026-12-30", draft=False, assets=assets)
+        release = dict(tag_name=tag, published_at="2026-12-31", draft=False, assets=assets)
         found = tool["select"]([release], "TollGate")
         self.assertEqual(set(found), {"macos-intel", "macos-apple-silicon"})
         self.assertTrue(found["macos-intel"][1].endswith("-macos-intel.pkg"))
@@ -33,7 +33,7 @@ class Downloads(unittest.TestCase):
         for name, (slot, tag, build, digest) in tool["MAC_PACKAGES"].items():
             url = f"https://github.com/landjunge/TollGate/releases/download/{tag}/{name}"
             asset = dict(state="uploaded", size=1, name=name, digest=digest, browser_download_url=url)
-            release = dict(tag_name=tag, published_at="2026-12-30", draft=False, assets=[asset])
+            release = dict(tag_name=tag, published_at="2026-12-31", draft=False, assets=[asset])
             def select(**kwargs):
                 return tool["select"]([{**release, **kwargs}], "TollGate")
             found = select()
