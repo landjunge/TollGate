@@ -680,7 +680,7 @@ CLI: `tollgate search <begriff>` · `tollgate search --map`
 
 - Issues & Code: https://github.com/landjunge/TollGate  
 - Feedback zur **10-Minuten-Reibung** ist wertvoller als Feature-Wünsche.  
-- Lizenz: MIT  
+- Lizenz: [Netzwerkpunkt Personal Use License 1.0](../LICENSE)  
 
 **Pay the toll — or don't call.**
 

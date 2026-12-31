@@ -54,7 +54,7 @@ _Aktuelle Aufnahmen der neuen nativen macOS-Oberfläche folgen._
 
 TollGate ist wie ein Ausgabenlimit mit einer Schranke davor. Wenn ein Agent zum Beispiel immer wieder dasselbe Werkzeug aufruft, kann TollGate diese Aufrufe stoppen und anzeigen, warum es sie erlaubt oder blockiert hat. Das gilt für Aufrufe, die durch TollGate laufen, nicht für Zugriffe am System vorbei.
 
-In der Family verwaltet [4AllPass](https://github.com/landjunge/4AllPass/blob/main/README.de.md) die Zugänge. TollGate kümmert sich darum, welche Modelle genutzt werden und welche Grenzen gelten. Du kannst TollGate aus dem Quellcode ausprobieren, auch mit einer Demo ohne Anbieterschlüssel. Der durchgängige Ablauf mit den anderen Tools ist noch in Entwicklung.
+In der Family verwaltet [4AllPass](https://github.com/landjunge/4AllPass/blob/main/README.de.md) die Zugänge. TollGate kümmert sich darum, welche Modelle genutzt werden und welche Grenzen gelten. Vorabpakete für macOS und Debian stehen unter [Downloads](#downloads). Aus dem Quellcode kannst du auch eine Demo ohne Anbieterschlüssel starten. Der durchgängige Ablauf mit den anderen Tools ist noch in Entwicklung.
 
 [KiraBridge Family: Übersicht](https://github.com/landjunge/KiraBridge-Family#readme)
 
@@ -81,6 +81,8 @@ Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden wer
 | Geplant | Ein live abgestimmter Ablauf mit KiraBridge und 4AllPass sowie belegte Nutzungsdaten für weitere Anbietertarife. |
 
 Angebundene kostenpflichtige Workflows teilen sich ein [Projektbudget](docs/WORKFLOW-CONTROL.md#project-budget). Ein ungeklärter Versand sperrt weitere bezahlte Aufträge dieses Projekts bis zum abschließenden Beleg. Angemeldete Nutzer können eigene Aufträge geräteunabhängig freigeben.
+
+Im aktuellen Quellstand zählt das Tageslimit eines Clients in Dollar auch die geschätzten Kosten der gerade geprüften Anfrage mit. Vorher kam eine Anfrage knapp unter dem Limit noch durch. Die Schätzung ist grob, und für parallele Anfragen wird kein Dollarbetrag reserviert. Die tatsächlichen Ausgaben können das Limit deshalb weiterhin übersteigen. Die Vorabpakete unten enthalten diese Änderung nicht. [Kostenlimits](docs/COST_LIMITS.md)
 
 ## Downloads
 

@@ -614,5 +614,5 @@ tollgate consumer-budget n8n --max-usd-day 0.5 --max-tool-calls 10
 
 ---
 
-**Pay the toll — or don't call.** · MIT · https://github.com/landjunge/TollGate  
+**Pay the toll — or don't call.** · [Netzwerkpunkt Personal Use License 1.0](../LICENSE) · https://github.com/landjunge/TollGate  
 CLI: `tollgate help` · FAQ: [FAQ.md](FAQ.md) · DE: [HILFE.md](HILFE.md)
