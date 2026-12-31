@@ -1,5 +1,6 @@
 """Native PKG preview with a clean, separately pinned product checkout."""
 
+import base64
 import hashlib
 import json
 import os
@@ -22,23 +23,29 @@ PRODUCT = Path.cwd().resolve()
 sys.path.insert(0, str(PRODUCT / "packaging_tools"))
 import release
 
-PIN = "bb1d7839a0a78951515d893a71f89890e76d8ccb"
-TREE = "e42f44b363f552dfb39264306bfa8475db244077"
-RUNTIME_URL = (
-    "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/"
-    "cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
-)
-RUNTIME_SHA = "31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c"
-LOCK = TOOLS / "packaging_tools/arm-pins.json"
+PIN = "f577f1735b9f5d0d1a0bd7c5faa91d6f18e49a1a"
+TREE = "17c921895ce924919967337ae36c39243f84a787"
 ARM = os.environ.get("GITHUB_ACTIONS") == "true"
 ARCH = "arm64" if ARM else "x86_64"
 LABEL = "arm64" if ARM else "intel"
+# Archive name, archive hash and hash of the pip origin record inside it.
+RUNTIME_ARCH, RUNTIME_SHA, PIP_ORIGIN_SHA = {
+    "arm64": ("aarch64", "31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c",
+              "ce74b6a146262a63eb2049ce164a7116062c712fb763368e7409054acd499428"),
+    "x86_64": ("x86_64", "9e108fdb39f20ebcd1e618c3ece8d34e9b98731429e5f81729c867e94604b191",
+               "bbf8621e92543a30333d09fd56cc9093982c029fddb34548fccab8cd87a3db83"),
+}[ARCH]
+RUNTIME_URL = (
+    "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/"
+    f"cpython-3.14.11%2B20261215-{RUNTIME_ARCH}-apple-darwin-install_only_stripped.tar.gz"
+)
+LOCK = TOOLS / f"packaging_tools/{'arm' if ARM else 'intel'}-pins.json"
 TEMP = Path(os.environ["RUNNER_TEMP" if ARM else "TOLLGATE_PKG_WORK"]).resolve(strict=True)
 APP = TEMP / "stage/TollGate.app"
 PROOF = TEMP / "bundle-check.json"
 OUT = TEMP / "artifacts"
-VERSION = "1.0.12.1230.3"
-PKG = OUT / f"TollGate-1.0.12-1230.3-bb1d7839-macos-{LABEL}.pkg"
+VERSION = "1.0.12.1231.1"
+PKG = OUT / f"TollGate-1.0.12-1231.1-f577f173-macos-{LABEL}.pkg"
 IDENTIFIER = "de.netzwerkpunkt.tollgate.local"
 
 
@@ -66,7 +73,7 @@ def prepare(work):
     root = work / "python"
     exe = root / "bin/python3.14"
     require(exe.resolve().is_relative_to(root), "Unexpected interpreter")
-    run("lipo", exe, "-verify_arch", "arm64")
+    run("lipo", exe, "-verify_arch", ARCH)
     wheels = work / "wheels"
     wheels.mkdir()
     lines = []
@@ -90,10 +97,11 @@ def prepare(work):
     # Exclude precisely that metadata file and its matching RECORD entry.
     metadata = root / "lib/python3.14/site-packages/pip-26.3.1.dist-info"
     provenance = metadata / "direct_url.json"
-    require(builder.sha(provenance) == "ce74b6a146262a63eb2049ce164a7116062c712fb763368e7409054acd499428", "Unexpected pip provenance")
+    require(builder.sha(provenance) == PIP_ORIGIN_SHA, "Unexpected pip provenance")
     record = metadata / "RECORD"
     lines = record.read_bytes().splitlines(keepends=True)
-    missing = b"pip-26.3.1.dist-info/direct_url.json,sha256=znS2oUYmKmPrIEnOFkpxFgYscS-3YzaOdAkFSs1JlCg,305"
+    encoded = base64.urlsafe_b64encode(bytes.fromhex(PIP_ORIGIN_SHA)).rstrip(b"=")
+    missing = b"pip-26.3.1.dist-info/direct_url.json,sha256=" + encoded + b",305"
     require(sum(line.rstrip() == missing for line in lines) == 1, "Unexpected pip RECORD")
     provenance.unlink()
     record.write_bytes(b"".join(line for line in lines if line.rstrip() != missing))
@@ -109,10 +117,10 @@ def prepare(work):
         if p.is_symlink() or not p.is_file():
             continue
         if p.suffix in {".so", ".dylib"} or p == exe:
-            run("lipo", p, "-verify_arch", "arm64")
-            deps = builder.run("otool", "-arch", "arm64", "-L", str(p)).stdout
+            run("lipo", p, "-verify_arch", ARCH)
+            deps = builder.run("otool", "-arch", ARCH, "-L", str(p)).stdout
             # otool -L also lists the library's own LC_ID_DYLIB before its imports.
-            identity = builder.run("otool", "-arch", "arm64", "-D", str(p)).stdout.splitlines()[1:] if p.suffix == ".dylib" else []
+            identity = builder.run("otool", "-arch", ARCH, "-D", str(p)).stdout.splitlines()[1:] if p.suffix == ".dylib" else []
             for line in deps.splitlines():
                 if not line.startswith("\t"):
                     continue
@@ -147,11 +155,9 @@ def audit(app):
                 "binary_sha256": builder.sha(host), "icns_sha256": ICON_SHA256}
     for key, value in expected.items():
         require(report[key] == value, f"Unexpected {key}")
-    require(report["runtime_prerequisites"] == ({
+    require(report["runtime_prerequisites"] == {
         "python": "3.14.11", "dependencies": {
-            "fastapi": "0.170.4", "uvicorn": "0.58.0", "pydantic": "2.14.4"}} if ARM else {
-        "python": "3.14.4", "dependencies": {
-            "fastapi": "0.168.4", "uvicorn": "0.58.0", "pydantic": "2.14.4"}}),
+            "fastapi": "0.170.4", "uvicorn": "0.58.0", "pydantic": "2.14.4"}},
         "Runtime contract mismatch")
     tree = release.tree_id(app)
     release.verify_mac(app, tree)
@@ -195,12 +201,7 @@ def main():
             and builder.clean_source(TOOLS) == os.environ["REVIEWED_SHA"], "Source identity mismatch")
     require(not OUT.exists() and not APP.parent.exists(), "Use a fresh staging directory")
     with tempfile.TemporaryDirectory(dir=TEMP) as folder:
-        if ARM:
-            runtime = prepare(Path(folder))
-        else:
-            runtime = Path(os.environ["TOLLGATE_BUNDLED_RUNTIME"]).resolve(strict=True)
-            require(release.tree_id(runtime) == os.environ["TOLLGATE_RUNTIME_SHA256"],
-                    "Expected the reviewed self-contained runtime")
+        runtime = prepare(Path(folder))
         os.environ.update(TOLLGATE_BUNDLED_RUNTIME=str(runtime), TOLLGATE_APP_OUT=str(APP),
                           TOLLGATE_EVIDENCE_OUT=str(PROOF), TOLLGATE_ICNS=str(TEMP / "icon/TollGate.icns"))
         builder.main(source_root=PRODUCT, architecture=ARCH)
@@ -218,11 +219,10 @@ def main():
                   sha256=builder.sha(PKG), size=PKG.stat().st_size, bom_verified=True,
                   runtime_check_uid=os.geteuid(), installer_signed=False,
                   signature="ad hoc", notarized=False, gui_started=False, installed=False)
+    result.update(runtime_url=RUNTIME_URL, runtime_sha256=RUNTIME_SHA,
+                  wheels=json.loads(LOCK.read_bytes()))
     if ARM:
-        result.update(workflow_run=os.environ["GITHUB_RUN_ID"], runtime_url=RUNTIME_URL,
-                      runtime_sha256=RUNTIME_SHA, wheels=json.loads(LOCK.read_bytes()))
-    else:
-        result.update(runtime_tree=os.environ["TOLLGATE_RUNTIME_SHA256"])
+        result.update(workflow_run=os.environ["GITHUB_RUN_ID"])
     (OUT / f"{LABEL}-manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     (OUT / f"{LABEL}-SHA256SUMS").write_text(f"{result['sha256']}  {PKG.name}\n")
     print("Verified", PKG.name, result["sha256"], len(result["files"]), "files")

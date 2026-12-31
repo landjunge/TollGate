@@ -1,0 +1,75 @@
+name: TollGate Debian server package preview
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Reviewed packaging commit on main (40 lowercase hex digits)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: tollgate-debian-server
+  cancel-in-progress: false
+jobs:
+  package:
+    if: >-
+      github.repository == 'landjunge/TollGate' && github.ref == 'refs/heads/main' &&
+      inputs.reviewed_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      PRODUCT_SHA: f577f1735b9f5d0d1a0bd7c5faa91d6f18e49a1a
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: tooling
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Build from the pinned product and wheels
+        working-directory: product
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check setuptools==80.9.0
+          python3 -B ../tooling/packaging_tools/debian_preview.py
+          cd "$RUNNER_TEMP/artifacts"
+          sha256sum --strict -c debian-SHA256SUMS
+      - name: Check identity and extract without installing
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          deb=$(ls artifacts/*.deb)
+          test "$(dpkg-deb -f "$deb" Package)" = tollgate-family-server
+          test "$(dpkg-deb -f "$deb" Architecture)" = amd64
+          dpkg-deb -e "$deb" meta
+          test "$(ls -A meta)" = control
+          dpkg-deb -x "$deb" payload
+          test -z "$(find payload ! -type d ! -type f -print)"
+          cd "payload/opt/tollgate-family/$PRODUCT_SHA"
+          test "$(cat source.commit)" = "$PRODUCT_SHA"
+          sha256sum --strict -c SHA256SUMS
+      - name: Offline rehearsal on Debian 13 without root, secrets or services
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          docker run --rm -i --read-only --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user 10001:10001 --tmpfs /tmp:rw,exec,nosuid,nodev,size=512m --env HOME=/tmp \
+            --volume "$PWD/payload/opt/tollgate-family/$PRODUCT_SHA:/payload:ro" \
+            python@sha256:493c6c74ffc9a9c235ac232846b1fef2820e08dcdf3ac3218b31a9ca074ff66d \
+            python3.13 -IB - < "$GITHUB_WORKSPACE/tooling/packaging_tools/debian_rehearsal.py"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TollGate-debian-server-${{ env.PRODUCT_SHA }}
+          path: ${{ runner.temp }}/artifacts/
+          if-no-files-found: error
+          compression-level: 0

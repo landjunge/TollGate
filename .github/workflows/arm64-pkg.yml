@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 30
     env:
       REVIEWED_SHA: ${{ inputs.reviewed_sha }}
-      PRODUCT_SHA: bb1d7839a0a78951515d893a71f89890e76d8ccb
+      PRODUCT_SHA: f577f1735b9f5d0d1a0bd7c5faa91d6f18e49a1a
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Require reviewed main and native Apple Silicon
