@@ -40,7 +40,7 @@ _Updated screenshots of the current native macOS interface will follow._
   &nbsp;
   <img src="assets/readme/download-linux-desktop.svg" alt="Linux Desktop: In Vorbereitung / Coming soon" width="190" height="52">
   &nbsp;
-  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-bb1d7839-debian-server-amd64.deb" title="Debian Server preview-1.0.12-bb1d7839"><img src="assets/readme/download-debian-server.svg" alt="Download Debian Server" width="190" height="52"></a>
+  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-f577f173-debian-server-amd64.deb" title="Debian Server preview-1.0.12-f577f173"><img src="assets/readme/download-debian-server.svg" alt="Download Debian Server" width="190" height="52"></a>
 </p>
 <p align="center"><a href="https://github.com/landjunge/TollGate/archive/refs/heads/main.zip">Quellcode herunterladen / Download source ZIP</a></p>
 <!-- AUTO-DOWNLOADS:END -->
