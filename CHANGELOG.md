@@ -4,6 +4,9 @@ All notable releases of [landjunge/tollgate](https://github.com/landjunge/tollga
 
 ## Unreleased
 
+### Fix — consumer day budget counts the pending request
+- `max_usd_day` per consumer now denies when spend so far plus the request estimate would exceed the cap (previously only once the cap was already reached)
+
 ### Refactor — modular monolith (Phases 0–7 complete)
 - **Pipeline stages** in `gateway/entry.py` (prove → protect admit → rates → cache → execute → circuit)
 - **`gateway/decision.py`**: unified deny `Decision` + `from_admit_decision`
