@@ -14,13 +14,13 @@ SLOTS = [("macos-apple-silicon", "macOS Apple Silicon"), ("macos-intel", "macOS 
 # Add a tuple only after the anonymous download and target checks succeed.
 # No architecture inference for a historical, unverified or renamed Mac asset.
 MAC_PACKAGES = {
-    "TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg": (
-        "macos-apple-silicon", "preview-1.0.12-bb1d7839", "1.0.12.1230.3",
-        "sha256:86ea6aade6c11b7989c35bb778eea39f74dd9000ca2e84d88eda32c369716a7f",
+    "TollGate-1.0.12-1231.1-f577f173-macos-arm64.pkg": (
+        "macos-apple-silicon", "preview-1.0.12-f577f173", "1.0.12.1231.1",
+        "sha256:d1fc53be4b02caebf87b33f28946fc1406695321f5cad28c7410aea3c0ad4d94",
     ),
-    "TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg": (
-        "macos-intel", "preview-1.0.12-bb1d7839", "1.0.12.1230.2",
-        "sha256:5ab2b9bde0af73ca978bc60af17ea428b66d9ade6124f3c92cba447169899a75",
+    "TollGate-1.0.12-1231.1-f577f173-macos-intel.pkg": (
+        "macos-intel", "preview-1.0.12-f577f173", "1.0.12.1231.1",
+        "sha256:c58935027b32864e68a11870e1d0c7796040681a129c83b57dcfedd1ab935cc7",
     ),
 }
 

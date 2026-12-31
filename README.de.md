@@ -32,9 +32,9 @@ _Aktuelle Aufnahmen der neuen nativen macOS-Oberfläche folgen._
 
 <!-- AUTO-DOWNLOADS:START -->
 <p align="center">
-  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg" title="macOS Apple Silicon PKG 1.0.12.1230.3 preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-apple-silicon.svg" alt="Download macOS Apple Silicon PKG 1.0.12.1230.3" width="190" height="52"></a>
+  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-arm64.pkg" title="macOS Apple Silicon PKG 1.0.12.1231.1 preview-1.0.12-f577f173"><img src="assets/readme/download-macos-apple-silicon.svg" alt="Download macOS Apple Silicon PKG 1.0.12.1231.1" width="190" height="52"></a>
   &nbsp;
-  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg" title="macOS Intel PKG 1.0.12.1230.2 preview-1.0.12-bb1d7839"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel PKG 1.0.12.1230.2" width="190" height="52"></a>
+  <a href="https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-intel.pkg" title="macOS Intel PKG 1.0.12.1231.1 preview-1.0.12-f577f173"><img src="assets/readme/download-macos-intel.svg" alt="Download macOS Intel PKG 1.0.12.1231.1" width="190" height="52"></a>
   &nbsp;
   <img src="assets/readme/download-windows.svg" alt="Windows: In Vorbereitung / Coming soon" width="190" height="52">
   &nbsp;
@@ -82,24 +82,22 @@ Workflow-Reservierungen können an die Kontoreferenz von OpenRouter gebunden wer
 
 Angebundene kostenpflichtige Workflows teilen sich ein [Projektbudget](docs/WORKFLOW-CONTROL.md#project-budget). Ein ungeklärter Versand sperrt weitere bezahlte Aufträge dieses Projekts bis zum abschließenden Beleg. Angemeldete Nutzer können eigene Aufträge geräteunabhängig freigeben.
 
-Im aktuellen Quellstand zählt das Tageslimit eines Clients in Dollar auch die geschätzten Kosten der gerade geprüften Anfrage mit. Vorher kam eine Anfrage knapp unter dem Limit noch durch. Die Schätzung ist grob, und für parallele Anfragen wird kein Dollarbetrag reserviert. Die tatsächlichen Ausgaben können das Limit deshalb weiterhin übersteigen. Die Vorabpakete unten enthalten diese Änderung nicht. [Kostenlimits](docs/COST_LIMITS.md)
+Im aktuellen Quellstand zählt das Tageslimit eines Clients in Dollar auch die geschätzten Kosten der gerade geprüften Anfrage mit. Vorher kam eine Anfrage knapp unter dem Limit noch durch. Die Schätzung ist grob, und für parallele Anfragen wird kein Dollarbetrag reserviert. Die tatsächlichen Ausgaben können das Limit deshalb weiterhin übersteigen. Die Vorabpakete unten enthalten diese Änderung. [Kostenlimits](docs/COST_LIMITS.md)
 
 ## Downloads
 
-Die [Vorabversion 1.0.12 für den Stand `bb1d7839`](https://github.com/landjunge/TollGate/releases/tag/preview-1.0.12-bb1d7839) enthält folgende geprüfte Pakete.
+Die [Vorabversion 1.0.12 für den Stand `f577f173`](https://github.com/landjunge/TollGate/releases/tag/preview-1.0.12-f577f173) enthält folgende geprüfte Pakete.
 
-- [Apple Silicon · PKG 1.0.12.1230.3](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg.sha256) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg.manifest.json)
-- [Intel-Mac ab macOS 13 · PKG 1.0.12.1230.2](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg.sha256) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/intel-1230.2-manifest.json)
-- [Debian 13 Server für amd64](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/TollGate-1.0.12-bb1d7839-debian-server-amd64.deb) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/debian-SHA256SUMS) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-bb1d7839/debian-manifest.json)
+- [Apple Silicon · PKG 1.0.12.1231.1](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-arm64.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-arm64.pkg.sha256) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-arm64.pkg.manifest.json)
+- [Intel-Mac ab macOS 13 · PKG 1.0.12.1231.1](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-intel.pkg) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-intel.pkg.sha256) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-1231.1-f577f173-macos-intel.pkg.manifest.json)
+- [Debian 13 Server für amd64](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/TollGate-1.0.12-f577f173-debian-server-amd64.deb) · [SHA-256](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/debian-SHA256SUMS) · [Manifest](https://github.com/landjunge/TollGate/releases/download/preview-1.0.12-f577f173/debian-manifest.json)
 
-**Intel-Build 1230.2 behebt den FastAPI-Startfehler.** Falls du Build 1230.1 installiert hast, beende TollGate und führe den neuen Installer aus. Der Start als normaler Benutzer mit einem getrennten Testprofil wurde geprüft.
-
-**Apple Silicon, Build 1230.3.** Auf GitHub wurden die Paketberechtigungen und der Backend-Selbsttest mit dem enthaltenen Python als normaler Benutzer geprüft. Installation und Fensterstart auf Apple Silicon stehen aus.
+**Build 1231.1 für beide Mac-Typen.** Geprüft wurden Paketinhalt, Dateirechte, App-Signatur und die enthaltene Python-Laufzeit als normaler Benutzer. Installation und Fensterstart dieses Builds stehen aus. Falls du noch den zurückgezogenen Intel-Build 1230.1 nutzt, beende TollGate und ersetze ihn.
 
 Beide PKGs sind unsigniert. Die Apps sind ad hoc signiert, ohne Apple Developer ID oder Notarisierung. Sichere App und Profil getrennt, falls du eine bestehende Installation ersetzt. Lade das PKG und seine Prüfsummendatei in denselben Ordner. Führe dort den passenden Befehl für deinen Mac aus. Öffne das PKG nur bei `OK` im macOS-Installationsprogramm. Ziel ist `/Applications/TollGate.app`. Brich bei einer Sperre durch macOS ab und lass die Schutzfunktionen aktiv.
 
-- **Apple Silicon** · `shasum -a 256 -c TollGate-1.0.12-1230.3-bb1d7839-macos-arm64.pkg.sha256`
-- **Intel** · `shasum -a 256 -c TollGate-1.0.12-1230.2-bb1d7839-macos-intel.pkg.sha256`
+- **Apple Silicon** · `shasum -a 256 -c TollGate-1.0.12-1231.1-f577f173-macos-arm64.pkg.sha256`
+- **Intel** · `shasum -a 256 -c TollGate-1.0.12-1231.1-f577f173-macos-intel.pkg.sha256`
 
 ## Installation
 
