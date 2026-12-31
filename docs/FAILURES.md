@@ -5,7 +5,7 @@
 **Code under test:** `980c6db` on `main` (plus uncommitted `test_free_llm_scope_no_route_when_only_paid_ready` — test only)  
 **Client:** gnom-hub-v1 `3.10.1` at `:8080`  
 **Gate:** Tollgate `1.0.12` at `127.0.0.1:8787`  
-**Data:** `TOLLGATE_HOME=/Users/landjunge/WS-gnom-hub-v1`  
+**Data:** `TOLLGATE_HOME=$HOME/WS-gnom-hub-v1`  
 **Auth mode on desk:** **open** (`required=false`, `consumers_n=0`)
 
 ### Counts (do not mix these)

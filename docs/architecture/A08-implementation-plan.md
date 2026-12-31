@@ -59,7 +59,7 @@ Kleine Pull-Requests je Modul, jeder mit Tests, README-/Doku-Eintrag und Gegenpr
 ## Entscheidungen und Risiken
 | Thema | Entscheidung / Stand |
 |---|---|
-| Serverstandort | Debian-Server (netcup vServer, `ssh netcup`) – **S01 beginnt mit nur lesender Prüfung**; Änderungen am Server erst nach Freigabe des Plans und mit Rückfallweg |
+| Serverstandort | Debian-Server – **S01 beginnt mit nur lesender Prüfung**; Änderungen am Server erst nach Freigabe des Plans und mit Rückfallweg |
 | Server-Code | im TollGate-Repo als eigener Einstiegspunkt, kein neues Repo (github-hygiene) |
 | Datenbank | SQLite WAL (A01); PostgreSQL-neutrales SQL hält den Umstieg offen |
 | Rohabruf | erste echte Umsetzung in U01; ohne ihn bleibt T2 „nicht belegt“ |

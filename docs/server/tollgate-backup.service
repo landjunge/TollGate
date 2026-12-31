@@ -4,6 +4,6 @@ Description=TollGate provider DB backup
 
 [Service]
 Type=oneshot
-User=daniel
+User=tollgate
 UMask=0077
-ExecStart=/home/daniel/.local/share/tollgate-server/current/venv/bin/python -m tollgate.providerdb.backup backup /home/daniel/.local/share/tollgate-server/data/provider.db /home/daniel/.local/share/tollgate-server/backups --keep 14
+ExecStart=/home/tollgate/.local/share/tollgate-server/current/venv/bin/python -m tollgate.providerdb.backup backup /home/tollgate/.local/share/tollgate-server/data/provider.db /home/tollgate/.local/share/tollgate-server/backups --keep 14

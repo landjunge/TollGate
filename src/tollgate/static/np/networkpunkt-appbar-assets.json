@@ -22,7 +22,6 @@
       "derivation": "Original bytes unchanged; CSS viewport encloses original colored frame; no raster edit",
       "color": "#fc63ad",
       "colorSource": "kirabridge:assets/design/icons/dark/KiraBridge-dark-256.png#original-frame-color; dominant original colored-frame pixel, presentation accent only",
-      "originalLocalRepository": "/Users/landjunge/KiraBridge",
       "originalSource": "assets/design/originals/KiraBridge-dark.png",
       "originalSha256": "11ceabd0363001f95ec0e23e3940c8e62d20f40388a151348387f5b1c215fd3b"
     },
@@ -46,7 +45,6 @@
       "derivation": "Original bytes unchanged; CSS viewport encloses original colored frame; no raster edit",
       "color": "#b99cff",
       "colorSource": "threaddesk:brand/README.md",
-      "originalLocalRepository": "/Users/landjunge/threaddesk",
       "originalSource": "assets/design/originals/ThreadDesk-dark.png",
       "originalSha256": "279f1890239390b11909227836ea2c1dc8e6f70ce1b19354b5dac29a81fc1b9e"
     },
@@ -70,7 +68,6 @@
       "derivation": "Original bytes unchanged; CSS viewport encloses original colored frame; no raster edit",
       "color": "#6be4f2",
       "colorSource": "4allpass:brand/ap4/dark/4allpass-dark-256.png#original-frame-color; dominant original colored-frame pixel, presentation accent only",
-      "originalLocalRepository": "/Users/landjunge/4AllPass",
       "originalSource": "brand/ap4/4allpass-dark.png",
       "originalSha256": "e34a5925bee7a35434145646c8fca497edc26eef015b3e88a40411e006bbb094"
     },
@@ -94,7 +91,6 @@
       "derivation": "Original bytes unchanged; CSS viewport encloses original colored frame; no raster edit",
       "color": "#e77745",
       "colorSource": "tollgate:brand/README.md",
-      "originalLocalRepository": "/Users/landjunge/tollgate",
       "originalSource": "assets/design/originals/TollGate-dark.png",
       "originalSha256": "80ee4d9a63f960e16a47504e2c2e46cd399eaf66997eb230e85deab82c249751"
     },
@@ -118,7 +114,6 @@
       "derivation": "Original bytes unchanged; CSS viewport encloses original colored frame; no raster edit",
       "color": "#3b78fc",
       "colorSource": "agent-authority:assets/design/icons/dark/Agent-Authority-dark-256.png#original-frame-color; dominant original colored-frame pixel, presentation accent only",
-      "originalLocalRepository": "/Users/landjunge/agent-authority-lab",
       "originalSource": "assets/design/originals/Agent-Authority-dark.png",
       "originalSha256": "eee8cb4c22f79db51730d1e674b8deaa39d1a1176a4030e13e2fb1dbe362cfff"
     }

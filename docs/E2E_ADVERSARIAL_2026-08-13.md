@@ -3,11 +3,11 @@
 **Date:** 2026-08-13  
 **Stance:** Feature freeze. No refactor. Record only.  
 **Code:** `980c6db` (+ local test `test_free_llm_scope_no_route_when_only_paid_ready`)  
-**Stack:** Tollgate `:8787` · Gnom `:8080` · `TOLLGATE_HOME=/Users/landjunge/WS-gnom-hub-v1`  
+**Stack:** Tollgate `:8787` · Gnom `:8080` · `TOLLGATE_HOME=$HOME/WS-gnom-hub-v1`  
 **Auth:** open mode (`required=false`) — desk default.
 
 ```bash
-export TOLLGATE_HOME=/Users/landjunge/WS-gnom-hub-v1
+export TOLLGATE_HOME=$HOME/WS-gnom-hub-v1
 export GNOM_URL="${GNOM_URL:-http://127.0.0.1:${GNOM_DESK_PORT:-}}"  # Gnom-Hub-V1 desk, not Tollgate :8787
 ./scripts/e2e-gnom-hub.sh all
 ```

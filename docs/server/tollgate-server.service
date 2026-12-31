@@ -7,19 +7,19 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=daniel
-Group=daniel
+User=tollgate
+Group=tollgate
 UMask=0077
-WorkingDirectory=/home/daniel/.local/share/tollgate-server
-ExecStart=/home/daniel/.local/share/tollgate-server/current/venv/bin/python -m tollgate.providerdb.server --data-dir /home/daniel/.local/share/tollgate-server/data --host 172.18.0.1 --port 8788 --backup-dir /home/daniel/.local/share/tollgate-server/backups
+WorkingDirectory=/home/tollgate/.local/share/tollgate-server
+ExecStart=/home/tollgate/.local/share/tollgate-server/current/venv/bin/python -m tollgate.providerdb.server --data-dir /home/tollgate/.local/share/tollgate-server/data --host 172.18.0.1 --port 8788 --backup-dir /home/tollgate/.local/share/tollgate-server/backups
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/home/daniel/.local/share/tollgate-server
+ReadWritePaths=/home/tollgate/.local/share/tollgate-server
 # Token-Dateien nur als Pfad, nie als Wert in der Unit:
-EnvironmentFile=-/home/daniel/.local/share/tollgate-server/server.env
+EnvironmentFile=-/home/tollgate/.local/share/tollgate-server/server.env
 
 [Install]
 WantedBy=multi-user.target

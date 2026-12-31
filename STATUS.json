@@ -35,7 +35,7 @@
     "linux": "unknown"
   },
   "server": {
-    "source": "ops/netcup.json (KiraBridge, BP-OPS-01)",
+    "source": "internes Serverinventar (BP-OPS-01)",
     "observed_at": "2026-11-08T16:59:45Z",
     "components": [
       {
